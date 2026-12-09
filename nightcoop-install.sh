@@ -108,12 +108,12 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-SCRIPT_VERSION="3.8.0"
+SCRIPT_VERSION="3.9.0"
 APPID=1091500
 GAME_EXE_REL="bin/x64/Cyberpunk2077.exe"
-RED4EXT_VER="1.31.0"
+RED4EXT_VER="1.31.1"
 RED4EXT_URL="https://github.com/wopss/RED4ext/releases/download/v${RED4EXT_VER}/red4ext-${RED4EXT_VER}.zip"
-RED4EXT_SHA="b9ae4351f547f90af58dfbf7445d45c55cd5ba24fbee27fb16fb5d91e9df621e"
+RED4EXT_SHA="ce10bda503fd48c8674ef3e517d635636a262c089055f189caabeb300eef7932"
 NIGHTCOOP_SITE="https://nightcoop.net"
 NEXUS_API="https://api.nexusmods.com"   # the Nexus Mods API, for the downloads of a Premium account
 # The v14 link serves the newest runtime (VS 2017-2026); the VS 2022 link is a fallback.
@@ -129,6 +129,11 @@ REG_KEY='Software\Wine\AppDefaults\Cyberpunk2077.exe\DllOverrides'
 RED4EXT_CORE=("red4ext/RED4ext.dll" "bin/x64/winmm.dll" "red4ext/LICENSE.txt" "red4ext/THIRD_PARTY_LICENSES.txt")
 # The oldest game patch this installer supports: 2.5 (Cyberpunk2077.exe file version).
 MIN_GAME_FILEVER="3.0.88.46235" MIN_GAME_PATCH="2.5"
+# Once a newer patch is out, mods on Nexus Mods upload builds for it, often as their main file. A
+# patch the newer one replaced takes no file uploaded after that release (UTC), unless its row's rule
+# names the file ("+(2.5)"), and takes its file from the old files when the author moved it there.
+# Patch 2.51 came out on 8 December 2026; NightCoop 0.2.2-beta runs on 2.5 and 2.31 only.
+NEXUS_UNTIL="2.5=2026-12-08T11:11Z"
 # Add-on sets, matched to the game patch:
 #   flight (--with-flight)  Let There Be Flight, which NightCoop supports in co-op: its
 #                           archive ships the port (r6/scripts/NightCoopFlight), which
@@ -159,18 +164,22 @@ MIN_GAME_FILEVER="3.0.88.46235" MIN_GAME_PATCH="2.5"
 # "Built for" game version in the plugins' DLLs.
 # rule: a copy installed by hand stays when it is newer and "game": its DLL names the same
 # patch (ProductVersion); "minor": the same major.minor release line; "-": never. The version
-# file also identifies, by SHA-256, the release this script installed.
+# file also identifies, by SHA-256, the release this script installed. Let There Be Flight is
+# "minor": NightCoop's co-op port reads members of its 0.3 scripts that 0.4 removed
+# (FlightComponent.audioUpdate, UpdateAudioParams, FlightStats.UpdateDynamic), and still compiles
+# with 0.4 there, which would stop every script from compiling. redscript stays on 0.5.32: 1.0 is a
+# new compiler, which no mod of the sets asks for and which cannot be tried here without the game.
 #   component                   patch sets        kind rule  version file  version  source  SHA-256
 # >>> add-on sets
 ADDON_SETS="
 redscript                     2.5 flight,mods,eqex lib  -     engine/tools/scc_lib.dll                                    0.5.32 https://github.com/jac3km4/redscript/releases/download/v0.5.32/redscript-v0.5.32-windows.zip 882c57a80b07e453bc8a34cd8430f460aceed789581de8743638e19dcfb7936f
-ArchiveXL                     2.5 flight,mods,eqex lib  minor red4ext/plugins/ArchiveXL/ArchiveXL.dll                     1.28.6 https://github.com/psiberx/cp2077-archive-xl/releases/download/v1.28.6/ArchiveXL-1.28.6.zip 25d0493a1b3e8ec4c26b7144a4d8f1a1def4d6dc840fff94b4c91c908583da09
-TweakXL                       2.5 flight,mods,eqex lib  minor red4ext/plugins/TweakXL/TweakXL.dll                         1.12.0 https://github.com/psiberx/cp2077-tweak-xl/releases/download/v1.12.0/TweakXL-1.12.0.zip a7c39b769e6c51d9f27412a101fb87e6a1fb8452f0e37ee0d1d1f3f44e656fa8
+ArchiveXL                     2.5 flight,mods,eqex lib  minor red4ext/plugins/ArchiveXL/ArchiveXL.dll                     1.28.13 https://github.com/psiberx/cp2077-archive-xl/releases/download/v1.28.13/ArchiveXL-1.28.13.zip 6d646effc25d94228bdd7ac3df6de2c2c80a62d349196278717c7008041bbcbf
+TweakXL                       2.5 flight,mods,eqex lib  minor red4ext/plugins/TweakXL/TweakXL.dll                         1.12.2 https://github.com/psiberx/cp2077-tweak-xl/releases/download/v1.12.2/TweakXL-1.12.2.zip b416a3d063823b347e933c30f7acafb1539813e9a36cce89d282f3b649705128
 Input_Loader                  2.5 flight,mods lib  game  red4ext/plugins/input_loader/input_loader.dll               0.2.6  https://github.com/jackhumbert/cyberpunk2077-input-loader/releases/download/v0.2.6/input_loader_v0.2.6.zip 6b420ba1e27b2e13c275a576a37a17d48771a0d35e52731f08e3584444a3e2b9
-Let_There_Be_Flight           2.5 flight,mods mod  game  red4ext/plugins/let_there_be_flight/let_there_be_flight.dll 0.3.20 https://github.com/jackhumbert/let_there_be_flight/releases/download/v0.3.20/let_there_be_flight_v0.3.20.zip b265d3c6a711f0647d34835374652f5a84b7f3110df944e6d9059aaa7cbfa243
-Codeware                      2.5 mods,eqex   lib  minor red4ext/plugins/Codeware/Codeware.dll                       1.21.2 https://github.com/psiberx/cp2077-codeware/releases/download/v1.21.2/Codeware-1.21.2.zip 269b65b8b97d26ea85d4516f5eb34c01a19dc85e299be57fb4f764e16c164dd2
+Let_There_Be_Flight           2.5 flight,mods mod  minor red4ext/plugins/let_there_be_flight/let_there_be_flight.dll 0.3.20 https://github.com/jackhumbert/let_there_be_flight/releases/download/v0.3.20/let_there_be_flight_v0.3.20.zip b265d3c6a711f0647d34835374652f5a84b7f3110df944e6d9059aaa7cbfa243
+Codeware                      2.5 mods,eqex   lib  minor red4ext/plugins/Codeware/Codeware.dll                       1.21.6 https://github.com/psiberx/cp2077-codeware/releases/download/v1.21.6/Codeware-1.21.6.zip dcbd70c75ea9c73c5e6ae9ff098762a3cce6308e6ad20f8e21b3055937029502
 Cyber_Engine_Tweaks           2.5 mods        lib  minor bin/x64/plugins/cyber_engine_tweaks.asi                     1.38.1 https://github.com/maximegmd/CyberEngineTweaks/releases/download/v1.38.1/cet_1_38_1.zip 2e52be4ed431fad787e64ecbf75db346b4224577d2b89894912bc3f159020e73
-Mod_Settings                  2.5 mods        lib  game  red4ext/plugins/mod_settings/mod_settings.dll               0.2.28 https://github.com/jackhumbert/mod_settings/releases/download/v0.2.28/mod_settings_v0.2.28.zip b9488daa7da85c0430853df4570dbf94dd768d11c4dabee97d732072746d40e7
+Mod_Settings                  2.5 mods        lib  game  red4ext/plugins/mod_settings/mod_settings.dll               0.2.38 https://github.com/jackhumbert/mod_settings/releases/download/v0.2.38/mod_settings_v0.2.38.zip b46648e48bd226c35b2ce7103d9e70672431f5a7a4f551b4f226712e62bf098f
 Audioware                     2.5 mods        lib  -     red4ext/plugins/audioware/audioware.dll                     1.11.1 https://github.com/cyb3rpsych0s1s/audioware/releases/download/v1.11.1/Audioware-windows-v1.11.1.zip 3831c9f931323a7462d84b8c391dded43288acf98af356a2d4ad4695c0603789
 Native_Settings_UI            2.5 mods        lib  -     -                                                           1.97   nexus:3518
 Virtual_Atelier               2.5 mods        mod  -     -                                                           1.6.4  nexus:2987
@@ -285,9 +294,9 @@ Browser_Extension             2.5 mods        lib  -     -                      
 Immersive_First_Person        2.5 mods        mod  -     -                                                           2.2.0  nexus:2675:-:~itp_compatibility
 Katana_Pack_2                 2.5 mods        mod  -     -                                                           1.1    nexus:36164:+katana_pack_2
 Curbside                      2.5 mods        mod  -     -                                                           1.0.1  nexus:35922
-Apex_Grapple                  2.5 mods        mod  -     -                                                           1.0.7  nexus:36443:-:v2.31,kobat
+Apex_Grapple                  2.5 mods        mod  -     -                                                           1.1.9  nexus:36443:-:v2.31,kobat
 Stealth_Fixes                 2.5 mods        mod  -     -                                                           1.0.1  nexus:35951
-Dual_Wielding_Fix             2.5 mods        mod  -     -                                                           1.0.1  nexus:36738
+Dual_Wielding_Fix             2.5 mods        mod  -     -                                                           1.0.2  nexus:36738:+(2.5)
 Silent_Silencers              2.5 mods        mod  -     -                                                           1.6.3  nexus:4070
 Stealth_Finishers             2.5 mods        mod  -     -                                                           2.1.0  nexus:9360
 Aerial_Takedowns_Fix_Mantis_Blades 2.5 mods        mod  -     -                                                      1.0.1  nexus:34044:+mantis:non_lethal
@@ -295,7 +304,6 @@ Aerial_Takedowns_Fix_Gorilla_Arms 2.5 mods        mod  -     -                  
 Dash_Fix                      2.5 mods        mod  -     -                                                           1.0.1  nexus:16272
 Dont_Hide_Stamina_Bar_on_Holster 2.5 mods        mod  -     -                                                        1.0    nexus:9448
 Easier_Controller_Sprint      2.5 mods        mod  -     -                                                           1.1.1  nexus:26610
-Enemies_Dodging_Fix           2.5 mods        mod  -     -                                                           0.11   nexus:17923
 Eye_In_The_Sky_Highlight_Fix  2.5 mods        mod  -     -                                                           1      nexus:30246
 Melee_Finisher_Camera_Fix     2.5 mods        mod  -     -                                                           1      nexus:32173
 Traffic_Lights_Resolved       2.5 mods        mod  -     -                                                           1.8.4  nexus:27956
@@ -317,7 +325,7 @@ Sandevistan_Activation_Fix    2.5 mods        mod  -     -                      
 Status_Bar_Bug_Fixes          2.5 mods        mod  -     -                                                           1.8    nexus:4316
 Female_Standing_Peeing_Fix    2.5 mods        mod  -     -                                                           1.0.0  nexus:35082
 No_Crowd_Panic_From_Devices   2.5 mods        mod  -     -                                                           1.2.0  nexus:7353:+redscript
-Crowd_Voice_Unlocked          2.5 mods        mod  -     -                                                           1.1.0  nexus:36527
+Crowd_Voice_Unlocked          2.5 mods        mod  -     -                                                           1.1.0  nexus:36527:-:no_lip_sync
 Sit_Anywhere                  2.5 mods        mod  -     -                                                           1.4    nexus:7299
 The_Empathy_Club_Unlocked     2.5 mods        mod  -     -                                                           1.2    nexus:27380:+_2.5:bouncers,remastered
 Dicky_Twister_Club_Unlocked   2.5 mods        mod  -     -                                                           1.1    nexus:27101
@@ -377,7 +385,6 @@ Audi_R8_Liberty_Walk          2.5 mods        mod  -     -                      
 Militech_WDG3                 2.5 mods        mod  -     -                                                           1      nexus:37099:-:rims
 Harley-Davidson_Thundergod    2.5 mods        mod  -     -                                                           1.1.0  nexus:21522:-:prop,template
 Lamborghini_Huracan_EVO       2.5 mods        mod  -     -                                                           1.0.0  nexus:37520:-:mirrors,audio
-Chevrolet_Corvette_C8_ZR1     2.5 mods        mod  -     -                                                           1.5    nexus:37929
 Ford_Hennessey_VelociRaptor   2.5 mods        mod  -     -                                                           3      nexus:36409
 Ford_Bronco_First_Edition     2.5 mods        mod  -     -                                                           1      nexus:29942
 Vehicle_Destruction_Mesh_Fix  2.5 mods        mod  -     -                                                           1.2    nexus:35121
@@ -395,7 +402,7 @@ Cutscene_Weapon_Swapper       2.5 mods        mod  -     -                      
 Reset_Attributes_Always_Available 2.5 mods        mod  -     -                                                           1.0.0.6 nexus:9240
 Mark_To_Sell                  2.5 mods        mod  -     -                                                           2.5.5  nexus:4725
 Purify_The_UI                 2.5 mods        mod  -     -                                                           2.00   nexus:2648:+only_2d:keep
-Loot_Icons_Extension          2.5 mods        mod  -     -                                                           1.60   nexus:16386:+light
+Loot_Icons_Extension          2.5 mods        mod  -     -                                                           1.67   nexus:16386
 Better_Armor_Tooltip          2.5 mods        mod  -     -                                                           1.0.1  nexus:9706
 Cyberware_Screen_Tooltip_Fix  2.5 mods        mod  -     -                                                           1.0    nexus:23615
 Dynamic_Wanted_Stars          2.5 mods        mod  -     -                                                           1.0    nexus:15449
@@ -410,7 +417,7 @@ Backpack_Search               2.5 mods        mod  -     -                      
 Fluff_Vendor_Fixes            2.5 mods        mod  -     -                                                           1.1.2  nexus:27795:-:only_drinks
 MaxTac_Suit                   2.5 mods        mod  -     -                                                           1.0    nexus:26517
 The_Division_Hunter_Outfit    2.5 mods        mod  -     -                                                           1.1    nexus:24902
-Prestige_Glasses              2.5 mods        mod  -     -                                                           1.11   nexus:27118
+Prestige_Glasses              2.5 mods        mod  -     -                                                           2.0.1  nexus:27118
 Nike_Jordan_1_Off-White       2.5 mods        mod  -     -                                                           1.12.0 nexus:27597
 Catherwood_Atelier_Shop       2.5 mods        mod  -     -                                                           1.0.2  nexus:27599
 Beautiful_Exotics_Eyes        2.5 mods        mod  -     -                                                           1.0    nexus:25718:-:no_eye_highlights
@@ -521,7 +528,7 @@ Cutscene_Weapon_Swapper:redscript,Codeware,TweakXL Deceptious_Bug_Fixes:redscrip
 Better_Armor_Tooltip:redscript,ArchiveXL Cyberware_Screen_Tooltip_Fix:redscript Dynamic_Wanted_Stars:redscript,ArchiveXL
 Apartment_Cats_Corpo_Plaza:ArchiveXL,TweakXL Apartment_Cats_Japantown:ArchiveXL,TweakXL Apartment_Cats_Northside_Motel:ArchiveXL,TweakXL
 Apartment_Cats_The_Glen:ArchiveXL,TweakXL Apartment_Cats_Dogtown:ArchiveXL,TweakXL,Phantom_Liberty
-Dash_Fix:redscript,ArchiveXL Dont_Hide_Stamina_Bar_on_Holster:redscript Easier_Controller_Sprint:redscript Enemies_Dodging_Fix:redscript
+Dash_Fix:redscript,ArchiveXL Dont_Hide_Stamina_Bar_on_Holster:redscript Easier_Controller_Sprint:redscript
 Eye_In_The_Sky_Highlight_Fix:redscript Melee_Finisher_Camera_Fix:redscript
 Story_Quest_Fixes:ArchiveXL,Codeware,Cyber_Engine_Tweaks Minor_Activities_Quest_Fixes:ArchiveXL,Codeware,Cyber_Engine_Tweaks
 Quest_Vehicle_Motion_Fixes:ArchiveXL
@@ -547,7 +554,6 @@ Hair_Color_Profiles:ArchiveXL,TweakXL Beautiful_Eyebrows:ArchiveXL Beautiful_Eye
 Eyelashes_CCXL:ArchiveXL Eyelashes_CCXL_Male:ArchiveXL
 Comfy_Boots_Texture_Fix:Comfy_Boots GEAR:redscript,Codeware,ArchiveXL,TweakXL
 Lamborghini_Huracan_EVO:redscript,Codeware,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Virtual_Car_Dealer
-Chevrolet_Corvette_C8_ZR1:redscript,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Virtual_Car_Dealer
 Ford_Hennessey_VelociRaptor:ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Material_and_Texture_Override,Virtual_Car_Dealer
 Ford_Bronco_First_Edition:redscript,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Vehicle_Manufacturer_Fix,Virtual_Car_Dealer
 Selkie_Hair:ArchiveXL Kaisa_Hair:ArchiveXL
@@ -596,7 +602,7 @@ Apartment_Cats_Japantown Apartment_Cats_Northside_Motel Apartment_Cats_The_Glen 
 Minor_Activities_Quest_Fixes Kerry_Mansion_Scene_Fixes Quest_Vehicle_Motion_Fixes Air_Traffic_Dupe_Fix Playable_Roulette
 Canyon_Fixes Epistrophy_Delamain_Despawn_Fix"
 # Mods that change how NPCs act: the game that leads an NPC applies them, so every partner needs the same.
-NPC_MODS="Silent_Silencers Stealth_Fixes Stealth_Finishers No_Crowd_Panic_From_Devices Fixed_NPC_Vehicle_Reactions Enemies_Dodging_Fix
+NPC_MODS="Silent_Silencers Stealth_Fixes Stealth_Finishers No_Crowd_Panic_From_Devices Fixed_NPC_Vehicle_Reactions
 Traffic_Lights_Resolved Enemies_Melee_Attacks_Fixes Enemy_Melee_Moves_Unlocked Enemy_Quickhack_Fixes
 Female_Standing_Peeing_Fix"
 # Files a mod writes to while the game runs (its settings, its database, what it has learned):
@@ -626,10 +632,12 @@ Mark_To_Sell            r6/input/MarkToSell.xml
 #     neither NightCoop nor any mod of the sets uses. Drive an Aerial Vehicle: its appearance key 5 moved to 9,
 #     as NightCoop's quickhack wheel uses 1-8. Always First Equip: its keys moved off F2 and F3, which NightCoop's
 #     F-key quickhack set uses, to F11 and Insert (Mod Settings sets them from its file over the input file).
-#   Apex Grapple: pulling people to V off in its five profiles, as it would act only on your copy of an NPC a
-#     partner leads; its arm implant none in each, as the launcher it lends in first person hides V's own left arm
-#     but not the character creator's nails, which then float where the hand was (the rope leaves from V's hand
-#     instead, as up to its 1.0.2). Silent Silencers: the game that leads an NPC applies these, so they are the same for everyone;
+#     Unified Mod Settings: its keybindings overlay key (F11 from its 2.91) unset, as Always First Equip has F11;
+#     the overlay still opens from its menu.
+#   Apex Grapple: pulling people, grabbing people and pulling motorcycles to V off in its five profiles, as each
+#     would act only on your copy of an NPC a partner leads. (Its arm implant is no longer set to none: 1.1.9 keeps
+#     the character creator's nails on the hand the launcher replaces, which before floated where the hand was.)
+#     Silent Silencers: the game that leads an NPC applies these, so they are the same for everyone;
 #     its cover debuff is off, as it goes to that game's own V (a partner's silenced hit put it on the host's V).
 #   Sit Anywhere: the HUD stays on while V sits, as hiding it sets V's scene tier to 3, which NightCoop reads as a
 #     scene holding V (a talk, for the story NPCs around).
@@ -652,16 +660,22 @@ Always_First_Equip          ini  red4ext/plugins/mod_settings/user.ini AlwaysFir
 Always_First_Equip          ini  red4ext/plugins/mod_settings/user.ini AlwaysFirstEquip.FirstEquipConfig afeAdditionalHotkey IK_Insert
 Always_First_Equip          xml  r6/input/AlwaysFirstEquip.xml AlwaysFirstEquip_Button IK_F2 IK_F11
 Always_First_Equip          xml  r6/input/AlwaysFirstEquip.xml SafeWeapon_Button IK_F3 IK_Insert
+Unified_Mod_Settings        json bin/x64/plugins/cyber_engine_tweaks/mods/UnifiedModSettings/ums_config.json / openKeybindingsKey \"IK_None\"
 Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleSettings pullPeople false
 Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile2 pullPeople false
 Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile3 pullPeople false
 Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile4 pullPeople false
 Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile5 pullPeople false
-Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleSettings implant None
-Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile2 implant None
-Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile3 implant None
-Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile4 implant None
-Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile5 implant None
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleSettings grabPeople false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile2 grabPeople false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile3 grabPeople false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile4 grabPeople false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile5 grabPeople false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleSettings pullBikes false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile2 pullBikes false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile3 pullBikes false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile4 pullBikes false
+Apex_Grapple                ini  red4ext/plugins/mod_settings/user.ini ApexGrappleProfile5 pullBikes false
 Silent_Silencers            json bin/x64/plugins/cyber_engine_tweaks/mods/SilentSilencersAndKnives/settings.json / afterStealthHitNoKillDebuff false
 Silent_Silencers            json bin/x64/plugins/cyber_engine_tweaks/mods/SilentSilencersAndKnives/settings.json / afterStealthHitKillDebuff false
 Silent_Silencers            json bin/x64/plugins/cyber_engine_tweaks/mods/SilentSilencersAndKnives/settings.json / shouldSilencedGunshotsBeStealthy true
@@ -2081,7 +2095,16 @@ def nexus_name(fn, mod_id):
     return None
 
 
-def nexus_rank(entries, mod_id, prefer, avoid, minver):
+def until_of(s):
+    """(patch, seconds) from "2.5=2026-12-08T11:11Z": a game patch a newer one replaced, and when that one
+    came out (UTC); ('', 0) for "-"."""
+    if not s or s == '-':
+        return '', 0
+    patch, _, when = s.partition('=')
+    return patch, calendar.timegm(time.strptime(when, '%Y-%m-%dT%H:%MZ'))
+
+
+def nexus_rank(entries, mod_id, prefer, avoid, minver, until=('', 0)):
     """The files of a Nexus mod among entries, each (file name, path, mtime), best first, as
     [(path, version, "preferred" or "other", (preferred, upload time))]. A file whose name has
     <prefer> in it (e.g. "light") comes first, then the newest; "+word" means only such files count
@@ -2090,12 +2113,16 @@ def nexus_rank(entries, mod_id, prefer, avoid, minver):
     is nothing else, the newest such is, as (path, version, "avoided" or "old", None); "~word" is
     never named (another component takes it). In the words "_" stands for a space. Each upload is
     listed once. "-" means no word or version. "+@<upload time>" keeps only that upload, for a mod
-    whose files share one name."""
+    whose files share one name. until: (patch, time) for a game patch a newer one replaced, and when that
+    one came out; a file uploaded after it is left out, as a build for the newer patch, unless the rule
+    takes only files named for the patch ("+(2.5)", for a mod that uploads a file per patch)."""
     pin = prefer.lstrip('+')[1:] if prefer.lstrip('+').startswith('@') else ''
     if pin:
         prefer = '+'
     need = prefer.startswith('+')
     prefer = '' if prefer in ('-', '+') else prefer.lstrip('+').lower().replace('_', ' ')
+    patch, cut = until
+    named = need and patch and re.search(r'(?<![\d.])%s(?!\.?\d)' % re.escape(patch), prefer)   # "(2.5)", not "(2.51)"
     avoid = [] if avoid == '-' else [w.replace('_', ' ') for w in avoid.lower().split(',') if w]
     quiet = [w[1:] for w in avoid if w.startswith('~')]
     avoid = [w for w in avoid if not w.startswith('~')]
@@ -2106,6 +2133,8 @@ def nexus_rank(entries, mod_id, prefer, avoid, minver):
             continue
         name, ver, t = got
         if pin and str(t) != pin:
+            continue
+        if cut and t > cut and not named:   # made after the newer patch came out: a build for it
             continue
         low = name.lower().replace('_', ' ')
         if (need and prefer not in low) or any(w in low for w in quiet):
@@ -2145,10 +2174,10 @@ def nexus_local(mod_id, dirs):
     return entries
 
 
-def cmd_nexus_find(mod_id, prefer, avoid, minver, *dirs):
+def cmd_nexus_find(mod_id, prefer, avoid, minver, until, *dirs):
     """The downloads of a Nexus mod in the given folders (see NEXUS_NAMES), ranked by nexus_rank,
     one per line: path, version, and "preferred", "other", "avoided" or "old"."""
-    for p, ver, kind, _ in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver):
+    for p, ver, kind, _ in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver, until_of(until)):
         out(p, ver, kind)
 
 
@@ -2159,6 +2188,7 @@ def cmd_nexus_find(mod_id, prefer, avoid, minver, *dirs):
 # command line, and nothing of it or of the account is printed or written anywhere.
 NEXUS_GAME = 'cyberpunk2077'
 NEXUS_CURRENT = ('MAIN', 'UPDATE', 'OPTIONAL', 'MISCELLANEOUS')   # not OLD_VERSION, ARCHIVED or DELETED
+NEXUS_FORMER = ('OLD_VERSION', 'ARCHIVED')   # for a patch a newer one replaced, when its file moved there
 NEXUS_HOSTS = ('.nexusmods.com', '.nexus-cdn.com')   # where its download links point
 NEXUS_KEEP = ('file_id', 'name', 'file_name', 'version', 'category_name', 'size_in_bytes', 'uploaded_timestamp',
               'external_virus_scan_url')   # its address holds the upload's SHA-256, for files md5_search does not know
@@ -2296,28 +2326,37 @@ def nexus_list(cache, work, mod_id):
     return None
 
 
-def cmd_nexus_pick(cache, work, mod_id, prefer, avoid, minver, *dirs):
+def cmd_nexus_pick(cache, work, mod_id, prefer, avoid, minver, until, *dirs):
     """The file of the mod to install, chosen by nexus_rank among its current files on Nexus Mods
     (this run's list in work, else the one in cache): "have" and the path of a download in the
     folders that is as good; "get", its file id, file name, size, version, and whether it is the
     preferred file; "none" and why ("avoided" or "old", and the version; "gone" for a mod no longer
-    on Nexus Mods; "nothing"); "nolist" without a list of its files."""
+    on Nexus Mods; "nothing"); "nolist" without a list of its files. With until (a patch a newer one
+    replaced), a file the author moved to the old files once the newer patch came out is taken
+    when no current file qualifies."""
     lst = nexus_list(cache, work, mod_id)
     if not isinstance(lst, dict):
         out('nolist')
         return
-    files = {}
+    cut = until_of(until)
+    files, former = {}, {}
     for f in lst.get('files') or []:
         n = str(f.get('file_name') or '')
-        if f.get('category_name') in NEXUS_CURRENT and n == os.path.basename(n) and not n.startswith('.') \
-                and not any(ord(c) < 32 for c in n):
-            files[str(f.get('file_id'))] = f
-    ranked = nexus_rank([(f['file_name'], fid, 0) for fid, f in files.items()], mod_id, prefer, avoid, minver)
+        if n == os.path.basename(n) and not n.startswith('.') and not any(ord(c) < 32 for c in n):
+            if f.get('category_name') in NEXUS_CURRENT:
+                files[str(f.get('file_id'))] = f
+            elif cut[1] and f.get('category_name') in NEXUS_FORMER:
+                former[str(f.get('file_id'))] = f
+    ranked = nexus_rank([(f['file_name'], fid, 0) for fid, f in files.items()], mod_id, prefer, avoid, minver, cut)
+    if (not ranked or ranked[0][3] is None) and former:
+        again = nexus_rank([(f['file_name'], fid, 0) for fid, f in former.items()], mod_id, prefer, avoid, minver, cut)
+        if again and again[0][3] is not None:
+            ranked, files = again, former
     if not ranked or ranked[0][3] is None:
         out('none', ranked[0][2] if ranked else 'gone' if lst.get('gone') else 'nothing', ranked[0][1] if ranked else '')
         return
     fid, ver, which, rank = ranked[0]
-    here = [e for e in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver) if e[3]]
+    here = [e for e in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver, cut) if e[3]]
     if here and here[0][3] >= rank:
         out('have', here[0][0])
         return
@@ -3067,10 +3106,11 @@ rerecord() {   # after a restore: the record describes the newest install still 
     fi
     read_installed
 }
-latest_release() {   # LATEST_STATUS (ok, none, error, offline) and LATEST_VER: the site's build for this game patch
-    LATEST_STATUS=offline LATEST_VER=""
+latest_release() {   # LATEST_STATUS (ok, none, error, offline) and LATEST_VER: the site's build for this game patch;
+    # LATEST_FITS=0: no build lists the game's version (LATEST_VER is then the newest build)
+    LATEST_STATUS=offline LATEST_VER="" LATEST_FITS=1
     [ -s "$TMP/releases.json" ] || download "$NIGHTCOOP_SITE/releases.json" "$TMP/releases.json" quiet 2>/dev/null || return 0
-    IFS=$'\x1f' read -r LATEST_STATUS LATEST_VER _ < <(py pick "$TMP/releases.json" "$GAME_VER,$GAME_VER_ALT" "$NIGHTCOOP_SITE") \
+    IFS=$'\x1f' read -r LATEST_STATUS LATEST_VER _ _ _ _ _ LATEST_FITS _ < <(py pick "$TMP/releases.json" "$GAME_VER,$GAME_VER_ALT" "$NIGHTCOOP_SITE") \
         || LATEST_STATUS=error
 }
 
@@ -3096,7 +3136,9 @@ do_check() {
     else row "NightCoop" "not installed"; fi
     latest_release
     case "$LATEST_STATUS" in
-        ok) if [ -z "$f" ]; then row "NightCoop update" "$LATEST_VER is the build for game ${GAME_VER:-?}; run '$0' to install it"
+        ok) if [ "$LATEST_FITS" != 1 ] && [ -n "$GAME_VER" ]; then
+                row "NightCoop update" "NO BUILD for game $GAME_VER yet (the newest is $LATEST_VER, for other game versions); co-op waits for one"
+            elif [ -z "$f" ]; then row "NightCoop update" "$LATEST_VER is the build for game ${GAME_VER:-?}; run '$0' to install it"
             elif [ "$NC_INSTALLED" = "$LATEST_VER" ]; then row "NightCoop update" "none; $LATEST_VER is the latest for game ${GAME_VER:-?}"
             elif [[ "$NC_INSTALLED" == local:* ]]; then row "NightCoop update" "installed from a local archive; the site's build for game ${GAME_VER:-?} is $LATEST_VER"
             elif [ -n "$NC_INSTALLED" ]; then row "NightCoop update" "$NC_INSTALLED -> $LATEST_VER available; run '$0 update'"
@@ -3258,6 +3300,9 @@ step_nightcoop() {
                 warn "this archive is not listed on $NIGHTCOOP_SITE, so it cannot be verified (the site's build for this game version is $NC_VER)"
                 NC_VER="local:$(basename "$NIGHTCOOP_ZIP")"; NC_PROTO=""
             else
+                if [ "$NC_MATCHED" != 1 ] && [ -n "$GAME_VER" ]; then   # it would load, analyse nothing and offer no Co-op
+                    fail "NightCoop has no build for game $GAME_VER yet (the newest is $NC_VER), and a build turns co-op off on a game version it has not analysed. Nothing was changed; run this again once $NIGHTCOOP_SITE lists a build for $GAME_VER, or play on a game version it lists."
+                fi
                 ok "build for game ${GAME_VER:-?}: NightCoop $NC_VER (for game $NC_GAMES, protocol $NC_PROTO${NC_R4:+, bundles RED4ext $NC_R4})"
                 [ "$NC_MATCHED" = 1 ] || warn "NightCoop $NC_VER does not list game version '${GAME_VER:-unknown}'; it may refuse to load"
                 [ -n "$NC_URL" ] || fail "the site lists no download for $NC_VER; download it from $NIGHTCOOP_SITE and pass --nightcoop-zip FILE"
@@ -3377,6 +3422,11 @@ addon_parts() {   # each component once: name sets kind rule version-file
     done < <(addon_lines all)
 }
 name_of() { echo "${1//_/ }"; }   # name_of <component>: its name for people
+nexus_until() {   # nexus_until <patch>: "<patch>=<time>" once a newer patch replaced it (NEXUS_UNTIL), or "-"
+    local e
+    for e in $NEXUS_UNTIL; do if [ "${e%%=*}" = "$1" ]; then echo "$e"; return 0; fi; done
+    echo -
+}
 set_label() { case "$1" in flight) echo "Let There Be Flight" ;; eqex) echo "Equipment-EX" ;; *) echo "the mod set" ;; esac; }
 listing() { local IFS=,; local s="$*"; echo "${s//,/, }"; }   # listing <items...>: "a, b, c"
 listing_and() { listing "$@" | sed 's/, \([^,]*\)$/ and \1/'; }   # listing_and <items...>: "a, b and c"
@@ -3484,10 +3534,12 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
         Dicky_Twister_Club_Unlocked) echo "the main file Dicky Twister Club Unlocked 1.1, for 2.5" ;;
         Heavy_Hearts_Club_Unlocked) echo "the main file for 2.5, Heavy Hearts Club Unlocked _1.3_2.5" ;;
         Afterlife_Unlocked_and_Remastered) echo "the main file Afterlife Unlocked and Remastered 1.3, for 2.5, not the Doors file" ;;
-        Night_City_Traffic_Overhaul) echo "the v2.51 main file, not v3.04, which needs frameworks the set does not have" ;;
+        Night_City_Traffic_Overhaul) echo "the v2.51 main file, NightCityTrafficOverhaul v2.51 (2.31 and 2.5), not the 3.x line" ;;
         Bike_Overhaul) echo "the main file, Handling Only, not the ArchV4 compatibility patch" ;;
         Polestar_1_Hero) echo "the main file, not the spoiler delete patch" ;;
-        Loot_Icons_Extension) echo "the Light file, Loot Icons Extension Light, which has no DLL" ;;
+        Loot_Icons_Extension) echo "the main file Loot Icons Extension, one file since 1.63, not LIExt - Over 600 Shuriken" ;;
+        Dual_Wielding_Fix) echo "Dual Wielding Fix (2.5), among the optional files, not the main file, which is for patch 2.51" ;;
+        Crowd_Voice_Unlocked) echo "the main file Crowd Voice Unlocked, with lip sync, not Crowd Voice Unlocked - No Lip Sync" ;;
         Fluff_Vendor_Fixes) echo "the main file, not Street Vendors - Only Drinks" ;;
         Beautiful_Exotics_Eyes) echo "the main file, Beautiful Exotics Eyes CCXL by protossvoid, not the NO EYE HIGHLIGHTS version" ;;
         Updo_Hair_Collection) echo "Updo Hair Collection - ALL-IN-ONE, not the single styles" ;;
@@ -3541,7 +3593,6 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
         Preem_Scopes_Smart_Weapons) echo "Preem Scopes - Smart Weapons, among the optional files" ;;
         Preem_Scopes_Binoculars) echo "Preem Scopes - Binoculars, among the optional files, not Binoculars with Frame" ;;
         Apartment_Cats_Corpo_Plaza) echo "the main file Apartment Cats - Corpo Plaza 3.0.0, not the Colour Variants file of 2022" ;;
-        Enemies_Dodging_Fix) echo "the main file, Dodging Fix 0.11" ;;
         Apartment_Cats_Custom_Cats) echo "the main file Apartment Cats Customs - Base files, with a look for each apartment, not the 4k replacer or the apartment variants files" ;;
     esac
 }
@@ -3651,13 +3702,13 @@ nexus_api_start() {   # nexus_api_start <table lines>: check the key, and bring 
         info "links through its API, so what is not downloaded yet is listed below, file by file."
     fi
 }
-nexus_api_get() {   # nexus_api_get <component> <mod id> <prefer> <avoid> <minver>: unless a download as good is
+nexus_api_get() {   # nexus_api_get <component> <mod id> <prefer> <avoid> <minver> <cutoff>: unless a download as good is
     # here, its file on Nexus Mods, downloaded (Premium) into NEXUS_DL; NEXUS_FID: that file's id;
     # NEXUS_LATER=1: a dry run, which lists it instead
     local st a b c d e f url part r
     NEXUS_FID="" NEXUS_LATER=0
     [ "$NEXUS_STATE" = premium ] || [ "$NEXUS_STATE" = free ] || return 0
-    IFS=$'\x1f' read -r st a b c d e f < <(py nexus-pick "$CACHE_DIR/nexus-api" "$NEXUS_WORK" "$2" "$3" "$4" "$5" \
+    IFS=$'\x1f' read -r st a b c d e f < <(py nexus-pick "$CACHE_DIR/nexus-api" "$NEXUS_WORK" "$2" "$3" "$4" "$5" "${6:--}" \
         "${NEXUS_DIRS[@]}" "$CACHE_DIR/mods" ${NEXUS_DL:+"$NEXUS_DL"}) || true
     case "$st" in
         get) NEXUS_FID="$a" ;;
@@ -3753,7 +3804,7 @@ newer_same_line() {   # newer_same_line <installed DLL> <our DLL> <rule>: the in
     esac
 }
 step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the game patch
-    local s w r on="" lines comp patch sets kind rule probe ver src sha id prefer avoid path which dir root files t inst ours e why n h v
+    local s w r on="" lines comp patch sets kind rule probe ver src sha id prefer avoid cutoff path which dir root files t inst ours e why n h v
     local -a cands found
     for s in flight mods eqex; do   # which sets are on this time: as recorded, unless an option says otherwise
         w=""
@@ -3800,8 +3851,9 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         case "$src" in
             nexus:*)   # the user's downloads, and the copies kept from earlier runs; ver: the oldest release for the patch
                 IFS=: read -r _ id prefer avoid <<<"$src"
-                nexus_api_get "$comp" "$id" "${prefer:--}" "${avoid:--}" "$ver"   # from Nexus Mods, with a Premium account's key
-                mapfile -t found < <(py nexus-find "$id" "${prefer:--}" "${avoid:--}" "$ver" "${NEXUS_DIRS[@]}" "$CACHE_DIR/mods" ${NEXUS_DL:+"$NEXUS_DL"} || true)
+                cutoff="$(nexus_until "$patch")"   # "-", or when a newer patch came out: no upload after it
+                nexus_api_get "$comp" "$id" "${prefer:--}" "${avoid:--}" "$ver" "$cutoff"   # from Nexus Mods, with a Premium account's key
+                mapfile -t found < <(py nexus-find "$id" "${prefer:--}" "${avoid:--}" "$ver" "$cutoff" "${NEXUS_DIRS[@]}" "$CACHE_DIR/mods" ${NEXUS_DL:+"$NEXUS_DL"} || true)
                 for e in "${found[@]}"; do
                     IFS=$'\x1f' read -r path v which <<<"$e"
                     case "$which" in
@@ -3996,7 +4048,7 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         if [[ " ${MAKEUP//$'\n'/ } " == *" $o "* ]]; then makeup=1; fi
         if [[ " ${BROWS//$'\n'/ } " == *" $o "* ]]; then brows=1; fi
         if [[ " ${HAIR_COLOURS//$'\n'/ } " == *" $o "* ]]; then colours=1; fi
-        case "$o" in MaxTac_Suit|The_Division_Hunter_Outfit) layered+=("$(name_of "$o")") ;; esac
+        case "$o" in MaxTac_Suit|The_Division_Hunter_Outfit|Prestige_Glasses) layered+=("$(name_of "$o")") ;; esac
     done
     if [ "$makeup" = 1 ]; then
         info "Eye makeup of mods in co-op: choose it in the character creator, at a mirror or at a ripperdoc. A partner"
@@ -4038,10 +4090,10 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         info "off, as it would go to the V of the game that leads the NPC hit, which may not be yours."
     fi
     if [[ "$ADDON_HAVE" == *" Apex_Grapple "* ]]; then
-        info "Apex Grapple in co-op: partners see your V fly, but not its hook, rope or launcher. Pulling people to V stays"
-        info "off (it would act only on your copy of an NPC a partner leads). A profile's own key must be none of NightCoop's"
-        info "keys, as NightCoop cannot see it. Its arm implant is none, so the rope leaves from V's hand: the launcher it lends"
-        info "in first person hides V's own left arm but not the character creator's nails, which would float where the hand was."
+        info "Apex Grapple in co-op: partners see your V fly, but not its hook, rope or launcher. Pulling people, grabbing people"
+        info "and pulling motorcycles to V stay off (each would act only on your copy of an NPC a partner leads). A profile's own"
+        info "key must be none of NightCoop's keys, as NightCoop cannot see it. Runs of this script before 3.9.0 set its arm"
+        info "implant to none, which stays until you choose another in Mod Settings (since 1.1.9 V's nails stay on the hand)."
     fi
     if [[ "$ADDON_HAVE" == *" Sit_Anywhere "* ]]; then
         info "Sit Anywhere in co-op: a partner sees you sit only with Sit Anywhere too (otherwise you stand on the spot). The"
@@ -4718,5 +4770,5 @@ main() {
         install)   do_install ;;
     esac
 }
-NC_INSTALLED="" NC_RECORDED="" LATEST_STATUS="" LATEST_VER="" SETS_RECORDED="" ROOTS_REC=() VERS_REC=() STATE_REC=()
+NC_INSTALLED="" NC_RECORDED="" LATEST_STATUS="" LATEST_VER="" LATEST_FITS=1 SETS_RECORDED="" ROOTS_REC=() VERS_REC=() STATE_REC=()
 main

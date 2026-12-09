@@ -17,8 +17,11 @@ systems. It can also install popular mods chosen to work alongside NightCoop (se
 | **Flatpak Steam** (any distribution) | Detected automatically. |
 | Bazzite and other distributions | Same code path. |
 
-The game must be the Steam version of Cyberpunk 2077 at **patch 2.5 or newer**. The script
-refuses older patches; update the game in Steam first.
+The game must be the Steam version of Cyberpunk 2077 at **patch 2.5**. The script refuses
+older patches; update the game in Steam first. **Patch 2.51** (8 December 2026) is not
+supported yet: NightCoop 0.2.2-beta has builds for game 2.5 and 2.31 only, and on 2.51 its
+plugin loads without a Co-op entry. On 2.51 the script stops and changes nothing; run it
+again once nightcoop.net lists a build for 2.51 (see [Troubleshooting](#troubleshooting)).
 
 ## Quick start
 
@@ -258,11 +261,16 @@ installs it on its own, with only what it needs.
 | Mod | Game 2.5 | Why it is needed |
 | --- | --- | --- |
 | Let There Be Flight | 0.3.20 | The flight itself |
-| ArchiveXL | 1.28.6 | Loads its game assets |
-| TweakXL | 1.12.0 | Loads its game data changes |
+| ArchiveXL | 1.28.13 | Loads its game assets |
+| TweakXL | 1.12.2 | Loads its game data changes |
 | Input Loader | 0.2.6 | Adds its key bindings |
 | redscript | 0.5.32 | Compiles its scripts, and NightCoop's port |
 
+- **Let There Be Flight stays on 0.3.20.** Its 0.4 releases rework the flight scripts and drop
+  members that NightCoop's port reads (`FlightComponent.audioUpdate` and
+  `UpdateAudioParams`, `FlightStats.UpdateDynamic`). The port would still compile with 0.4
+  installed, fail, and stop every script compiling, NightCoop's included. A 0.4 installed by
+  hand is replaced with 0.3.20 when the script manages the mod.
 - **Every player** who wants to see the flight properly needs Let There Be Flight. NightCoop
   names the partners who lack it. Without it, a partner sees your car flying without
   wheels.
@@ -299,7 +307,7 @@ with the patch.
 | Nola Dreamer's Accessories store, with AirPods Max and six accessories | [14299](https://www.nexusmods.com/cyberpunk2077/mods/14299?tab=files), [28288](https://www.nexusmods.com/cyberpunk2077/mods/28288?tab=files), [14371](https://www.nexusmods.com/cyberpunk2077/mods/14371?tab=files), [16722](https://www.nexusmods.com/cyberpunk2077/mods/16722?tab=files), [11685](https://www.nexusmods.com/cyberpunk2077/mods/11685?tab=files), [15704](https://www.nexusmods.com/cyberpunk2077/mods/15704?tab=files), [14324](https://www.nexusmods.com/cyberpunk2077/mods/14324?tab=files), [14269](https://www.nexusmods.com/cyberpunk2077/mods/14269?tab=files) | 1.8, 1.1 and the current file of each | AirPods Max, Barbed accessories, Bracelets collection, heart choker and garters, Mini dress and glasses, Moon accessories, Spiked Collar. The store sells the glasses of Mini dress and glasses; Nola Dreamer Virtual Boutique (below) sells the dress |
 | Nola Dreamer Virtual Boutique: ND_female_virtual_boutique | [5114](https://www.nexusmods.com/cyberpunk2077/mods/5114?tab=files) | 7.6 or newer | Nola Dreamer's clothes store; of what the set installs, it sells the mini dress |
 | MaxTac Suit | [26517](https://www.nexusmods.com/cyberpunk2077/mods/26517?tab=files) | 1.0 or newer | MaxTac's armour in 33 pieces for both bodies, added in Cyber Engine Tweaks' console (layers with Equipment-EX); needs Phantom Liberty |
-| Prestige Glasses | [27118](https://www.nexusmods.com/cyberpunk2077/mods/27118?tab=files) | 1.11 or newer | 24 pairs of glasses for both bodies, added in Cyber Engine Tweaks' console |
+| Prestige Glasses | [27118](https://www.nexusmods.com/cyberpunk2077/mods/27118?tab=files) | 2.0.1 or newer | 12 frames (six finishes, gold or silver), three lens tints and two placements (lowered, on the head) for both bodies, added in Cyber Engine Tweaks' console; the tints and placements are worn over the frames with Equipment-EX |
 | Nike Jordan 1s x Off-White, with Catherwood's - Virtual Atelier Shop | [27597](https://www.nexusmods.com/cyberpunk2077/mods/27597?tab=files), [27599](https://www.nexusmods.com/cyberpunk2077/mods/27599?tab=files) | 1.12.0, 1.0.2 or newer | Sneakers for both bodies, and the store that sells them |
 | The Division Hunter Outfit | [24902](https://www.nexusmods.com/cyberpunk2077/mods/24902?tab=files) | 1.1 or newer | The Division's Hunter armour in 15 pieces for both bodies, a tomahawk and 163 patches, sold in two Virtual Atelier stores (layers with Equipment-EX; a 1 GB download) |
 
@@ -348,7 +356,7 @@ with the patch.
 | Polestar 1 Hero Edition, its main file | [26891](https://www.nexusmods.com/cyberpunk2077/mods/26891?tab=files) | 1.1 or newer | A two-seat Polestar 1; Virtual Car Dealer sells it (not the spoiler delete patch) |
 | 1993 Nissan 240SX (S13), its main file | [8730](https://www.nexusmods.com/cyberpunk2077/mods/8730?tab=files) | 1.32 or newer | A 240SX; Virtual Car Dealer sells it (a rar archive from 2023: try it once on 2.5). Its optional body kits, colours and wheels are left out, as partners' cars would differ |
 | Bike Overhaul - TweakXL, its Handling Only file | [27989](https://www.nexusmods.com/cyberpunk2077/mods/27989?tab=files) | 1.0 or newer | Reworked bike handling and lean (not the ArchV4 compatibility patch, which overwrites Bikes of the Dark Future's files) |
-| Night City Traffic Overhaul v2.51 | [25552](https://www.nexusmods.com/cyberpunk2077/mods/25552?tab=files) | 2.51 or newer of v2 | Traffic and crowds by district (v3 needs frameworks the set does not have) |
+| Night City Traffic Overhaul v2.51 | [25552](https://www.nexusmods.com/cyberpunk2077/mods/25552?tab=files) | 2.51 or newer of v2 | Traffic and crowds by district (v3, a rework with time-of-day fleets, roaming Afterlife mercs and gangs that react to a drawn gun, has not been tried in co-op) |
 | Fixed NPC Vehicle Reactions | [19530](https://www.nexusmods.com/cyberpunk2077/mods/19530?tab=files) | 1.0.0 or newer | Pedestrians dodge cars instead of jumping in front of them; every partner needs it |
 | Parking Spots Enhanced, its main file | [15708](https://www.nexusmods.com/cyberpunk2077/mods/15708?tab=files) | 1.2.5 or newer | V's car waits in a parking spot near each home after a stay (not the alt file, a build for 2.21); in a session it is the host's quest |
 | Traffic Lights Resolved (404TLR) | [27956](https://www.nexusmods.com/cyberpunk2077/mods/27956?tab=files) | 1.8.4 or newer | Traffic lights no longer turn green as V comes near, and lights, lamps and signs show from further away; every partner needs it |
@@ -366,7 +374,6 @@ with the patch.
 | Militech WDG3 | [37099](https://www.nexusmods.com/cyberpunk2077/mods/37099?tab=files) | 1 or newer | A Militech wedge with blocking headlights, made for 2.5 (not its alternative front rims) |
 | Harley-Davidson Thundergod | [21522](https://www.nexusmods.com/cyberpunk2077/mods/21522?tab=files) | 1.1.0 or newer | A Thundergod bike on the Arch's frame; Virtual Car Dealer sells its default look |
 | Lamborghini Huracan EVO, its main file | [37520](https://www.nexusmods.com/cyberpunk2077/mods/37520?tab=files) | 1.0.0 or newer | A Huracan EVO in five looks, two of them armed and one with a police light bar (not the Disable Mirrors file, or the Custom Audio file, which needs AudioXL) |
-| Chevrolet Corvette C8 ZR1 '26 | [37929](https://www.nexusmods.com/cyberpunk2077/mods/37929?tab=files) | 1.5 or newer | A ZR1 in five liveries, with working dials |
 | Ford Hennessey VelociRaptor 6x6 (weaponized) - Remastered | [36409](https://www.nexusmods.com/cyberpunk2077/mods/36409?tab=files) | 3 (its v1.2) or newer | A six-wheeled pickup with four doors, in black, silver and an armed combat build |
 | Ford Bronco First Edition (CORNMILF) | [29942](https://www.nexusmods.com/cyberpunk2077/mods/29942?tab=files) | 1 or newer | A four-seat Bronco |
 | Vehicle Destruction Mesh Fix (SDH0) | [35121](https://www.nexusmods.com/cyberpunk2077/mods/35121?tab=files) | 1.2 or newer | A burnt wreck for the Mahir MT28 bus, the Kaukaz Aras sweeper and the Bratsk extended truck, on your own screen |
@@ -383,18 +390,18 @@ with the patch.
 | Quick Stash | [30016](https://www.nexusmods.com/cyberpunk2077/mods/30016?tab=files) | 1.1 or newer | Moves your inventory to V's stash or your car in one go (not equipped or quest items) |
 | No Intro Videos, its archive file | [533](https://www.nexusmods.com/cyberpunk2077/mods/533?tab=files) | 0.5 or newer | Skips the logo videos at start-up |
 | Native Settings UI | [3518](https://www.nexusmods.com/cyberpunk2077/mods/3518?tab=files) | 1.97 or newer | The settings pages of Drive an Aerial Vehicle and Cyber Drift |
-| Impact FX | [36631](https://www.nexusmods.com/cyberpunk2077/mods/36631?tab=files) | 0.8.3.3 or newer | Dust, smoke and debris that linger after a gunfight |
+| Impact FX | [36631](https://www.nexusmods.com/cyberpunk2077/mods/36631?tab=files) | 0.8.3.3 or newer | Dust, smoke and debris that linger after a gunfight; since 0.8.4 with a RED4ext plugin of its own, built for game 2.5 only |
 | Immersive Audio Distance, its file for 2.5 | [36809](https://www.nexusmods.com/cyberpunk2077/mods/36809?tab=files) | 1.2.0 or newer | Voices, TVs, adverts and radios fade with distance |
 | Immersive First Person, its main file | [2675](https://www.nexusmods.com/cyberpunk2077/mods/2675?tab=files) | 2.2.0 or newer | A first-person camera that shows more of V's body, FreeLook (look around without turning V), and a height slider in Cyber Engine Tweaks' overlay |
 | Katana Pack 2, its file with every blade | [36164](https://www.nexusmods.com/cyberpunk2077/mods/36164?tab=files) | 1.1 or newer | Seventeen katanas and swords, some with charged attacks (a RAR archive) |
 | Curbside | [35922](https://www.nexusmods.com/cyberpunk2077/mods/35922?tab=files) | 1.0.1 or newer | A summoned car or bike comes to your level, stops beside you, and follows you if you walk off |
-| Apex Grapple | [36443](https://www.nexusmods.com/cyberpunk2077/mods/36443?tab=files) | 1.0.7 or newer | A grappling hook on the quick-melee key (not its file for 2.31); partners see you fly, but not the hook. Pulling people to V stays off, and its arm implant is none (V's nails would float) |
+| Apex Grapple | [36443](https://www.nexusmods.com/cyberpunk2077/mods/36443?tab=files) | 1.1.9 or newer | A grappling hook on the quick-melee key (not its file for 2.31); partners see you fly, but not the hook. Pulling people, grabbing people and pulling motorcycles to V stay off |
 | Stealth Fixes | [35951](https://www.nexusmods.com/cyberpunk2077/mods/35951?tab=files) | 1.0.1 or newer | V stays crouched after a stealth melee attack, finisher kills fall with physics, and a car you drive remotely no longer turns a bystander it hits hostile |
-| Dual Wielding Fix | [36738](https://www.nexusmods.com/cyberpunk2077/mods/36738?tab=files) | 1.0.1 or newer | 12 fixes to patch 2.5's dual-wield perks |
+| Dual Wielding Fix | [36738](https://www.nexusmods.com/cyberpunk2077/mods/36738?tab=files) | 1.0.2 or newer | 12 fixes to patch 2.5's dual-wield perks: its file for 2.5, among the optional files (the main file is for 2.51) |
 | Silent Silencers and Throwing Knives | [4070](https://www.nexusmods.com/cyberpunk2077/mods/4070?tab=files) | 1.6.3 or newer | A silenced shot or thrown knife that does not kill keeps you hidden; its settings are the same for everyone, its cover debuff off |
 | Stealth Finishers (ZKV_Takedowns) | [9360](https://www.nexusmods.com/cyberpunk2077/mods/9360?tab=files) | 2.1.0 or newer | Melee finishers as stealth takedowns, without a grapple first (a beta made for 2.31: try a partner's takedown once) |
 | No crowd panic from using devices, its redscript file | [7353](https://www.nexusmods.com/cyberpunk2077/mods/7353?tab=files) | 1.2.0 or newer | Computers, doors and access points no longer make crowds panic (not the CET file) |
-| Crowd Voice Unlocked | [36527](https://www.nexusmods.com/cyberpunk2077/mods/36527?tab=files) | 1.1.0 or newer | 1,964 new crowd lines with subtitles and lip sync, and voices matched to every civilian (it needs Immersive Audio Distance); each game voices the people near its own V |
+| Crowd Voice Unlocked | [36527](https://www.nexusmods.com/cyberpunk2077/mods/36527?tab=files) | 1.1.0 or newer | 1,964 new crowd lines with subtitles and lip sync, about 900 more since 1.2.0, and voices matched to every civilian (it needs Immersive Audio Distance); its main file, with lip sync, not No Lip Sync; each game voices the people near its own V |
 | Sit Anywhere | [7299](https://www.nexusmods.com/cyberpunk2077/mods/7299?tab=files) | 1.4 or newer | Sit almost anywhere; the HUD stays on while you sit. A partner without it sees you stand on the spot |
 | Immersive Rippers and Immersive Bartenders (Deceptious) | [7064](https://www.nexusmods.com/cyberpunk2077/mods/7064?tab=files), [7203](https://www.nexusmods.com/cyberpunk2077/mods/7203?tab=files) | 2.6.2, 2.0.3 or newer | V sits in the ripperdoc's chair and has animated drinks at bars; Fingers can be paid to serve you again. Every partner needs them (Bartenders dates from 2025: try it once on 2.5) |
 | Deceptious Bug Fixes | [18318](https://www.nexusmods.com/cyberpunk2077/mods/18318?tab=files) | 1.4.3 or newer | About forty world, TV and quest fixes in one mod, for 2.5's world sectors; every partner needs it, and in a session its quest fixes act in the host's world |
@@ -410,7 +417,6 @@ with the patch.
 | Dash Fix | [16272](https://www.nexusmods.com/cyberpunk2077/mods/16272?tab=files) | 1.0.1 or newer | A forward dash in combat no longer pulls V across the map onto a target |
 | Don't Hide Stamina Bar on Holster | [9448](https://www.nexusmods.com/cyberpunk2077/mods/9448?tab=files) | 1.0 or newer | The stamina bar comes back after you holster with the holster key |
 | Easier Controller Sprint | [26610](https://www.nexusmods.com/cyberpunk2077/mods/26610?tab=files) | 1.1.1 or newer | Sprinting starts more easily on a controller (not 1.1.0 or older: they stop every script compiling on 2.5) |
-| Enemies Dodging Fix | [17923](https://www.nexusmods.com/cyberpunk2077/mods/17923?tab=files) | 0.11 or newer | Enemies dodge as the game means them to; every partner needs it, as the game that leads an NPC applies it |
 | Eye In The Sky Highlight Fix | [30246](https://www.nexusmods.com/cyberpunk2077/mods/30246?tab=files) | 1 or newer | Cameras that are off and breached access points are no longer highlighted |
 | Melee Finisher Camera Fix | [32173](https://www.nexusmods.com/cyberpunk2077/mods/32173?tab=files) | 1 or newer | The camera no longer stays locked on a dead finisher target |
 | The Empathy Club Unlocked, its file for 2.5 | [27380](https://www.nexusmods.com/cyberpunk2077/mods/27380?tab=files) | 1.2 or newer | Opens the club's closed sections (not Remastered or No Bouncers); needs Phantom Liberty |
@@ -420,10 +426,10 @@ with the patch.
 | Here's Brendan | [25629](https://www.nexusmods.com/cyberpunk2077/mods/25629?tab=files) | 1.1.4 or newer | A short quest that ends with Brendan, the talking vending machine, in V's H10 apartment (with Deceptious Quest Core) |
 | Clear Skill Checks | [2805](https://www.nexusmods.com/cyberpunk2077/mods/2805?tab=files) | 1.1.1 or newer | A passed dialogue check shows your value and the one needed |
 | Filter Saves by Lifepath and Type | [3400](https://www.nexusmods.com/cyberpunk2077/mods/3400?tab=files) | 1.7.0 or newer | Filters and a quest search in the Load and Save menus |
-| Loot Icons Extension, its Light file | [16386](https://www.nexusmods.com/cyberpunk2077/mods/16386?tab=files) | 1.60 or newer | Richer loot icons (the Light file has no DLL) |
+| Loot Icons Extension | [16386](https://www.nexusmods.com/cyberpunk2077/mods/16386?tab=files) | 1.67 or newer | Richer loot icons (one file since 1.63, without a DLL) |
 | Fluff Vendor Fixes | [27795](https://www.nexusmods.com/cyberpunk2077/mods/27795?tab=files) | 1.1.2 or newer | Street vendors keep their stock and get a name (not Street Vendors - Only Drinks) |
 | FPP Speedometer | [26156](https://www.nexusmods.com/cyberpunk2077/mods/26156?tab=files) | 1.3.0 or newer | The speedometer in first person; its toggle key is left out, as Let There Be Flight uses O |
-| Unified Mod Settings | [28308](https://www.nexusmods.com/cyberpunk2077/mods/28308?tab=files) | 2.8 or newer | One searchable menu for the settings of Native Settings UI and Mod Settings |
+| Unified Mod Settings | [28308](https://www.nexusmods.com/cyberpunk2077/mods/28308?tab=files) | 2.8 or newer | One searchable menu for the settings of Native Settings UI and Mod Settings; its keybindings overview opens from that menu (its F11 key is unset, as Always First Equip uses F11) |
 | Modded Save Loading Screen Fix, its main file | [35867](https://www.nexusmods.com/cyberpunk2077/mods/35867?tab=files) | 1.0.0 or newer | The story's own loading screens for modded saves (not No Load Popups, which skips the modded-save checks in a menu NightCoop wraps) |
 | Always First Equip | [2557](https://www.nexusmods.com/cyberpunk2077/mods/2557?tab=files) | 2.2.0 or newer | V draws a weapon with its first-equip move and inspects it, on F11 and Insert (moved off F2 and F3, which NightCoop's F-key quickhack set uses) |
 | Reset Attributes always available | [9240](https://www.nexusmods.com/cyberpunk2077/mods/9240?tab=files) | 1.0.0.6 or newer | Reset your attributes as often as you like; in co-op it changes only your own character |
@@ -433,7 +439,7 @@ with the patch.
 | Cyberware Screen Tooltip Fix | [23615](https://www.nexusmods.com/cyberpunk2077/mods/23615?tab=files) | 1.0 or newer | The cyberware slot tooltips count the items you own and can fit |
 | Dynamic Wanted Stars | [15449](https://www.nexusmods.com/cyberpunk2077/mods/15449?tab=files) | 1.0 or newer | Wanted stars coloured by district (Dogtown, the Badlands); each HUD shows its own player's level |
 | Preem Scopes, with its Smart Weapons and Binoculars files | [10021](https://www.nexusmods.com/cyberpunk2077/mods/10021?tab=files) | 0.17.2, 1.0.0, 1.0.1 or newer | Scopes without tint, glitches, scanlines or the 3D effect (not the FOMOD, compatibility, Binoculars with Frame or No Scope Crosshairs files); only your own screen changes |
-| Perks And Skills Fixes | [37252](https://www.nexusmods.com/cyberpunk2077/mods/37252?tab=files) | 1.0.0 or newer | About 45 fixes to perks and skills, made for 2.5; every partner needs it |
+| Perks And Skills Fixes | [37252](https://www.nexusmods.com/cyberpunk2077/mods/37252?tab=files) | 1.0.0 or newer | About 45 fixes to perks and skills, made for 2.5, each one a Mod Settings switch since 1.0.1; every partner needs it |
 | Black Lace Load Fix | [37404](https://www.nexusmods.com/cyberpunk2077/mods/37404?tab=files) | 1 or newer | Black Lace's effect no longer breaks when you load a save (a RED4ext plugin made for 2.5) |
 | Playable Roulette, with Gambling Props | [15450](https://www.nexusmods.com/cyberpunk2077/mods/15450?tab=files), [15229](https://www.nexusmods.com/cyberpunk2077/mods/15229?tab=files) | 1.1.4 and 1.0.1 or newer | Roulette at the Ho-Oh and the Tyger Claws casino, for your own eddies; every partner needs it |
 | Preem Mirrors, its Lite file | [25633](https://www.nexusmods.com/cyberpunk2077/mods/25633?tab=files) | 1.3.1 or newer | Mirrors that reflect, on your own screen (not the Full file, which needs a mod that empties thousands of world sectors' inplace data) |
@@ -458,10 +464,14 @@ with the patch.
 | Leaky Interiors Fixed: its AIO file and the Voodoo Boys crypt file | [29002](https://www.nexusmods.com/cyberpunk2077/mods/29002?tab=files) | 1.1 and 1.0 or newer | Walls and ceilings that let light leak into eight interiors closed |
 | Basilisk Shadows Fix | [33808](https://www.nexusmods.com/cyberpunk2077/mods/33808?tab=files) | 1.0.0 or newer | No light leaking into the Basilisk's dark cockpit, on your own screen (a copy of the game's Basilisk appearance from September 2026: try it once) |
 | Better Quality Sort V2 | [20267](https://www.nexusmods.com/cyberpunk2077/mods/20267?tab=files) | 2.3.2 or newer | Sorting by quality counts an item's plus grade and iconic status |
-| Looting QoL | [14730](https://www.nexusmods.com/cyberpunk2077/mods/14730?tab=files) | 2.0 or newer | The loot window names who or what you are looting |
+| Looting QoL | [14730](https://www.nexusmods.com/cyberpunk2077/mods/14730?tab=files) | 2.0 or newer | The loot window names who or what you are looting; its options are in Mod Settings since 2.2 |
 | Stash and Backpack Search: Stash Search and Backpack Search | [14264](https://www.nexusmods.com/cyberpunk2077/mods/14264?tab=files) | 1.1.0 and 1.2.1 or newer | A search field in the stash and the backpack |
 
 **Requested and left out for now.** Each was checked against patch 2.5 and NightCoop's guides:
+
+- **No longer on Nexus Mods:** Enemies Dodging Fix (its author hid the mod) and Chevrolet Corvette C8 ZR1 '26
+  (removed). The API refuses both downloads, so new players could not get them; an update removes them, which keeps
+  the NPC mods the same for every partner.
 
 - **No build for 2.5 yet**, and patch 2.5 changed the world sectors that their edits target (ArchiveXL skips edits that do not match): More H10 Interactions and Viktor Vektor's clinic overhaul. Their interactions also run on Native Interactions Framework, whose quest facts NightCoop shares from the host, so they need a bridge first. Stats Bar UI Fix's only file is for patch 2.31, and it replaces the whole texture atlas that the full-screen menus share.
 - **They would stop every script compiling:** Sandevistan Tech Charge Fix, and the QuickMelee and Aiming Blocked
@@ -533,11 +543,12 @@ with the patch.
   - Kai Silva Outfit is made for photo mode, its author says.
   - Teeth and Braces CCXL removes every V's teeth until a set is chosen, and needs Character Customization Anywhere, which replaces the mirror's editor.
 
-**Frameworks**, downloaded from GitHub by the script: Mod Settings 0.2.28 (which Virtual
+**Frameworks**, downloaded from GitHub by the script: Mod Settings 0.2.38 (which Virtual
 Atelier needs), Audioware 1.11.1 (mods' own sounds), Cyber Engine Tweaks 1.38.1 (Lua mods),
-Input Loader 0.2.6 (Let There Be Flight's key bindings), Codeware 1.21.2, TweakXL 1.12.0,
-ArchiveXL 1.28.6 and redscript 0.5.32 (the script mods,
-NightCoop's included). From Nexus Mods: VendorsXL 2.2.0 and Deceptious Quest Core 3.3.3, which
+Input Loader 0.2.6 (Let There Be Flight's key bindings), Codeware 1.21.6, TweakXL 1.12.2,
+ArchiveXL 1.28.13 and redscript 0.5.32 (the script mods,
+NightCoop's included). redscript stays on 0.5.32: its 1.0 is a new compiler, which no mod of
+the sets asks for, and one script it rejects would stop all of them. From Nexus Mods: VendorsXL 2.2.0 and Deceptious Quest Core 3.3.3, which
 The RVC00N Dumpster 3's shop in the world needs; Zenitex Core Dependency 5.1.8 ([16356](https://www.nexusmods.com/cyberpunk2077/mods/16356?tab=files), its
 main file, not No Camo, Black Decals or a colour set), whose stats and class bonuses every
 Zenitex outfit refers to; and Browser Extension 0.9.7 ([10038](https://www.nexusmods.com/cyberpunk2077/mods/10038?tab=files), its
@@ -668,7 +679,7 @@ new release of the mod changes the file it ships, and your copy is backed up fir
 - **Cars and AVs of mods.** A partner sees your modded car, or your Drive an Aerial Vehicle
   AV, only when they have the mod that adds it; otherwise NightCoop shows a game vehicle
   with as many seats in its place. A car bought from Virtual Car Dealer opens in a guest's
-  garage in the host's world, a car of any mod with NightCoop 0.2.1 (0.2.0 found only cars
+  garage in the host's world, a car of any mod since NightCoop 0.2.1 (0.2.0 found only cars
   defined in the mods' TweakXL `.yaml` files). So the simplest rule is the same mods for
   everyone. Drive an Aerial Vehicle's hooks call the game's own functions, its hook on
   dialogue choices included, which NightCoop relies on. Several of the vehicle mods have not
@@ -719,11 +730,10 @@ new release of the mod changes the file it ships, and your copy is backed up fir
   weapons out and calls the original (not in NightCoop's tables): its two armed builds open
   their rear doors and windows. Its police build's siren sound needs AudioXL, so it is silent
   in the set, and Virtual Car Dealer sells its Classico for 1 eddie, its author's price. The
-  Corvette's script hooks nothing: it turns the dials of the car you drive, and would play an
-  engine sound of its own through Audioware, but this car ships none, so it sounds like the
-  Caliburn it is built on. The VelociRaptor's glass borrows a dirt texture from the Ford
-  Mustang RTR Spec 5's folder, which the set has. None of the four has files for other mods,
-  and none carries a copy of a game file.
+  VelociRaptor's glass borrows a dirt texture from the Ford Mustang RTR Spec 5's folder,
+  which the set has. None of them has files for other mods, and none carries a copy of a
+  game file. (The round's Chevrolet Corvette C8 ZR1 left the set when it was removed from
+  Nexus Mods.)
 - **GEAR** shows the weapons you carry on your own V, on your own screen: it spawns a prop for
   each and binds it to your body, and NightCoop shares a mod's props only when the mod asks
   it to, so partners do not see them, with GEAR or without. It follows your own V only (the
@@ -821,9 +831,7 @@ new release of the mod changes the file it ships, and your copy is backed up fir
 - **The gameplay fixes of round 11** hook nothing in NightCoop's tables. Dash Fix replaces the
   dodge state's entry and drops the game's pull onto the target. Easier Controller Sprint and
   Melee Finisher Camera Fix change V's own state machine, which partners' bodies do not run,
-  so partners see the result through NightCoop's body sync. Enemies Dodging Fix replaces how
-  an NPC picks its dodge, and keeps the game's call to `AICondition.Check`, where NightCoop's
-  redirect sits.
+  so partners see the result through NightCoop's body sync.
 - **The quest fixes of round 11** replace or add quest phases and scenes and patch scenes as
   they load, and their Cyber Engine Tweaks parts move the quest cars they fix to set places.
   In a session those parts run in every game, on the quest facts that NightCoop shares from
@@ -870,7 +878,7 @@ new release of the mod changes the file it ships, and your copy is backed up fir
   plugin (`red4ext/plugins/NightCoop/NightCoop.dll`) with a copy of 0.2.0-beta patched in
   five functions (479 bytes) so that each item goes into its Equipment-EX slot, and replaces
   Equipment-EX's two script files with edited copies. It works only with NightCoop 0.2.0-beta
-  and Equipment-EX 1.2.10, and 0.2.0-beta does not play with 0.2.1-beta (11 November), which
+  and Equipment-EX 1.2.10, and 0.2.0-beta does not play with 0.2.2-beta (21 November), which
   the script now installs. Every player must install it; its page calls it experimental, and
   its 1.25 package says it was not tried in game. NightCoop asks mods to ship only their own files. If you install it by hand,
   `check` reports NightCoop's plugin as changed, and the next run puts the official one back
@@ -979,8 +987,8 @@ the script's next run.
 | Drive an Aerial Vehicle | Appearance key | 9 (default 5) | NightCoop's quickhack wheel uses 1 to 8 |
 | Cyber Engine Tweaks | Overlay key | `` ` `` (tilde), only when none is set | Spares its first-launch prompt; neither NightCoop nor a mod of the sets uses it. A key you chose stays |
 | Always First Equip | Its two keys | F11 and Insert (default F2 and F3) | NightCoop's F-key quickhack set uses F1 to F4 |
-| Apex Grapple | Pull people to V, in its five profiles | Off (the default) | It would act only on your copy of an NPC a partner leads |
-| Apex Grapple | Arm implant, in its five profiles | None (default: the projectile launcher) | In first person the launcher it lends hides V's own left arm, but not the character creator's nails, which float where the hand was and do not follow the arm. With none, the rope leaves from V's hand, as up to its 1.0.2 |
+| Unified Mod Settings | Keybindings overview key (`ums_config.json`) | None (default F11) | Always First Equip uses F11; the overview still opens from Unified Mod Settings' menu |
+| Apex Grapple | Pull people to V, grab people and pull motorcycles to V, in its five profiles | Off (the defaults) | Each would act only on your copy of an NPC a partner leads |
 | Silent Silencers and Throwing Knives | Its cover debuff after a hit, with or without a kill | Off (default on without a kill) | It goes to the V of the game that leads the NPC hit, which may be a partner's |
 | Silent Silencers and Throwing Knives | Stealthy silenced shots and knives, their minimum distances, the detection chances and delay | Its defaults, pinned | The game that leads an NPC decides whether it heard you |
 | Sit Anywhere | Hide UI while sitting | Off (default on) | Hiding it sets V's scene tier to 3, which NightCoop reads as a scene holding V |
@@ -993,6 +1001,11 @@ the quickhack wheel, or F1 to F4, F6 to F8 and F10 when its F-key set is chosen,
 photo mode) clash with no other key of the sets; the mods' own hotkeys in Cyber Engine Tweaks start
 unbound. Silent Silencers' settings are in its folder's `settings.json`, Sit Anywhere's in
 `config/config.json`.
+
+Before 3.9.0 the script also set Apex Grapple's arm implant to none, as the launcher it lent
+left the character creator's nails floating where V's hand was; its 1.1.9 keeps them on the hand,
+so the script no longer sets it. An earlier install keeps none until you choose another in Mod
+Settings.
 
 ## Other mods are cleared
 
@@ -1096,15 +1109,25 @@ Start with `check`.
   problems) is recreated on the next launch with Steam's 2019 runtime. Run the script
   again.
 - **"Verify integrity of game files"** does not remove the mod.
+- **"NightCoop has no build for game 2.51 yet"** (or `check`: "NO BUILD for game 2.51
+  yet"). Patch 2.51 came out on 8 December 2026, and NightCoop 0.2.2-beta lists game 2.5
+  and 2.31 only: on 2.51 its plugin loads, analyses nothing and the main menu has no Co-op
+  entry. The script stops before changing anything. Co-op needs game 2.5 until
+  nightcoop.net lists a build for 2.51; then run the script again, and it takes that build.
+  For the mod set, files uploaded to Nexus Mods after 2.51's release (11:11 UTC that day)
+  are builds for 2.51, so the set for 2.5 passes over them, unless its table names a file
+  for 2.5 (Dual Wielding Fix's and Immersive Audio Distance's). A file for 2.5 that its
+  author moved to the old files is still taken.
 - **In cutscenes, people clip, jump or vanish on a partner's screen.**
   - **One voice-over language for everyone.** NightCoop times each cutscene's lines to the
     voice-over, so with different languages the scenes drift apart; NightCoop reports
     "Voice-over differs".
   - **NightCoop's own scene handling.** In a guest's game, NightCoop swaps a scene's people
     between that game's own actors and copies of the host's, and removes a guest's own copy
-    of a person the host's game also shows. NightCoop 0.2.1-beta still gets this wrong at
-    times (its known issue: an NPC on a guest's screen jerks, or stands in a T-pose for a
-    second), so report such scenes to NightCoop with where and when they happened.
+    of a person the host's game also shows. NightCoop 0.2.1-beta listed this as a known issue
+    (an NPC on a guest's screen jerks, or stands in a T-pose for a second); 0.2.2-beta's
+    notes say people stay in sync better, with fewer doubles and less vanishing and popping
+    in. Report scenes where it still happens to NightCoop, with where and when.
   - **Crowd Seat Overlap Fix** made seated people and stall vendors vanish on partners'
     screens. It left the set after round 14, and an update removes it.
   - **Story Quest Fixes' bar fix in side quest sq031** removed the first person its area
@@ -1117,10 +1140,12 @@ The installer was run against real components in Arch Linux, CachyOS and SteamOS
 roots built from each distribution's own signed package repositories:
 
 - `proton-cachyos-native` 11.0 from CachyOS's repository;
-- the live NightCoop 0.2.0 and 0.2.1-beta archives and release list: the script takes
-  0.2.1-beta (11 November, protocol 183) from nightcoop.net, with the RED4ext 1.31.0 it
-  bundles. It holds the same files as 0.2.0; only its plugin differs, and its SDK scripts and
-  NightCoop's guides are the same;
+- the live NightCoop 0.2.0, 0.2.1-beta and 0.2.2-beta archives and release list: the script
+  takes 0.2.2-beta (21 November, protocol 201) from nightcoop.net, which bundles RED4ext
+  1.31.0; the script installs 1.31.1, the newer of the two. Its archives for game 2.5 and
+  2.31 hold the same plugin, and it holds the same files as 0.2.0 and 0.2.1-beta but for
+  that plugin: its SDK scripts, its Let There Be Flight port and NightCoop's guides are the
+  same. Its plugin analyses game builds 3.0.88.46235 (2.5) and 3.0.80.51928 (2.31) only;
 - RED4ext 1.31;
 - Microsoft's VC++ 2019, 2022 and v14 installers;
 - the GitHub releases of both mod sets.
@@ -1216,7 +1241,12 @@ without the installs, in a few seconds. The suite covers:
 - SD-card and Flatpak libraries;
 - `proton-cachyos` and the `--proton` choices;
 - Steam open while installing;
-- game patch 2.5, an older patch (refused) and a newer one the tables do not know;
+- game patch 2.5, an older patch (refused) and a newer one that no NightCoop build lists:
+  stopped before anything changes, and named by `check`; with `--nightcoop-zip` the run
+  goes on and leaves the add-on sets as they are;
+- the Nexus files for a patch a newer one replaced: no upload made after the newer patch came
+  out, unless the rule names the patch's own file (Dual Wielding Fix's file for 2.5), and a
+  file the author moved to the old files still taken;
 - Cyber Engine Tweaks;
 - the launch options' wrappers, with stand-ins for their programs:
   - `game-performance` added on CachyOS, and taken out where it cannot run (SteamOS,
@@ -1232,7 +1262,8 @@ without the installs, in a few seconds. The suite covers:
   copied once, `--force` and `--backup-saves`;
 - the flight set:
   - paired with the game patch, and left as it is on an unknown patch;
-  - a newer copy installed by hand kept;
+  - a newer copy installed by hand kept, but not a Let There Be Flight of another release
+    line (0.4), which the co-op port cannot use;
   - `--without-flight` removing only Let There Be Flight;
   - the mod set bringing Let There Be Flight, `--without-flight` leaving it there while the
     mod set is on, and `--without-mods` taking it out;
@@ -1289,7 +1320,9 @@ without the installs, in a few seconds. The suite covers:
     answer, and the key found nowhere but in its file afterwards;
 - the mods of round 7 by their files for 2.5 (the clubs' and the Afterlife's 2.5 builds over
   their 2.31 builds, Remastered, No Bouncers and Doors files; Night City Traffic Overhaul v2.51
-  over v3.04; Loot Icons Extension's Light file; no ArchV4, spoiler or no-highlights patch),
+  over v3.04; Loot Icons Extension's one file of 1.67 over the Light and full files of 1.60;
+  Prestige Glasses 2.0.1 over 1.11; no ArchV4, spoiler or no-highlights patch), Unified Mod
+  Settings' keybindings overview key unset,
   FPP Speedometer without its toggle file, their co-op notes, and those needing Phantom
   Liberty left out without it;
 - the mods of round 10 by their real file names and entries, over the files their rules pass
@@ -1305,15 +1338,15 @@ without the installs, in a few seconds. The suite covers:
   GT-R's sound file, the Quadra's hotfix and the Countach's update over their main files,
   the Dedka, Nova Traffic and Appearance Menu Mod files left out, the Ferrari's roof key
   moved to Home, and their notes;
-- the mods of round 13 by their real file names and entries, two of them with quotes in
-  their names: each of the 8 components by its own file, not the Huracan's Disable Mirrors
+- the mods of round 13 by their real file names and entries, one of them with a quote in
+  its name: each of the 7 components by its own file, not the Huracan's Disable Mirrors
   and Custom Audio files or the Zenitex patch's main file, the Comfy Boots texture left out
   without Comfy Boots, and GEAR's note;
 - the mods of round 14 by their real file names and entries, four of them from rar archives:
-  each of the 30 components by its own file over its mod's other current files (the Removed
+  each of the 29 components by its own file over its mod's other current files (the Removed
   grace, the Limited HUD bars, the driver-loot file, the Camaro's Extras, the CET stamina file,
   the Sandevistan files that do not compile), the Dakar's copy of Vehicle Manufacturer Fix's
-  script left out, and their notes;
+  script left out, Crowd Seat Overlap Fix left out though downloaded, and their notes;
 - mods the script did not install cleared on install into the backup, put back by uninstall,
   and left alone with `--keep-other-mods`, while the script's own mods keep what they write;
 - a GitHub download that fails, and the copy downloaded in a browser taken from Downloads;
@@ -1328,7 +1361,8 @@ without the installs, in a few seconds. The suite covers:
 - the mods of round 9 by their real file names and entries, over the files their rules pass
   over (Updo's single styles, Makeup Enhancer's 64x64 file, Beautiful Makeup's newer file of
   the same name, the EKT makeup, No Load Popups, Purify's vanilla-aberration file, Apex
-  Grapple's 2.31 file, the CET crowd patch, the parking spots' alt file, the 240SX's older
+  Grapple's 1.0.7 and 2.31 files, Crowd Voice Unlocked's newer No Lip Sync file, Dual Wielding
+  Fix's 2.51 main file, the CET crowd patch, the parking spots' alt file, the 240SX's older
   release); Updo's bare files placed in `archive/pc/mod`; Always First Equip's keys moved in
   both its files; Apex Grapple's, Silent Silencers' and Sit Anywhere's settings written, put back
   on the next run with the player's other choices kept; the notes; and a mod whose requirement
