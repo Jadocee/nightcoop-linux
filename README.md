@@ -467,7 +467,7 @@ with the patch.
 | Looting QoL | [14730](https://www.nexusmods.com/cyberpunk2077/mods/14730?tab=files) | 2.0 or newer | The loot window names who or what you are looting; its options are in Mod Settings since 2.2 |
 | Stash and Backpack Search: Stash Search and Backpack Search | [14264](https://www.nexusmods.com/cyberpunk2077/mods/14264?tab=files) | 1.1.0 and 1.2.1 or newer | A search field in the stash and the backpack |
 
-**Requested and left out for now.** Each was checked against patch 2.5 and NightCoop's guides:
+**Left out for now.** Each was checked against patch 2.5 and NightCoop's guides:
 
 - **No longer on Nexus Mods:** Enemies Dodging Fix (its author hid the mod) and Chevrolet Corvette C8 ZR1 '26
   (removed). The API refuses both downloads, so new players could not get them; an update removes them, which keeps
