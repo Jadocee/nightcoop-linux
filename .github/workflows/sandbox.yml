@@ -1,13 +1,11 @@
 name: Sandbox
 
 # The containers from sandbox/compose.yaml: the test suite on Arch, CachyOS and SteamOS,
-# the PKGBUILD, and the real-Proton checks. The weekly run notices when a new Proton,
-# RED4ext, NightCoop, SteamOS or Microsoft runtime release breaks an assumption. Otherwise it runs on
-# pull requests into main that change what it tests (not on every push), and by hand.
+# the PKGBUILD, and the real-Proton checks. It runs on pull requests into main that change
+# what it tests (not on every push), and by hand, which is how to check a new Proton, RED4ext,
+# NightCoop, SteamOS or Microsoft runtime release. It does not run on a schedule.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 4 * * 1'
   pull_request:
     branches: [main]
     paths: ['sandbox/**', 'nightcoop-install.sh', 'tests/**', 'packaging/**', '.github/workflows/sandbox.yml']

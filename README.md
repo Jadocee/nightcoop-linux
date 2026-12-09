@@ -1387,9 +1387,10 @@ cancels the run it replaces. It can also be started by hand from the Actions tab
   install and launch for patch 2.5 with `proton-cachyos`, the stand-in game and both mod
   sets.
 
-Run one with `docker compose -f sandbox/compose.yaml run --rm --build experiments`. A
-weekly CI run repeats them all to catch new Proton, RED4ext, NightCoop or SteamOS releases
-that break an assumption.
+Run one with `docker compose -f sandbox/compose.yaml run --rm --build experiments`. The
+Sandbox CI workflow repeats them all on pull requests into `main` that change what they
+test. It does not run on a schedule: start it from the Actions tab to check a new Proton,
+RED4ext, NightCoop or SteamOS release.
 
 `nightcoop-install __py <command> …` calls the embedded helper directly, which is useful
 when debugging (for example, `__py gamever …/Cyberpunk2077.exe`).
