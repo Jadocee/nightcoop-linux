@@ -76,9 +76,9 @@ the patches to run; a new patch needs its stand-in first (see *Keeping it curren
 
 Both services download NightCoop from nightcoop.net (the build listed for each patch in
 `releases.json`) and the runtime installers from Microsoft; `install-and-launch` also
-downloads both mod sets' GitHub releases. The weekly run therefore notices when a pinned
-release changes or disappears. The downloads are cached in the `downloads` volume between
-runs.
+downloads both mod sets' GitHub releases. A CI run starts with nothing cached, so it
+notices when a pinned release changes or disappears. Locally, the downloads are cached in
+the `downloads` volume between runs.
 
 **Not covered:** rendering, the real game, the NightCoop plugin itself (RED4ext loads
 plugins only after hooking the game) and Valve's own Proton builds, which are only
@@ -144,5 +144,7 @@ cannot hold more than 128 KiB, so a full system CA bundle will not fit.
 - **A new Proton or NightCoop build:** rebuild with `--build`; the images take the current
   packages and the scripts take the current `releases.json`.
 
-CI runs these services from [`../.github/workflows/sandbox.yml`](../.github/workflows/sandbox.yml):
-every week, when the sandbox or the installer changes, and on demand.
+CI runs these services from [`../.github/workflows/sandbox.yml`](../.github/workflows/sandbox.yml)
+on pull requests into `main` that change the sandbox, the installer, the tests or the
+packaging, and on demand. Nothing runs them on a schedule, so start the workflow from the
+Actions tab to check a new Proton, RED4ext, NightCoop or SteamOS release.

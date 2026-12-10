@@ -467,7 +467,7 @@ with the patch.
 | Looting QoL | [14730](https://www.nexusmods.com/cyberpunk2077/mods/14730?tab=files) | 2.0 or newer | The loot window names who or what you are looting; its options are in Mod Settings since 2.2 |
 | Stash and Backpack Search: Stash Search and Backpack Search | [14264](https://www.nexusmods.com/cyberpunk2077/mods/14264?tab=files) | 1.1.0 and 1.2.1 or newer | A search field in the stash and the backpack |
 
-**Requested and left out for now.** Each was checked against patch 2.5 and NightCoop's guides:
+**Left out for now.** Each was checked against patch 2.5 and NightCoop's guides:
 
 - **No longer on Nexus Mods:** Enemies Dodging Fix (its author hid the mod) and Chevrolet Corvette C8 ZR1 '26
   (removed). The API refuses both downloads, so new players could not get them; an update removes them, which keeps
@@ -1376,7 +1376,7 @@ as files) and a stand-in Proton, so the suite needs neither Steam, Wine nor netw
 
 CI runs the suite in Arch Linux, CachyOS and SteamOS (holo) containers and on Ubuntu. It
 also builds the PKGBUILD with `makepkg`, checks it with `namcap`, and runs shellcheck. It runs
-on pull requests into `main` or `dev`, not on every push; a new push to the pull request
+on pull requests into `main` only, not on every push; a new push to the pull request
 cancels the run it replaces. It can also be started by hand from the Actions tab.
 
 [`sandbox/`](sandbox) recreates the verification environments as Docker Compose services:
@@ -1387,9 +1387,10 @@ cancels the run it replaces. It can also be started by hand from the Actions tab
   install and launch for patch 2.5 with `proton-cachyos`, the stand-in game and both mod
   sets.
 
-Run one with `docker compose -f sandbox/compose.yaml run --rm --build experiments`. A
-weekly CI run repeats them all to catch new Proton, RED4ext, NightCoop or SteamOS releases
-that break an assumption.
+Run one with `docker compose -f sandbox/compose.yaml run --rm --build experiments`. The
+Sandbox CI workflow repeats them all on pull requests into `main` that change what they
+test. It does not run on a schedule: start it from the Actions tab to check a new Proton,
+RED4ext, NightCoop or SteamOS release.
 
 `nightcoop-install __py <command> …` calls the embedded helper directly, which is useful
 when debugging (for example, `__py gamever …/Cyberpunk2077.exe`).

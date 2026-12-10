@@ -1,10 +1,10 @@
 name: CI
 
-# On pull requests into main or dev, not on every push: a new push to the pull request runs it again
+# On pull requests into main, not on every push: a new push to the pull request runs it again
 # and cancels the run it replaces. It can also be started by hand from the Actions tab.
 on:
   pull_request:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
