@@ -126,8 +126,9 @@ def zipdir(zpath, files):
 
 # ------------------------------------------------------------------ archives
 GAME = {   # patch: (Cyberpunk2077.exe file version, fixed product version), as the real builds have them
-    '2.5': ('3.0.88.46235', '2.5.0.0'),
-    '2.31': ('3.0.80.51928', '2.3.1.0'),   # older than the installer supports: refused
+    '2.51': ('3.0.88.65183', '2.5.1.0'),    # (its product version by the pattern of the others)
+    '2.5': ('3.0.88.46235', '2.5.0.0'),     # these two are older than the installer supports: refused
+    '2.31': ('3.0.80.51928', '2.3.1.0'),
     '2.6': ('3.0.90.10000', '2.6.0.0'),     # a patch newer than its tables
 }
 
@@ -143,7 +144,7 @@ ROUND3 = {
     'Apollo Intensa Emozione 1.0 37233 1 2026-11-04T08-23Z k8Iw8mo5Q.zip': ['archive/pc/mod/apollo_ie.archive', 'archive/pc/mod/apollo_ie.archive.xl', 'r6/scripts/xaires_apollo_ie/apollo_ie.reds', 'r6/scripts/xaires_apollo_ie/apollo_ie_int_ui.reds', 'r6/tweaks/xaires/apollo_ie.yaml'],
     'Bunny Slippers-26996-1-0-1-1770378913.zip': ['archive/pc/mod/PinkyDude_Clothes_BunnySlippers.archive', 'archive/pc/mod/PinkyDude_Clothes_BunnySlippers.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_BunnySlippers.yaml'],
     'Chuckwalla Tight Shirt 31111 1.0.1 2026-07-25T16-48Z 5em9eoIid.zip': ['archive/pc/mod/PinkyDude_Clothes_ChuckwallaTightShirt.archive', 'archive/pc/mod/PinkyDude_Clothes_ChuckwallaTightShirt.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_ChuckwallaTightShirt.yaml'],
-    'CinematicImpactFX Settings 0.8.3.3 36631 0.8.3.3 2026-11-07T10-09Z 4rpqrKQhc.zip': ['archive/pc/mod/######CinematicImpactFX_ExplosionSmoke.archive', 'archive/pc/mod/#####CinematicImpactFX_Frag.archive', 'archive/pc/mod/CinematicImpactFX.archive', 'archive/pc/mod/CinematicImpactFX_CharacterHaze.archive', 'archive/pc/mod/CinematicImpactFX_Explosions.archive', 'archive/pc/mod/CinematicImpactFX_GunSmoke.archive', 'archive/pc/mod/CinematicImpactFX_Malorian.archive', 'archive/pc/mod/CinematicImpactFX_Melee.archive', 'archive/pc/mod/CinematicImpactFX_Tech.archive', 'r6/scripts/CIFXCharacterHaze/CIFXCharacterHaze.reds', 'r6/scripts/CIFXTechImpacts/CIFXTechImpacts.reds', 'r6/scripts/CinematicImpactFX/CIFXExplosionSmoke.reds', 'r6/scripts/CinematicImpactFX/CinematicImpactFX.reds', 'r6/tweaks/CinematicImpactFX/cinematicimpactfx.yaml', 'r6/tweaks/CinematicImpactFX/tech-prototype.yaml'],
+    'CinematicImpactFX Settings 0.8.6 36631 0.8.6 2026-12-17T19-48Z AgoGgi2Xr.zip': ['archive/pc/mod/########CinematicImpactFX_Aftermath.archive', 'archive/pc/mod/######CinematicImpactFX_ExplosionSmoke.archive', 'archive/pc/mod/#####CinematicImpactFX_Frag.archive', 'archive/pc/mod/CinematicImpactFX.archive', 'archive/pc/mod/CinematicImpactFX_CharacterHaze.archive', 'archive/pc/mod/CinematicImpactFX_Explosions.archive', 'archive/pc/mod/CinematicImpactFX_GunSmoke.archive', 'archive/pc/mod/CinematicImpactFX_Malorian.archive', 'archive/pc/mod/CinematicImpactFX_Melee.archive', 'archive/pc/mod/CinematicImpactFX_Tech.archive', 'r6/scripts/CIFXCharacterHaze/CIFXCharacterHaze.reds', 'r6/scripts/CIFXTechImpacts/CIFXTechImpacts.reds', 'r6/scripts/CinematicImpactFX/CIFXAftermath.reds', 'r6/scripts/CinematicImpactFX/CIFXExplosionSmoke.reds', 'r6/scripts/CinematicImpactFX/CinematicImpactFX.reds', 'r6/tweaks/CinematicImpactFX/cinematicimpactfx.yaml', 'r6/tweaks/CinematicImpactFX/tech-prototype.yaml'],
     'Cityfolk Hoodie 37493 1.0.2 2026-11-06T16-54Z Q6xF6lDTX.zip': ['archive/pc/mod/PinkyDude_Clothes_CityfolkHoodie.archive', 'archive/pc/mod/PinkyDude_Clothes_CityfolkHoodie.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_CityfolkHoodie.yaml'],
     'Cityfolk Short Jacket 27736 1.2.0 2026-10-17T10-44Z 6ZNKZcc0C.zip': ['archive/pc/mod/PinkyDude_Clothes_CityfolkShortJacket.archive', 'archive/pc/mod/PinkyDude_Clothes_CityfolkShortJacket.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_CityfolkShortJacket.yaml'],
     'Collarless CrystalJock Bomber 27304 1.1.2 2026-11-05T11-50Z zhqmhWTfR.zip': ['archive/pc/mod/PinkyDude_Clothes_CollarlessCrystaljockBomber.archive', 'archive/pc/mod/PinkyDude_Clothes_CollarlessCrystaljockBomber.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_CollarlessCrystaljockBomber.yaml'],
@@ -158,8 +159,9 @@ ROUND3 = {
     'FIGI6 VAZ1111 Oka Yozakura 36381 4 2026-11-03T12-57Z G5yE5CSBd.zip': ['archive/pc/mod/FIGI6_Yozakura.archive', 'bin/x64/plugins/cyber_engine_tweaks/mods/FIGI6_Oka/init.lua', 'r6/scripts/FIGI6_Oka/Localization.reds', 'r6/tweaks/FIGI6_Oka/vaz1111_oka.yaml'],
     'Goliath Coat 36516 1.0.0 2026-10-30T12-23Z FKtYKrCnU.zip': ['archive/pc/mod/PinkyDude_Clothes_GoliathCoat.archive', 'archive/pc/mod/PinkyDude_Clothes_GoliathCoat.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_GoliathCoat.yaml'],
     'GR YARIS Rocket Bunny Kit 34357 3.2 2026-10-20T20-01Z 6ZNKZccrN.zip': ['archive/pc/mod/00_Toyota_Yaris_GR_RocketBunny.archive'],
-    'Immersive Audio Distance (2.31) 36809 1.2.0 2026-11-07T13-09Z X32s3EBoo.zip': ['archive/pc/mod/ImmersiveAudioDistance.archive', 'r6/scripts/Immersive Audio Distance/ImmersiveAudioDistance.reds'],
-    'Immersive Voice Distance (2.5) 36809 1.2.0 2026-11-07T13-09Z NEnvE30eR.zip': ['archive/pc/mod/ImmersiveAudioDistance.archive', 'r6/scripts/Immersive Audio Distance/ImmersiveAudioDistance.reds'],
+    'Immersive Audio Distance (2.51) 36809 1.2.2 2026-12-09T01-15Z UQrhQSlWr.zip': ['archive/pc/mod/ImmersiveAudioDistance.archive', 'r6/scripts/Immersive Audio Distance/ImmersiveAudioDistance.reds'],
+    'Immersive Audio Distance (2.5) 36809 1.2.2 2026-12-09T01-15Z bWY8WhFmE.zip': ['archive/pc/mod/ImmersiveAudioDistance.archive', 'r6/scripts/Immersive Audio Distance/ImmersiveAudioDistance.reds'],
+    'Immersive Audio Distance (2.31) 36809 1.2.2 2026-12-09T01-18Z gMz5MujC2.zip': ['archive/pc/mod/ImmersiveAudioDistance.archive', 'r6/scripts/Immersive Audio Distance/ImmersiveAudioDistance.reds'],
     'Indiana Jones Outfit 34748 1.0.0 2026-10-06T10-59Z zhqmhW33v.zip': ['archive/pc/mod/PinkyDude_Clothes_IndianaJonesOutfit.archive', 'archive/pc/mod/PinkyDude_Clothes_IndianaJonesOutfit.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_IndianaJonesOutfit.yaml'],
     "Jackie's Jacket 31662 1.0.0 2026-07-17T16-30Z Co8doeAFo.zip": ['archive/pc/mod/PinkyDude_Clothes_JackiesJacket.archive', 'archive/pc/mod/PinkyDude_Clothes_JackiesJacket.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_JackiesJacket.yaml'],
     'Knife Bandolier-26000-1-0-2-1771242764.zip': ['archive/pc/mod/PinkyDude_Clothes_KnifeBandolier.archive', 'archive/pc/mod/PinkyDude_Clothes_KnifeBandolier.xl', 'r6/tweaks/PinkyDude_TheRVC00NDumpster3/PinkyDude_Clothes_KnifeBandolier.yaml'],
@@ -268,7 +270,8 @@ ROUND5 = {
     'BrowserExtensionFramework-10038-0-9-7-1758341320.7z': ['r6/scripts/BrowserExtension/browserController.overrides.reds', 'r6/scripts/BrowserExtension/BrowserExtension.Classes.reds', 'r6/scripts/BrowserExtension/BrowserExtension.Config.reds', 'r6/scripts/BrowserExtension/BrowserExtension.DataStructures.reds', 'r6/scripts/BrowserExtension/BrowserExtension.System.reds', 'r6/scripts/BrowserExtension/HomePagePagination.reds', 'r6/scripts/BrowserExtension/ModSettingsConditional.reds'],
     'Curbside 1.0 35922 1.0.1 2026-10-27T14-01Z ujWojTTDA.zip': ['r6/scripts/Curbside/CBS_Hooks.reds', 'r6/scripts/Curbside/CBS_Run.reds', 'r6/scripts/Curbside/CBS_Settings.reds', 'r6/scripts/Curbside/CBS_System.reds'],
     'Immersive First Person - ITP Compatibility 2675 2.2.0 2026-10-27T10-12Z 3dwHd99VF.zip': ['archive/pc/mod/0_ImmersiveFirstPerson_ITP_Compat.archive'],
-    'Immersive First Person 2675 2.2.0 2026-10-25T14-31Z D2ZS2nnWA.zip': ['bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/init.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/GameSession.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Vars.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/CameraCore.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/NativeCameraCurve.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/RuntimeHeight.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Helpers.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/NativeCameraSampler.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Config.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/HeightControl.lua', 'red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll', 'r6/scripts/ImmersiveFirstPerson/References.reds', 'r6/scripts/ImmersiveFirstPerson/LookAt.reds', 'archive/pc/mod/ImmersiveFirstPersonHeight.archive'],
+    'Immersive First Person 2675 2.3.0 2026-12-22T13-14Z Co8doeZHN.zip': ['bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/CameraCore.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Config.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/GameSession.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/HeightControl.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Helpers.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/NativeCameraCurve.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/NativeCameraSampler.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/RuntimeHeight.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Vars.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/init.lua', 'r6/scripts/ImmersiveFirstPerson/LookAt.reds', 'r6/scripts/ImmersiveFirstPerson/References.reds'],
+    'Immersive First Person - Height 2675 2.3.0 2026-12-22T13-14Z YfTif7yOp.zip': ['archive/pc/mod/ImmersiveFirstPersonHeight.archive', 'red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll'],
     'Katana Pack 2 36164 1.1 2026-11-07T04-37Z NEnvE30sA.rar': ['archive/pc/mod/Katana_Pack_2.archive', 'archive/pc/mod/Katana_Pack_2.xl', 'r6/audioware/KatanaPack2Sounds/KatanaMortalCharge.wav', 'r6/audioware/KatanaPack2Sounds/KatanaSamurai.yml', 'r6/audioware/KatanaPack2Sounds/KatanaSamuraiCharge.wav', 'r6/audioware/KatanaPack2Sounds/KatanaTanjiroCharge.wav', 'r6/audioware/KatanaPack2Sounds/MortalKatana.yml', 'r6/audioware/KatanaPack2Sounds/Samurai_FireBlast.wav', 'r6/audioware/KatanaPack2Sounds/SwordOfNight.yml', 'r6/audioware/KatanaPack2Sounds/SwordOfNightCharge.wav', 'r6/audioware/KatanaPack2Sounds/TanjiroKatana.yml', 'r6/scripts/KatanaPack2_Scripts/KatanaCyberfang.reds', 'r6/scripts/KatanaPack2_Scripts/KatanaSamurai.reds', 'r6/scripts/KatanaPack2_Scripts/KatanaSamurai_Audio.reds', 'r6/scripts/KatanaPack2_Scripts/MortalKatanaCharge.reds', 'r6/scripts/KatanaPack2_Scripts/MortalKatanaCharge_Audio.reds', 'r6/scripts/KatanaPack2_Scripts/SwordOfNightCharge.reds', 'r6/scripts/KatanaPack2_Scripts/SwordOfNightCharge_Audio.reds', 'r6/scripts/KatanaPack2_Scripts/TanjiroKatanaCharge.reds', 'r6/scripts/KatanaPack2_Scripts/TanjiroKatanaCharge_Audio.reds', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Arasaka_Blade_EX_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Arasaka_Blade_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Black_Noir_Sword_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_AzureSlash_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_BlackMortal_Blade_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Cyberfang_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_DazzlingBlade_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_GoldenRoses_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_MortalBlade_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Nagakiba_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Sakai_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Samurai_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Susurrus_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Synthwave_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Tanjiro_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Kindjal_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Sword_of_Night_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Arasaka_Blade.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Arasaka_Blade_EX.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Arasaka_Blade_EX_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Arasaka_Blade_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Black_Noir_Sword.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Black_Noir_Sword_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_AzureSlash.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_AzureSlash_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_BlackMortal_Blade.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_BlackMortal_Blade_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Cyberfang.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Cyberfang_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_DazzlingBlade.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_DazzlingBlade_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_GoldenRoses.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_GoldenRoses_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_MortalBlade.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_MortalBlade_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Nagakiba.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Nagakiba_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Sakai.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Sakai_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Samurai.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Samurai_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Susurrus.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Susurrus_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Synthwave.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Synthwave_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Tanjiro.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Tanjiro_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Kindjal.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Kindjal_Recipes.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Sword_of_Night.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Sword_of_Night_Recipes.yaml'],
     'Nagakiba 36164 1.1 2026-11-07T04-36Z JSKWSQsh2.rar': ['archive/pc/mod/Katana_Nagakiba.archive', 'archive/pc/mod/Katana_Nagakiba.xl', 'r6/tweaks/Katana & Sword Pack 2 Iconic/Katana_Nagakiba_Iconic.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Nagakiba.yaml', 'r6/tweaks/Katana & Sword Pack 2 Non_Iconic/Katana_Nagakiba_Recipes.yaml'],
     'The Community Palette Project-10437-1-1-1710101546.zip': ['TheCommunityPaletteProject_MLTemplateResource.archive'],
@@ -287,9 +290,12 @@ ROUND7 = {   # round 7: the chosen files and the decoys their rules pass over (t
     'Heavy Hearts Club Unlocked _1.2_2.31-27108-1-2-1770247198.zip': ['archive/pc/mod/Heavy_Hearts_Club_Unlocked_1.0.archive', 'archive/pc/mod/Heavy_Hearts_Club_Unlocked_1.0.xl'],
     'Afterlife Unlocked and Remastered 1.3 27242 1.3 2026-10-29T01-13Z LACBAIvez.rar': ['archive/pc/mod/Afterlife_Unlocked_&_Remastered.archive', 'archive/pc/mod/Afterlife_Unlocked_&_Remastered.xl', 'archive/pc/mod/Afterlife_Unlocked_&_Remastered_Removals.xl'],
     'Afterlife Unlocked and Remastered Doors-27242-1-1-1772578702.zip': ['archive/pc/mod/Afterlife_Unlocked_&_Remastered_Doors_1.1.archive', 'archive/pc/mod/Afterlife_Unlocked_&_Remastered_Doors_1.1.xl'],
-    'Heres Brendan 25629 1.1.4 2026-11-02T02-32Z psSjsvmNe.zip': ['archive/pc/mod/HeresBrendan.archive', 'archive/pc/mod/HeresBrendan.xl', 'r6/tweaks/HeresBrendan/heresbrendan.yaml'],
+    'Heres Brendan 25629 1.2.0 2026-11-09T03-20Z LACBAImoX.zip': ['archive/pc/mod/HeresBrendan.archive', 'archive/pc/mod/HeresBrendan.xl', 'r6/tweaks/HeresBrendan/heresbrendan.yaml'],
     'NightCityTrafficOverhaul v2.51 (2.31 and 2.5) 25552 2.51 2026-10-27T00-16Z IieOigg7C.rar': ['archive/pc/mod/NightCityTrafficOverhaul.archive', 'r6/scripts/NightCityTrafficOverhaul/NCTO.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOdistrictDB.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOmoddedVehicles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOsettings.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicleLights.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicles.reds', 'r6/tweaks/NightCityTrafficOverhaul/Aldecados.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Animals.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Arasaka.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Barghest.yaml', 'r6/tweaks/NightCityTrafficOverhaul/KangTao.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Maelstrom.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Militech.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Mox.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCPD.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOtrafficNCPDVehicles.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOutils.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Scavengers.yaml', 'r6/tweaks/NightCityTrafficOverhaul/SecurityGuards.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Sixthstreet.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Transport.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Tyger.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Utility.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Valentinos.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Voodoo.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Wraith.yaml', 'r6/tweaks/NightCityTrafficOverhaul/YourCustomVehicles.yaml'],
-    'NightCityTrafficOverhaul v3.04 (2.31 and 2.5) 25552 3.04 2026-11-08T00-28Z hF7PF4JW4.rar': ['archive/pc/mod/NightCityTrafficOverhaul.archive', 'r6/scripts/NightCityTrafficOverhaul/NCTO.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOdistrictDB.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOexternal.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOgangerVehicleReaction.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOjsonMeta.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOmoddedVehicles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOprofiles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOsettings.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtags.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtraffic.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtroubleshoot.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicleLights.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicles.reds', 'r6/tweaks/NightCityTrafficOverhaul/Afterlife.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Aldecados.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Animals.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Arasaka.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Barghest.yaml', 'r6/tweaks/NightCityTrafficOverhaul/KangTao.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Maelstrom.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Militech.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Mox.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCPD.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOtrafficNCPDVehicles.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOutils.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Scavengers.yaml', 'r6/tweaks/NightCityTrafficOverhaul/SecurityGuards.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Sixthstreet.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Transport.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Tyger.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Utility.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Valentinos.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Voodoo.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Wraith.yaml', 'r6/tweaks/NightCityTrafficOverhaul/YourCustomVehicles.yaml'],
+    'NightCityTrafficOverhaul (2.51) 25552 3.10 2026-12-18T03-16Z ebPkbzB3c.rar': ['archive/pc/mod/NightCityTrafficOverhaul.archive', 'r6/scripts/NightCityTrafficOverhaul/NCTO.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOdistrictDB.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOexternal.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOgangerVehicleReaction.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOjsonMeta.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOmoddedVehicles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOprofiles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOsettings.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtags.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtraffic.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtroubleshoot.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicleLights.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicles.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Arabic.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/ChineseSimplified.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/ChineseTraditional.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Czech.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/English.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/French.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/German.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Hungarian.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Italian.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Japanese.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Korean.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Polish.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Portuguese.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Provider.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Russian.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Spanish.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/SpanishLatam.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Thai.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Turkish.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Ukrainian.reds', 'r6/tweaks/NightCityTrafficOverhaul/Afterlife.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Aldecados.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Animals.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Arasaka.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Barghest.yaml', 'r6/tweaks/NightCityTrafficOverhaul/KangTao.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Maelstrom.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Militech.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Mox.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCPD.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOtrafficNCPDVehicles.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOutils.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Scavengers.yaml', 'r6/tweaks/NightCityTrafficOverhaul/SecurityGuards.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Sixthstreet.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Transport.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Tyger.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Utility.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Valentinos.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Voodoo.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Wraith.yaml', 'r6/tweaks/NightCityTrafficOverhaul/YourCustomVehicles.yaml'],
+    'NightCityTrafficOverhaul (2.31 and 2.5) 25552 3.08 2026-12-15T21-42Z sHlUHD25y.rar': ['archive/pc/mod/NightCityTrafficOverhaul.archive', 'r6/scripts/NightCityTrafficOverhaul/NCTO.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOdistrictDB.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOexternal.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOgangerVehicleReaction.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOjsonMeta.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOmoddedVehicles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOprofiles.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOsettings.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtags.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtraffic.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOtroubleshoot.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicleLights.reds', 'r6/scripts/NightCityTrafficOverhaul/NCTOvehicles.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Arabic.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/ChineseSimplified.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/ChineseTraditional.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Czech.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/English.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/French.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/German.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Hungarian.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Italian.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Japanese.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Korean.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Polish.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Portuguese.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Provider.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Russian.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Spanish.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/SpanishLatam.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Thai.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Turkish.reds', 'r6/scripts/NightCityTrafficOverhaul/translations/Ukrainian.reds', 'r6/tweaks/NightCityTrafficOverhaul/Afterlife.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Aldecados.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Animals.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Arasaka.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Barghest.yaml', 'r6/tweaks/NightCityTrafficOverhaul/KangTao.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Maelstrom.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Militech.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Mox.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCPD.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOtrafficNCPDVehicles.yaml', 'r6/tweaks/NightCityTrafficOverhaul/NCTOutils.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Scavengers.yaml', 'r6/tweaks/NightCityTrafficOverhaul/SecurityGuards.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Sixthstreet.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Transport.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Tyger.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Utility.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Valentinos.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Voodoo.yaml', 'r6/tweaks/NightCityTrafficOverhaul/Wraith.yaml', 'r6/tweaks/NightCityTrafficOverhaul/YourCustomVehicles.yaml'],
+    'Civilian Traffic Bikes 25552 1.0 2026-12-15T21-43Z G5yE5Cof1.rar': ['r6/storages/NightCityTrafficOverhaul/registrations/CivilianTrafficBikes.json', 'r6/tweaks/CivilianTrafficBikes/CivilianTrafficBikes.yaml'],
+    '2.0xTrafficDensity (1.2) 25552 1.2 2026-11-07T05-17Z KRvfRxl7r.rar': ['archive/pc/mod/NightCityTrafficOverhaul_2.0xTrafficDensity.archive'],
     'Bike Overhaul - TweakXL - Handling Only-27989-1-0-1772648715.zip': ['r6/tweaks/BikeOverhaul/apollo.yaml', 'r6/tweaks/BikeOverhaul/arch.yaml', 'r6/tweaks/BikeOverhaul/kusanagi.yaml'],
     'ArchV4 - Compatibility-27989-1-1775065863.zip': ['r6/tweaks/ArchV4_Fyrn.tweak', 'r6/tweaks/ArchV4_Fyrn.yaml', 'r6/tweaks/ArchV4_FZR.tweak', 'r6/tweaks/ArchV4_FZR.yaml', 'r6/tweaks/ArchV4_ICONS.tweak', 'r6/tweaks/ArchV4_Malina.tweak', 'r6/tweaks/ArchV4_Malina.yaml', 'r6/tweaks/ArchV4_Mogus.tweak', 'r6/tweaks/ArchV4_Mogus.yaml', 'r6/tweaks/ArchV4_Paladin.tweak', 'r6/tweaks/ArchV4_Paladin.yaml', 'r6/tweaks/ArchV4_Valor.tweak', 'r6/tweaks/ArchV4_Valor.yaml', 'r6/tweaks/ArchV4_Vigil.tweak', 'r6/tweaks/ArchV4_Vigil.yaml'],
     'Oranje3 Edgerunner Emperor-28185-1-0-2-1773399983.zip': ['archive/pc/mod/oranje3_edgerunner_emperor.archive', 'archive/pc/mod/oranje3_edgerunner_emperor.xl', 'r6/tweaks/oranje3_edgerunner_emperor/oranje3_edgerunner_emperor.yaml'],
@@ -320,7 +326,7 @@ ROUND9 = {   # round 9: hair, makeup, eyes, menus, combat, crowds, places and a 
     'Parking Spots Enhanced 15708 1.2.5 2026-10-27T02-39Z sHlUHDDFc.zip': ['archive/pc/mod/#MotelParkingFix.archive', 'archive/pc/mod/ParkingSpotsEnhanced.archive', 'archive/pc/mod/ParkingSpotsEnhanced.archive.xl'],
     'Parking Spots Enhanced (alt)-15708-1-2-2-1737669496.zip': ['archive/pc/mod/#MotelParkingFix.archive', 'archive/pc/mod/ParkingSpotsEnhanced.archive.xl', 'archive/pc/mod/ParkingSpotsEnhancedAlt.archive'],
     'NPC Vehicle Reactions Fixed-19530-1-0-0-1738530015.zip': ['r6/tweaks/NPCVehicleReactionsFixed/NPCVehicleReactionsFixed.yaml'],
-    'Always First Equip 2557 2.2.0 2026-10-24T19-15Z mPgaPVVHG.zip': ['archive/pc/mod/AlwaysFirstEquip.archive', 'archive/pc/mod/AlwaysFirstEquip.archive.xl', 'r6/input/AlwaysFirstEquip.xml', 'r6/scripts/alwaysFirstEquip.reds'],
+    'Always First Equip 2557 2.2.3 2026-12-14T13-39Z Q6xF6lcwD.zip': ['archive/pc/mod/AlwaysFirstEquip.archive', 'archive/pc/mod/AlwaysFirstEquip.archive.xl', 'r6/input/AlwaysFirstEquip.xml', 'r6/scripts/alwaysFirstEquip.reds'],
     'Translation sources-2557-1-9-1649261666.zip': ['r6/scripts/alwaysFirstEquip.reds'],
     'Disable ONLY 2D Effect For UI And Disable Chrom Ab-2648-2-00-1695865650.rar': ['archive/pc/mod/_Disable ONLY 2D Effect For UI And Disable Chrom Ab.archive'],
     'Disable ONLY 2D Effect For UI And Keep Vanilla Chr-2648-2-00-1695865733.rar': ['archive/pc/mod/_Disable ONLY 2D Effect For UI And Keep Vanilla Chrom Ab.archive'],
@@ -332,7 +338,8 @@ ROUND9 = {   # round 9: hair, makeup, eyes, menus, combat, crowds, places and a 
     'Beautiful MAKEUP - BASE-29336-2-1777855886.zip': ['archive/pc/mod/Arkhe_Beautiful_Makeup_Base_CCXL.archive', 'archive/pc/mod/Arkhe_Beautiful_Makeup_Base_CCXL.xl'],
     'Beautiful MAKEUP II - BASE - Basegame Head-29513-1-1778297809.zip': ['archive/pc/mod/Arkhe_Beautiful_Makeup_02_Base_CCXL.archive', 'archive/pc/mod/Arkhe_Beautiful_Makeup_02_Base_CCXL.xl'],
     'Beautiful MAKEUP II - BASE - EKT and Custom Head-29513-1-1778297767.zip': ['archive/pc/mod/Arkhe_Beautiful_Makeup_02_Base_CCXL.archive', 'archive/pc/mod/Arkhe_Beautiful_Makeup_02_Base_CCXL.xl'],
-    'ZXR CCXL Himiko Hair Buns 34688 1 2026-10-04T23-13Z bWY8WhEcA.zip': ['archive/pc/mod/ZXR - AXL Hair - Himiko Hair Bangs.xl', 'archive/pc/mod/ZXR - CCXL Hair - Himiko Buns.xl', 'archive/pc/mod/ZXR_-_CCXL_-_Himiko_Hair_Buns.archive', 'r6/tweaks/Zwei x Rev/ZXR - AXL Hair - Himiko Bangs.yaml'],
+    'ZXR - CCXL - Himiko Hair Buns 34688 3 2026-12-22T04-01Z bWY8WhGhK.zip': ['archive/pc/mod/ZXR - AXL Hair - Himiko Hair Bangs.xl', 'archive/pc/mod/ZXR - CCXL - Himiko_Hair_Buns.archive', 'archive/pc/mod/ZXR - CCXL Hair - Himiko Buns.xl', 'r6/tweaks/Zwei x Rev/ZXR - AXL Hair - Himiko Bangs.yaml'],
+    'Immersive Third Person Patch 34688 1 2026-12-12T19-15Z Q6xF6lcPt.zip': ['r6/tweaks/Zwei x Rev/ZXR - AXL Hair - Himiko Bangs.yaml'],
     'Mecha Robotic Eyes CCXL by protossvoid 35373 1 2026-10-17T02-19Z tvQTvssii.zip': ['archive/pc/mod/MechaRoboticEyesCCXL.archive', 'archive/pc/mod/protoss_MechaRoboticEyesCCXL.xl', 'r6/tweaks/protoss/protoss_MechaRoboticEyesCCXL.yaml'],
     'Atomiic Soft Blunt Bob Hair CCXL 35463 1 2026-10-19T03-43Z ujWojTTQO.zip': ['archive/pc/mod/Atomiic_Soft_Blunt_Bob_Hair_CCXL.archive', 'archive/pc/mod/atomiic_softbluntbob_ccxl.xl'],
     'Atomiic Violet Hair CCXL 35739 1 2026-10-24T09-11Z mPgaPVV69.zip': ['archive/pc/mod/Atomiic_Violet_Hair_CCXL.archive', 'archive/pc/mod/atomiic_violet_hair_ccxl.xl'],
@@ -345,10 +352,11 @@ ROUND9 = {   # round 9: hair, makeup, eyes, menus, combat, crowds, places and a 
     'ApexGrapple 1.0.7 36443 1.0.7 2026-11-02T23-33Z LACBAIvh4.zip': ['r6/scripts/ApexGrapple/Aim.reds', 'r6/scripts/ApexGrapple/Arm.reds', 'r6/scripts/ApexGrapple/Fall.reds', 'r6/scripts/ApexGrapple/FallEffect.reds', 'r6/scripts/ApexGrapple/Frame.reds', 'r6/scripts/ApexGrapple/Ground.reds', 'r6/scripts/ApexGrapple/Hit.reds', 'r6/scripts/ApexGrapple/Hook.reds', 'r6/scripts/ApexGrapple/HookTiming.reds', 'r6/scripts/ApexGrapple/Implant.reds', 'r6/scripts/ApexGrapple/Jump.reds', 'r6/scripts/ApexGrapple/Key.reds', 'r6/scripts/ApexGrapple/KeyBindings.reds', 'r6/scripts/ApexGrapple/KeyProfile.reds', 'r6/scripts/ApexGrapple/Ladder.reds', 'r6/scripts/ApexGrapple/LadderExit.reds', 'r6/scripts/ApexGrapple/Landing.reds', 'r6/scripts/ApexGrapple/Launcher.reds', 'r6/scripts/ApexGrapple/LauncherCrosshair.reds', 'r6/scripts/ApexGrapple/LauncherHand.reds', 'r6/scripts/ApexGrapple/LauncherRope.reds', 'r6/scripts/ApexGrapple/LauncherWatch.reds', 'r6/scripts/ApexGrapple/Localization.reds', 'r6/scripts/ApexGrapple/LocalizationChinese.reds', 'r6/scripts/ApexGrapple/Log.reds', 'r6/scripts/ApexGrapple/OwnKey.reds', 'r6/scripts/ApexGrapple/Pieces.reds', 'r6/scripts/ApexGrapple/PiecesData.reds', 'r6/scripts/ApexGrapple/PiecesDraw.reds', 'r6/scripts/ApexGrapple/Prerequisites.reds', 'r6/scripts/ApexGrapple/Profile2.reds', 'r6/scripts/ApexGrapple/Profile3.reds', 'r6/scripts/ApexGrapple/Profile4.reds', 'r6/scripts/ApexGrapple/Profile5.reds', 'r6/scripts/ApexGrapple/Profiles.reds', 'r6/scripts/ApexGrapple/Pull.reds', 'r6/scripts/ApexGrapple/Pulling.reds', 'r6/scripts/ApexGrapple/Push.reds', 'r6/scripts/ApexGrapple/QuickMelee.reds', 'r6/scripts/ApexGrapple/Release.reds', 'r6/scripts/ApexGrapple/RightWeapon.reds', 'r6/scripts/ApexGrapple/RopeBends.reds', 'r6/scripts/ApexGrapple/RopeHang.reds', 'r6/scripts/ApexGrapple/RopeLead.reds', 'r6/scripts/ApexGrapple/RopeMotion.reds', 'r6/scripts/ApexGrapple/RopeShape.reds', 'r6/scripts/ApexGrapple/RopeStart.reds', 'r6/scripts/ApexGrapple/Settings.reds', 'r6/scripts/ApexGrapple/Shot.reds', 'r6/scripts/ApexGrapple/Sounds.reds', 'r6/scripts/ApexGrapple/TakenOver.reds', 'r6/scripts/ApexGrapple/Target.reds', 'r6/scripts/ApexGrapple/View.reds', 'r6/scripts/ApexGrapple/Wrist.reds', 'r6/scripts/ApexGrapple/Yank.reds', 'r6/scripts/ApexGrapple/YankFlight.reds', 'r6/scripts/ApexGrapple/YankFrame.reds', 'r6/scripts/ApexGrapple/YankSeen.reds', 'r6/scripts/ApexGrapple/YankShield.reds', 'r6/scripts/ApexGrapple/YankSteer.reds', 'r6/scripts/ApexGrapple/YankWatch.reds', 'r6/scripts/ApexGrapple/YankWhy.reds', 'r6/tweaks/ApexGrapple/speed_cap.yaml', 'archive/pc/mod/ApexGrapple.archive'],
     'ApexGrapple 1.0.7 For v2.31 Kobat 36443 1.0.7 2026-11-06T23-42Z mPgaPVbUD.zip': ['r6/scripts/ApexGrapple/Aim.reds', 'r6/scripts/ApexGrapple/Arm.reds', 'r6/scripts/ApexGrapple/Fall.reds', 'r6/scripts/ApexGrapple/FallEffect.reds', 'r6/scripts/ApexGrapple/Frame.reds', 'r6/scripts/ApexGrapple/Ground.reds', 'r6/scripts/ApexGrapple/Hit.reds', 'r6/scripts/ApexGrapple/Hook.reds', 'r6/scripts/ApexGrapple/HookTiming.reds', 'r6/scripts/ApexGrapple/Implant.reds', 'r6/scripts/ApexGrapple/Jump.reds', 'r6/scripts/ApexGrapple/Key.reds', 'r6/scripts/ApexGrapple/KeyBindings.reds', 'r6/scripts/ApexGrapple/KeyProfile.reds', 'r6/scripts/ApexGrapple/Ladder.reds', 'r6/scripts/ApexGrapple/LadderExit.reds', 'r6/scripts/ApexGrapple/Landing.reds', 'r6/scripts/ApexGrapple/Launcher.reds', 'r6/scripts/ApexGrapple/LauncherCrosshair.reds', 'r6/scripts/ApexGrapple/LauncherHand.reds', 'r6/scripts/ApexGrapple/LauncherRope.reds', 'r6/scripts/ApexGrapple/LauncherWatch.reds', 'r6/scripts/ApexGrapple/Localization.reds', 'r6/scripts/ApexGrapple/LocalizationChinese.reds', 'r6/scripts/ApexGrapple/Log.reds', 'r6/scripts/ApexGrapple/OwnKey.reds', 'r6/scripts/ApexGrapple/Pieces.reds', 'r6/scripts/ApexGrapple/PiecesData.reds', 'r6/scripts/ApexGrapple/PiecesDraw.reds', 'r6/scripts/ApexGrapple/Prerequisites.reds', 'r6/scripts/ApexGrapple/Profile2.reds', 'r6/scripts/ApexGrapple/Profile3.reds', 'r6/scripts/ApexGrapple/Profile4.reds', 'r6/scripts/ApexGrapple/Profile5.reds', 'r6/scripts/ApexGrapple/Profiles.reds', 'r6/scripts/ApexGrapple/Pull.reds', 'r6/scripts/ApexGrapple/Pulling.reds', 'r6/scripts/ApexGrapple/Push.reds', 'r6/scripts/ApexGrapple/QuickMelee.reds', 'r6/scripts/ApexGrapple/Release.reds', 'r6/scripts/ApexGrapple/RightWeapon.reds', 'r6/scripts/ApexGrapple/RopeBends.reds', 'r6/scripts/ApexGrapple/RopeHang.reds', 'r6/scripts/ApexGrapple/RopeLead.reds', 'r6/scripts/ApexGrapple/RopeMotion.reds', 'r6/scripts/ApexGrapple/RopeShape.reds', 'r6/scripts/ApexGrapple/RopeStart.reds', 'r6/scripts/ApexGrapple/Settings.reds', 'r6/scripts/ApexGrapple/Shot.reds', 'r6/scripts/ApexGrapple/Sounds.reds', 'r6/scripts/ApexGrapple/TakenOver.reds', 'r6/scripts/ApexGrapple/Target.reds', 'r6/scripts/ApexGrapple/View.reds', 'r6/scripts/ApexGrapple/Wrist.reds', 'r6/scripts/ApexGrapple/Yank.reds', 'r6/scripts/ApexGrapple/YankFlight.reds', 'r6/scripts/ApexGrapple/YankFrame.reds', 'r6/scripts/ApexGrapple/YankSeen.reds', 'r6/scripts/ApexGrapple/YankShield.reds', 'r6/scripts/ApexGrapple/YankSteer.reds', 'r6/scripts/ApexGrapple/YankWatch.reds', 'r6/scripts/ApexGrapple/YankWhy.reds', 'r6/tweaks/ApexGrapple/speed_cap.yaml', 'archive/pc/mod/ApexGrapple.archive'],
     'ApexGrapple 1.1.9 36443 1.1.9 2026-11-24T15-36Z YfTif7JaA.zip': ['archive/pc/mod/ApexGrapple.archive', 'r6/audioware/ApexGrapple/voices.yml', 'r6/audioware/ApexGrapple/female/get-over-here.wav', 'r6/audioware/ApexGrapple/male/get-over-here.wav', 'r6/scripts/ApexGrapple/Aim.reds', 'r6/scripts/ApexGrapple/Grab.reds', 'r6/scripts/ApexGrapple/Hook.reds', 'r6/scripts/ApexGrapple/Implant.reds', 'r6/scripts/ApexGrapple/LICENSE', 'r6/scripts/ApexGrapple/Profile2.reds', 'r6/scripts/ApexGrapple/Profile3.reds', 'r6/scripts/ApexGrapple/Profile4.reds', 'r6/scripts/ApexGrapple/Profile5.reds', 'r6/scripts/ApexGrapple/Settings.reds', 'r6/scripts/ApexGrapple/VoicePlay.reds', 'r6/scripts/ApexGrapple/YankBike.reds', 'r6/tweaks/ApexGrapple/speed_cap.yaml'],
-    'Crowd Voice Unlocked 36527 1.1.0 2026-11-01T15-30Z lcXrcZMqy.zip': ['archive/pc/mod/CrowdVoiceUnlocked.archive', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
-    'Crowd Voice Unlocked 36527 1.2.1 2026-11-18T03-28Z aI50IAR3e.zip': ['archive/pc/mod/CrowdVoiceUnlocked.archive', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
-    'Crowd Voice Unlocked - No Lip Sync 36527 1.2.1 2026-11-18T03-30Z Q6xF6lPfz.zip': ['r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
-    'Dual Wielding Fix 1.0.0 36738 1.0.1 2026-11-03T12-47Z HncQn2Ysm.zip': ['r6/tweaks/DualWieldingFix.yaml', 'r6/scripts/DualWieldingFix/DualWieldingFix.reds'],
+    'Crowd Voice Unlocked 36527 1.3.0 2026-12-11T18-02Z k8Iw8mPIr.zip': ['archive/pc/mod/CrowdVoiceUnlocked.archive', 'archive/pc/mod/CrowdVoiceUnlockedChats.archive', 'archive/pc/mod/CrowdVoiceUnlockedChats.archive.xl', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
+    'Crowd Voice Unlocked (2.31) 36527 1.3.0 2026-12-11T18-03Z SlR4l6ZR8.zip': ['archive/pc/mod/CrowdVoiceUnlocked.archive', 'archive/pc/mod/CrowdVoiceUnlockedChats.archive', 'archive/pc/mod/CrowdVoiceUnlockedChats.archive.xl', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
+    'Crowd Voice Unlocked - No Lip Sync 36527 1.3.0 2026-12-11T18-02Z Z0ER0BGE2.zip': ['archive/pc/mod/CrowdVoiceUnlockedChats.archive', 'archive/pc/mod/CrowdVoiceUnlockedChats.archive.xl', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
+    'Crowd Voice Unlocked - No Lip Sync (2.31) 36527 1.3.0 2026-12-11T18-03Z LACBAIiCC.zip': ['archive/pc/mod/CrowdVoiceUnlockedChats.archive', 'archive/pc/mod/CrowdVoiceUnlockedChats.archive.xl', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
+    'Dual Wielding Fix (2.51) 36738 1.0.3 2026-12-19T06-42Z UQrhQSiZ4.zip': ['r6/scripts/DualWieldingFix/DualWieldingFix.reds', 'r6/tweaks/DualWieldingFix.yaml'],
     'Dual Wielding Fix (2.51) 36738 1.0.2 2026-12-09T05-25Z tvQTvsHw2.zip': ['r6/scripts/DualWieldingFix/DualWieldingFix.reds', 'r6/tweaks/DualWieldingFix.yaml'],
     'Dual Wielding Fix (2.5) 36738 1.0.2 2026-12-09T05-28Z NEnvE3d8K.zip': ['r6/scripts/DualWieldingFix/DualWieldingFix.reds', 'r6/tweaks/DualWieldingFix.yaml'],
     'Geralt of Rivia CCXL Hair 36769 1 2026-11-01T01-22Z sHlUHDPia.zip': ['archive/pc/mod/_0_Vesna_HoV_HAIR_MV_Geralt_CCXL.archive', 'archive/pc/mod/_0_Vesna_HoV_HAIR_MV_Geralt_CCXL.archive.xl'],
@@ -402,7 +410,7 @@ ROUND11 = {   # round 11: gameplay fixes and quest fixes; the chosen files and t
     'Easier Controller Sprint-26610-1-1-0-1767608356.zip': ['r6/scripts/EasierControllerSprint.reds', 'r6/tweaks/easier_controller_sprint.yaml'],
     'Eye In The Sky Highlight Fix-30246-1-1780560206.zip': ['r6/scripts/Eye In The Sky Highlight Fix.reds'],
     'Melee Finisher Camera Fix 32173 1 2026-08-02T06-22Z AgoGgimLJ.zip': ['r6/scripts/Melee Finisher Camera Fix/MeleeFinisherCameraFix.reds'],
-    'Cyberpunk Story Quest Fixes 29152 1.21.2 2026-11-07T12-58Z 8ViLVPzrd.zip': ['archive/pc/mod/! anygoodname_cp77_story_quest_fixes.archive', 'archive/pc/mod/! anygoodname_cp77_story_quest_fixes.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/LICENSE', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/Ref.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/init.lua'],
+    'Cyberpunk Story Quest Fixes 29152 1.24.0 2026-12-22T16-52Z SlR4l6MXH.zip': ['archive/pc/mod/! anygoodname_cp77_story_quest_fixes.archive', 'archive/pc/mod/! anygoodname_cp77_story_quest_fixes.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/LICENSE', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/Ref.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/init.lua'],
     'Minor Activities Quest Fixes 27162 1.15.1 2026-11-07T12-54Z Q6xF6lDa0.zip': ['archive/pc/mod/! minor_activities_quest_fixes.archive', 'archive/pc/mod/! minor_activities_quest_fixes.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/minor_activities_quest_fixes/LICENSE', 'bin/x64/plugins/cyber_engine_tweaks/mods/minor_activities_quest_fixes/Ref.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/minor_activities_quest_fixes/init.lua'],
     "Holdin' On - Kerrys' mansion scene bug fixes 1.0.0-25792-1-0-0-1763824954.zip": ['archive/pc/mod/! holding_on_kerry_mansion_scene_fixes.archive'],
     'Quest Vehicle Motion Fixes 24772 1.10.1 2026-06-27T11-30Z AgoGgivYq.zip': ['archive/pc/mod/! quest_vehicle_motion_fixes.archive', 'archive/pc/mod/! quest_vehicle_motion_fixes.xl'],
@@ -460,7 +468,7 @@ ROUND12 = {   # round 12: cars, character-creator options, an outfit, gameplay f
     '2. R35 nomad hozuki sti engine sounds 20237 1.1 2026-10-31T09-31Z LACBAIvJC.zip': ['archive/pc/mod/2_R35_nomad_hozuki_sti_engine_sounds.archive'],
     '2. R35 nomad shion nomad engine sounds 20237 1.1 2026-10-31T09-32Z KRvfRxoym.zip': ['r6/tweaks/ctrlsec/ctrlsec_UnboundR35_Nomad.yaml'],
     'Vw Beetle Livery Template 20785 1.0 2026-09-29T18-16Z ozVyzbX9j.zip': ['archive/pc/mod/Vw_Beetle_Livery_Template.archive'],
-    'VW Super Beetle 20785 2.0.2 2026-10-21T09-30Z 2w0lw11gD.zip': ['archive/pc/mod/sdh0_vwsuperbeetle.archive', 'archive/pc/mod/sdh0_vwsuperbeetle.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_VWSuperBeetle/data/idlePaths.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_VWSuperBeetle/data/pointCloud.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_VWSuperBeetle/init.lua', 'r6/scripts/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle_audio.reds', 'r6/scripts/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle_meshconfig.reds', 'r6/tweaks/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle.yaml'],
+    'VW Super Beetle 20785 2.0.3 2026-12-25T11-51Z n1B61wpXS.zip': ['archive/pc/mod/sdh0_vwsuperbeetle.archive', 'archive/pc/mod/sdh0_vwsuperbeetle.xl', 'r6/scripts/SDH0_VWSuperBeetle/data/cloud.json', 'r6/scripts/SDH0_VWSuperBeetle/data/paths/path_01.json', 'r6/scripts/SDH0_VWSuperBeetle/data/paths/path_02.json', 'r6/scripts/SDH0_VWSuperBeetle/data/paths/path_03.json', 'r6/scripts/SDH0_VWSuperBeetle/data/paths/vw_beetle_base_path_04.json', 'r6/scripts/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle.reds', 'r6/tweaks/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle.yaml'],
     'SDH0 Vehicle Resources 20956 2.0.1 2026-10-06T02-03Z FKtYKryyX.zip': ['archive/pc/mod/colorpack.archive', 'archive/pc/mod/sdh0_colorpack.xl', 'r6/tweaks/SDH0_ColorPack/sdh0_colorpack.yaml'],
     'PROP - Harley-Davidson Thundergod-21522-1-0-0-1747404800.zip': ['archive/pc/mod/PinkyDude_MitchsGarage_HarleyDavidsonThundergod_PROP.archive', 'bin/x64/plugins/cyber_engine_tweaks/mods/AppearanceMenuMod/Collabs/Custom Props/PinkyDude_MitchsGarage_HarleyDavidsonThundergod_PROP.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/entSpawner/data/favorite/Motorbike_1747313698.json'],
     'Thundergod Template for Pose Making-21522-1-0-0-1747404882.zip': ['archive/pc/mod/Thundergod_Template_for_Pose_Making.archive'],
@@ -469,7 +477,7 @@ ROUND12 = {   # round 12: cars, character-creator options, an outfit, gameplay f
     'Bugatti Tourbillon - Extras-22107-1-0-5-1750141617.zip': ['archive/pc/mod/Bugatti_Tourbillon_Extras.archive'],
     'The Division Hunter Outfit-24902-1-1-1760199724.zip': ['archive/pc/mod/hunter_outfit.archive', 'archive/pc/mod/hunter_outfit.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/AppearanceMenuMod/Collabs/Custom Props/hunter_outfit/hunter_props.lua', 'r6/scripts/Hunter Outfit/shd_armory_store.reds', 'r6/scripts/Hunter Outfit/shd_patches_store.reds', 'r6/tweaks/hunter_outfit/hunter_outfit.yaml'],
     'Livery Template-24910-1-0-1760549637.zip': ['archive/pc/mod/Livery_Template.archive'],
-    '458spiderWBK MainFile 24910 2.0.0 2026-10-06T00-52Z sHlUHDiiZ.zip': ['archive/pc/mod/sdh0_ferrari458spwbk.archive', 'archive/pc/mod/sdh0_ferrari458spwbk.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_Ferrari458SpiderWBK/data/pointCloud.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_Ferrari458SpiderWBK/init.lua', 'r6/scripts/SDH0_Ferrari458SpiderWBK/sdh0_ferrari458spwbk_audio.reds', 'r6/scripts/SDH0_Ferrari458SpiderWBK/sdh0_ferrari458spwbk_meshconfig.reds', 'r6/scripts/SDH0_Ferrari458SpiderWBK/sdh0_ferrari458spwbk_roof.reds', 'r6/tweaks/SDH0_Ferrari458SpiderWBK/sdh0_ferrari458spwbk.yaml'],
+    '458spiderWBK MainFile 24910 2.0.1 2026-12-25T11-57Z LACBAID9d.zip': ['archive/pc/mod/sdh0_ferrari458spwbk.archive', 'archive/pc/mod/sdh0_ferrari458spwbk.xl', 'r6/scripts/SDH0_Ferrari458SpiderWBK/data/cloud.json', 'r6/scripts/SDH0_Ferrari458SpiderWBK/sdh0_ferrari458spwbk.reds', 'r6/tweaks/SDH0_Ferrari458SpiderWBK/sdh0_ferrari458spwbk.yaml'],
     "Ferrari458SpiderWBK SDH0's Vehicle Audio Ver 24910 1.0 2026-10-09T07-17Z D2ZS2nM76.zip": ['archive/pc/mod/Ferrari458SpiderWBK_SDH0_s_Vehicle_Audio_Ver.archive'],
     'Sedth_CCXL_eyelashes_FEM_V1-25068-2-1760658021.zip': ['archive/pc/mod/!!!!!!_SEDTH_ccxl eyelashes(FEM).archive', 'archive/pc/mod/!!!!!!_SEDTH_ccxl eyelashes(FEM).xl'],
     'Sedth_CCXL_eyelashes_FEM_V2-25068-2-1760658036.zip': ['archive/pc/mod/Sedth_CCXL_eyelashes_FEM_V2.archive'],
@@ -502,11 +510,8 @@ ROUND12 = {   # round 12: cars, character-creator options, an outfit, gameplay f
     'Quadra Turbo-Z - Garage Tuning Scripts 29122 2.11 2026-10-05T15-53Z ymA1m8sQ3.zip': ['bin/x64/plugins/cyber_engine_tweaks/mods/ctrlsec_quadra_turbo_z/data/pointCloud.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/ctrlsec_quadra_turbo_z/init.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ctrlsec_quadra_turbo_z_vtech/data/pointCloud.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/ctrlsec_quadra_turbo_z_vtech/init.lua', 'r6/scripts/ctrlsec/Quadra Turbo Z/ctrlsec_quadra_turbo_z_meshconfig.reds', 'r6/scripts/ctrlsec/Quadra Turbo Z/ctrlsec_quadra_turbo_z_vtech_meshconfig.reds'],
     'Quadra Turbo-Z 29122 2.11 2026-10-05T15-55Z UQrhQSCyE.zip': ['archive/pc/mod/ctrlsec_0_quadra_turbo_z_liveries.archive', 'archive/pc/mod/ctrlsec_quadra_turbo_z.archive', 'archive/pc/mod/ctrlsec_quadra_turbo_z.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/Dedka Auto Shop/cars/ra5393.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/NovaTraffic/community/quadra_turbo_z.json', 'r6/tweaks/ctrlsec/ctrlsec_Quadra_Turbo_Z.yaml'],
     'Turbo Z update 2.5 hotfix 29122 2.11.1 2026-10-31T10-24Z cB3xB0Tbt.zip': ['archive/pc/mod/ctrlsec_0_quadra_turbo_z_liveries.archive', 'archive/pc/mod/ctrlsec_quadra_turbo_z.archive'],
-    'Vehicle Core 31684 1.0.0 2026-09-13T21-12Z Q6xF6lxoS.zip': ['bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/init.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/lang/de_de.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/lang/en_us.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/lang/ko_kr.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/GameUI.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Helpers.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Localization.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Palettes.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Utils.lua', 'r6/scripts/VehicleCore/VehicleBase.reds', 'r6/scripts/VehicleCore/VehicleCoreBridge.reds', 'r6/scripts/VehicleCore/VehicleEntityWatcher.reds', 'r6/scripts/VehicleCore/VehicleMeshMapping.reds', 'r6/scripts/VehicleCore/VehicleSystem.reds'],
-    'CORNMILF X RadekStepan WDG3 37099 1 2026-11-03T04-00Z mPgaPVXaX.zip': ['archive/pc/mod/CORNMILF_x_RadekStepan_WDG3.archive', 'archive/pc/mod/crs_wedge_3.xl', 'r6/scripts/cornmilf_cars/wdg3_headlight_block.reds', 'r6/tweaks/cornmilf/crs_wedge_3.tweak', 'r6/tweaks/cornmilf/crs_wedge_3_ICONS.tweak'],
-    'WDG3 Alt Front RIms 37099 1 2026-11-03T04-06Z 5em9eol9i.zip': ['archive/pc/mod/###WDG3_Alt_Front_Rims.archive'],
+    'Vehicle Core 31684 2.0.0 2026-12-24T19-46Z KRvfRxzww.zip': ['r6/scripts/VehicleCore/Internal/VehicleApplier.reds', 'r6/scripts/VehicleCore/Internal/VehicleCarData.reds', 'r6/scripts/VehicleCore/Internal/VehicleHooks.reds', 'r6/scripts/VehicleCore/Internal/VehicleInstances.reds', 'r6/scripts/VehicleCore/Internal/VehicleKeys.reds', 'r6/scripts/VehicleCore/Internal/VehicleLooks.reds', 'r6/scripts/VehicleCore/Internal/VehiclePreviews.reds', 'r6/scripts/VehicleCore/Internal/VehicleRegistry.reds', 'r6/scripts/VehicleCore/Internal/VehicleText.reds', 'r6/scripts/VehicleCore/Localization/VehicleCoreEnglish.reds', 'r6/scripts/VehicleCore/Localization/VehicleCoreGerman.reds', 'r6/scripts/VehicleCore/Localization/VehicleCoreKorean.reds', 'r6/scripts/VehicleCore/Localization/VehicleCoreLocalization.reds', 'r6/scripts/VehicleCore/Schema/VehicleCar.reds', 'r6/scripts/VehicleCore/Schema/VehicleGroups.reds', 'r6/scripts/VehicleCore/Schema/VehiclePalette.reds', 'r6/scripts/VehicleCore/Schema/VehicleSchema.reds', 'r6/scripts/VehicleCore/VehicleControls.reds', 'r6/scripts/VehicleCore/VehicleCore1x.reds', 'r6/scripts/VehicleCore/VehicleCoreApi.reds', 'r6/scripts/VehicleCore/VehicleCoreBridge.reds', 'r6/scripts/VehicleCore/VehicleSettings.reds'],
     'Perks And Skills Fixes 1.0.0 37252 1.0.0 2026-11-04T16-24Z YfTif74jt.zip': ['r6/scripts/PerksAndSkillsFixes/PerksAndSkillsFixes.reds', 'r6/scripts/PerksAndSkillsFixes/Texts.en-us.reds', 'r6/scripts/PerksAndSkillsFixes/Texts.reds', 'r6/tweaks/PerksAndSkillsFixes.yaml'],
-    'Black Lace Load Fix 1.0 37404 1 2026-11-05T19-15Z 9ka2kyC8C.zip': ['LICENSE', 'red4ext/plugins/BlackLaceLoadFix/BlackLaceLoadFix.dll', 'red4ext/plugins/BlackLaceLoadFix/BlackLaceLoadFix.ini', 'red4ext/plugins/BlackLaceLoadFix/BlackLaceLoadFix.pdb', 'red4ext/plugins/BlackLaceLoadFix/LICENSE', 'red4ext/plugins/BlackLaceLoadFix/RED4ext.SDK.LICENSE.txt', 'red4ext/plugins/BlackLaceLoadFix/RED4ext.SDK.THIRD_PARTY_LICENSES.txt'],
 }
 
 ROUND13 = {   # round 13: GEAR, two hairstyles, the Comfy Boots texture fix and three cars; the chosen files (their
@@ -536,7 +541,6 @@ ROUND14 = {   # round 14: combat, quest, world, interface and loot fixes, and fi
     '2. Better Enemy Health Bar (LHUD)-19815-1-0-1739766712.zip': ['r6/scripts/Z_BetterEnemyHealthBar.reds'],
     'Preview Damage Color Fix (LHUD)-19815-2-17-1-1740963332.zip': ['r6/scripts/LHUD/modules/worldMarkersEnemy.reds'],
     'Show Player Health Bar When Scanning-19815-1-1-1741110173.zip': ['r6/scripts/Z_ShowPlayerHPScanner.reds'],
-    'CyberwareSlotSelectionFix 36114 1.1 2026-10-31T15-42Z X32s3Ehzc.zip': ['r6/scripts/CyberwareSlotSelectionFix/CyberwareSlotSelectionFix.reds'],
     'Impact Kill Looting Fix-28099-1-0-0-1772990692.zip': ['archive/pc/mod/ImpactKillLootingFix.archive'],
     'Impact Kill Looting Fix Experimental (Driver loot)-28099-1-0-0-1773166581.zip': ['archive/pc/mod/ImpactKillLootingFixExperimental.archive'],
     'Stamina Regen Fixes-29547-1-1778318154.zip': ['r6/scripts/Stamina Regen Fixes.reds', 'bin/x64/plugins/cyber_engine_tweaks/mods/Stamina Regen Fixes/init.lua'],
@@ -565,10 +569,58 @@ ROUND14 = {   # round 14: combat, quest, world, interface and loot fixes, and fi
     'Okrasha_Aston_Martin_Valkyrie_AMR _Pro-29039-1-2-1777991589.zip': ['archive/pc/mod/ast_valk.xl', 'archive/pc/mod/Okrasha_Aston_Martin_Valkyrie_AMR _Pro.archive', 'r6/tweaks/Okrasha/aston_martin_valkyrie_amr_pro_ICONS.tweak', 'r6/tweaks/Okrasha/aston_martin_valkyrie_amr_pro.tweak'],
     'Porsche Dakar-28557-1-1-1775053338.zip': ['archive/pc/mod/porsche_911_992_dakar.xl', 'r6/scripts/VehicleManufacturerFix.reds', 'r6/tweaks/cornmilf/porsche_911_992_dakar.tweak', 'r6/tweaks/cornmilf/porsche_911_992_dakar_ICONS.tweak', 'archive/pc/mod/CORNMILF_Porsche_911_992_Dakar.archive'],
 }
-ROUND9_FILES = {   # real contents, where the tests read a file: a key binding to move, settings to keep
-    ('Always First Equip 2557 2.2.0 2026-10-24T19-15Z mPgaPVVHG.zip', 'r6/input/AlwaysFirstEquip.xml'): b'<?xml version="1.0"?>\r\n<bindings>\r\n    <!-- inputContexts -->\r\n    <context name="AlwaysFirstEquip" >\r\n        <action name="AlwaysFirstEquip" map="AlwaysFirstEquip_Button" />\r\n        <action name="SafeWeapon" map="SafeWeapon_Button" />\r\n    </context>\r\n\r\n    <context name="Items" append="true">\r\n        <include name="AlwaysFirstEquip" />\r\n    </context>\r\n\t\r\n\t<hold action="AlwaysFirstEquip" timeout="0.4" />\r\n\r\n    <!-- inputUserMapping -->\r\n\t<mapping name="AlwaysFirstEquip_Button" type="Button" >\r\n        <button id="IK_F2" overridableUI="afeMainHotkey" />\r\n    </mapping>\r\n\t<mapping name="SafeWeapon_Button" type="Button" >\r\n        <button id="IK_F3" overridableUI="afeAdditionalHotkey" />\r\n    </mapping>\r\n</bindings>\r\n',
+OLD25 = {   # what the set installed on game 2.5, for the move to 2.51: the releases of mods whose newer one 2.51 needs (or which
+    # were renamed since), and the mods that left the set (the rest of it is in archives(), old25)
+    'CinematicImpactFX Settings 0.8.3.3 36631 0.8.3.3 2026-11-07T10-09Z 4rpqrKQhc.zip': ['archive/pc/mod/######CinematicImpactFX_ExplosionSmoke.archive', 'archive/pc/mod/#####CinematicImpactFX_Frag.archive', 'archive/pc/mod/CinematicImpactFX.archive', 'archive/pc/mod/CinematicImpactFX_CharacterHaze.archive', 'archive/pc/mod/CinematicImpactFX_Explosions.archive', 'archive/pc/mod/CinematicImpactFX_GunSmoke.archive', 'archive/pc/mod/CinematicImpactFX_Malorian.archive', 'archive/pc/mod/CinematicImpactFX_Melee.archive', 'archive/pc/mod/CinematicImpactFX_Tech.archive', 'r6/scripts/CIFXCharacterHaze/CIFXCharacterHaze.reds', 'r6/scripts/CIFXTechImpacts/CIFXTechImpacts.reds', 'r6/scripts/CinematicImpactFX/CIFXExplosionSmoke.reds', 'r6/scripts/CinematicImpactFX/CinematicImpactFX.reds', 'r6/tweaks/CinematicImpactFX/cinematicimpactfx.yaml', 'r6/tweaks/CinematicImpactFX/tech-prototype.yaml'],
+    'Immersive First Person 2675 2.2.0 2026-10-25T14-31Z D2ZS2nnWA.zip': ['bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/init.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/GameSession.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Vars.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/CameraCore.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/NativeCameraCurve.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/RuntimeHeight.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Helpers.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/NativeCameraSampler.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/Config.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/Modules/HeightControl.lua', 'red4ext/plugins/ImmersiveFirstPerson/ImmersiveFirstPerson.dll', 'r6/scripts/ImmersiveFirstPerson/References.reds', 'r6/scripts/ImmersiveFirstPerson/LookAt.reds', 'archive/pc/mod/ImmersiveFirstPersonHeight.archive'],
+    'Heres Brendan 25629 1.1.4 2026-11-02T02-32Z psSjsvmNe.zip': ['archive/pc/mod/HeresBrendan.archive', 'archive/pc/mod/HeresBrendan.xl', 'r6/tweaks/HeresBrendan/heresbrendan.yaml'],
+    'Always First Equip 2557 2.2.0 2026-10-24T19-15Z mPgaPVVHG.zip': ['archive/pc/mod/AlwaysFirstEquip.archive', 'archive/pc/mod/AlwaysFirstEquip.archive.xl', 'r6/input/AlwaysFirstEquip.xml', 'r6/scripts/alwaysFirstEquip.reds'],
+    'ZXR CCXL Himiko Hair Buns 34688 1 2026-10-04T23-13Z bWY8WhEcA.zip': ['archive/pc/mod/ZXR - AXL Hair - Himiko Hair Bangs.xl', 'archive/pc/mod/ZXR - CCXL Hair - Himiko Buns.xl', 'archive/pc/mod/ZXR_-_CCXL_-_Himiko_Hair_Buns.archive', 'r6/tweaks/Zwei x Rev/ZXR - AXL Hair - Himiko Bangs.yaml'],
+    'Crowd Voice Unlocked 36527 1.2.1 2026-11-18T03-28Z aI50IAR3e.zip': ['archive/pc/mod/CrowdVoiceUnlocked.archive', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesFollow.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdle.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesIdleData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhone.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneData.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneGate.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesPhoneWatch.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdLinesTalk.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoiceNaked.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestored.reds', 'r6/scripts/Crowd Voice Unlocked/CrowdVoicesRestoredData.reds'],
+    'Cyberpunk Story Quest Fixes 29152 1.21.2 2026-11-07T12-58Z 8ViLVPzrd.zip': ['archive/pc/mod/! anygoodname_cp77_story_quest_fixes.archive', 'archive/pc/mod/! anygoodname_cp77_story_quest_fixes.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/LICENSE', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/Ref.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/init.lua'],
+    'Vehicle Core 31684 1.0.0 2026-09-13T21-12Z Q6xF6lxoS.zip': ['bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/init.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/lang/de_de.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/lang/en_us.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/lang/ko_kr.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/GameUI.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Helpers.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Localization.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Palettes.lua', 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCore/modules/Utils.lua', 'r6/scripts/VehicleCore/VehicleBase.reds', 'r6/scripts/VehicleCore/VehicleCoreBridge.reds', 'r6/scripts/VehicleCore/VehicleEntityWatcher.reds', 'r6/scripts/VehicleCore/VehicleMeshMapping.reds', 'r6/scripts/VehicleCore/VehicleSystem.reds'],
+    'CORNMILF X RadekStepan WDG3 37099 1 2026-11-03T04-00Z mPgaPVXaX.zip': ['archive/pc/mod/CORNMILF_x_RadekStepan_WDG3.archive', 'archive/pc/mod/crs_wedge_3.xl', 'r6/scripts/cornmilf_cars/wdg3_headlight_block.reds', 'r6/tweaks/cornmilf/crs_wedge_3.tweak', 'r6/tweaks/cornmilf/crs_wedge_3_ICONS.tweak'],
+    'VW Super Beetle 20785 2.0.2 2026-10-21T09-30Z 2w0lw11gD.zip': ['archive/pc/mod/sdh0_vwsuperbeetle.archive', 'archive/pc/mod/sdh0_vwsuperbeetle.xl', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_VWSuperBeetle/data/idlePaths.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_VWSuperBeetle/data/pointCloud.json', 'bin/x64/plugins/cyber_engine_tweaks/mods/SDH0_VWSuperBeetle/init.lua', 'r6/scripts/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle_audio.reds', 'r6/scripts/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle_meshconfig.reds', 'r6/tweaks/SDH0_VWSuperBeetle/sdh0_vwsuperbeetle.yaml'],
+    'Black Lace Load Fix 1.0 37404 1 2026-11-05T19-15Z 9ka2kyC8C.zip': ['LICENSE', 'red4ext/plugins/BlackLaceLoadFix/BlackLaceLoadFix.dll', 'red4ext/plugins/BlackLaceLoadFix/BlackLaceLoadFix.ini', 'red4ext/plugins/BlackLaceLoadFix/BlackLaceLoadFix.pdb', 'red4ext/plugins/BlackLaceLoadFix/LICENSE', 'red4ext/plugins/BlackLaceLoadFix/RED4ext.SDK.LICENSE.txt', 'red4ext/plugins/BlackLaceLoadFix/RED4ext.SDK.THIRD_PARTY_LICENSES.txt'],
+    'CyberwareSlotSelectionFix 36114 1.1 2026-10-31T15-42Z X32s3Ehzc.zip': ['r6/scripts/CyberwareSlotSelectionFix/CyberwareSlotSelectionFix.reds'],
+}
+OLD25_ROWS = """\
+Native_Settings_UI lib 1.97 nexus:3518
+Virtual_Atelier mod 1.6.4 nexus:2987
+A.G.I.S. mod 1.2.1 nexus:10909:publicnet:legendary,blackwall
+Virtual_Car_Dealer mod 2.3.0 nexus:4454
+Quick_Stash mod 1.1 nexus:30016
+Drive_an_Aerial_Vehicle mod 3.5.0 nexus:13842
+Vehicle_Customizer mod 3.0 nexus:9034:+3dot0
+Vehicle_Customizer_update mod 3.1 nexus:9034:+3dot1
+Vehicle_Manufacturer_Fix mod 1.0 nexus:28744
+Deceptious_Quest_Core lib 3.3.3 nexus:7831
+Impact_FX mod 0.8.3.3 nexus:36631
+Immersive_Audio_Distance mod 1.2.0 nexus:36809:+(2.5)
+Immersive_First_Person mod 2.2.0 nexus:2675:-:~itp_compatibility
+Heres_Brendan mod 1.1.4 nexus:25629
+Night_City_Traffic_Overhaul mod 2.50 nexus:25552:+v2.
+Always_First_Equip mod 2.2.0 nexus:2557:-:translation
+Himiko_Buns_Hair mod 1 nexus:34688
+GEAR mod 2.5-1 nexus:37913
+Crowd_Voice_Unlocked mod 1.1.0 nexus:36527:-:no_lip_sync
+Dual_Wielding_Fix mod 1.0.2 nexus:36738:+(2.5)
+Story_Quest_Fixes mod 1.21.1 nexus:29152
+SDH0_Vehicle_Resources lib 2.0.1 nexus:20956
+Vehicle_Core lib 1.0.0 nexus:31684
+VW_Super_Beetle mod 2.0.2 nexus:20785:+super_beetle
+Militech_WDG3 mod 1 nexus:37099:-:rims
+Black_Lace_Load_Fix mod 1 nexus:37404
+Empty_Quickhack_Menu_Fix mod 1 nexus:36114
+"""   # the installer's rows of these for game 2.5: component, kind, oldest release, source
+REAL_FILES = {   # contents in the form of the real files, where the tests read a file: a key binding to move, settings to keep, a line to add
+    ('Always First Equip 2557 2.2.3 2026-12-14T13-39Z Q6xF6lcwD.zip', 'r6/input/AlwaysFirstEquip.xml'): b'<?xml version="1.0"?>\r\n<bindings>\r\n    <!-- inputContexts -->\r\n    <context name="AlwaysFirstEquip" >\r\n        <action name="AlwaysFirstEquip" map="AlwaysFirstEquip_Button" />\r\n        <action name="SafeWeapon" map="SafeWeapon_Button" />\r\n    </context>\r\n\r\n    <context name="Items" append="true">\r\n        <include name="AlwaysFirstEquip" />\r\n    </context>\r\n\t\r\n\t<hold action="AlwaysFirstEquip" timeout="0.4" />\r\n\r\n    <!-- inputUserMapping -->\r\n\t<mapping name="AlwaysFirstEquip_Button" type="Button" >\r\n        <button id="IK_F2" overridableUI="afeMainHotkey" />\r\n    </mapping>\r\n\t<mapping name="SafeWeapon_Button" type="Button" >\r\n        <button id="IK_F3" overridableUI="afeAdditionalHotkey" />\r\n    </mapping>\r\n</bindings>\r\n',
     ('Sit Anywhere 1.4-7299-1-4-1762025971.zip', 'bin/x64/plugins/cyber_engine_tweaks/mods/sitAnywhere/config/config.json'):
         b'{"sitAnimation":1,"hideExitPopup":false,"hideUI":true}',
+    ('GEAR 37913 2.5-1 2026-11-09T23-34Z AgoGgiPhk.zip', 'archive/pc/mod/GEAR.archive.xl'):
+        b'# GEAR.archive.xl from GEAR 37913 2.5-1 2026-11-09T23-34Z AgoGgiPhk.zip\nresource:\n  patch:\n'
+        b'    ex\\gear\\slots_tpp.ent:\n      order: 1\n      targets:\n        - base\\player_tpp.ent\n'
+        b'    ex\\gear\\slots_fpp.ent:\n      order: 1\n      targets:\n        - base\\player_fpp.ent\n',
 }
 
 
@@ -587,13 +639,18 @@ def archives(fix):
     make_pe(f'{pe}/nc1/legacy.dll', '0.2.0.0', linker=(14, 44), imports=CRT)
     make_pe(f'{pe}/nc2/NightCoop.dll', '0.2.1.0', linker=(14, 51), imports=CRT)
     make_pe(f'{pe}/nc0/NightCoop.dll', '0.1.1.0', linker=(14, 44), imports=CRT)
-    for name, ver, lk in (('r4old', '1.30.0', (14, 44)), ('r4new', '1.31.0', (14, 51)), ('r4next', '1.32.0', (14, 51))):
+    for name, ver, lk in (('r4old', '1.30.0', (14, 44)), ('r4mid', '1.31.0', (14, 51)), ('r4new', '1.32.3', (14, 52)),
+                          ('r4next', '1.33.0', (14, 52))):
         make_pe(f'{pe}/{name}/RED4ext.dll', ver + '.0', ver, linker=lk, imports=CRT)
         make_pe(f'{pe}/{name}/winmm.dll', ver + '.0', ver, linker=lk, imports=CRT)
-    desc = {'FileDescription': 'Microsoft Visual C++ v14 Redistributable (x64) - 14.51.36247',
-            'ProductName': 'Microsoft Visual C++ v14 Redistributable (x64) - 14.51.36247'}
-    make_pe(f'{fix}/site/vc_redist.x64.exe', '14.51.36247.0', strings=desc, pad=4096)
-    make_pe(f'{fix}/pe/new-msvcp140.dll', '14.51.36247.0', strings={'FileDescription': 'Microsoft C Runtime Library'})
+    # NightCoop's own build of RED4ext for 2.51, as its real archive has it: 1.31.1 by its number, with 1.31.0's loader
+    make_pe(f'{pe}/r4compat/RED4ext.dll', '1.31.1', '1.31.1+compat-2.51.d542a3b.20261208T154151Z', linker=(14, 51), imports=CRT,
+            fixed_product='1.31.1.0')
+    make_pe(f'{pe}/r4compat/winmm.dll', '1.31.0.0', '1.31.0', linker=(14, 51), imports=CRT)
+    desc = {'FileDescription': 'Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37025',
+            'ProductName': 'Microsoft Visual C++ v14 Redistributable (x64) - 14.52.37025'}
+    make_pe(f'{fix}/site/vc_redist.x64.exe', '14.52.37025.0', strings=desc, pad=4096)
+    make_pe(f'{fix}/pe/new-msvcp140.dll', '14.52.37025.0', strings={'FileDescription': 'Microsoft C Runtime Library'})
     make_pe(f'{fix}/pe/old-msvcp140.dll', '14.29.30157.0', strings={'FileDescription': 'Microsoft C Runtime Library'})
     make_pe(f'{fix}/pe/steamworks-vc_redist.x64.exe', '14.44.35211.0', pad=4096, strings={
         'FileDescription': 'Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.44.35211'})
@@ -603,6 +660,9 @@ def archives(fix):
         make_pe(f'{fix}/pe/Cyberpunk2077-{patch}.exe', fv, patch, fixed_product=fp,
                 strings={'ProductName': 'Cyberpunk 2077'})
 
+    # NightCoop's port of Let There Be Flight 0.3, which names what 0.4 no longer has
+    FLIGHT_PORT = b'// flight\n@addMethod(FlightComponent)\npublic func NightCoopFlightAudio() -> ref<FlightAudioUpdate> { return this.audioUpdate; }\n' + b'public func NightCoopFlightMore() -> Void {}\n' * 2000   # more than a pipe holds
+
     def nightcoop(r4, nc=f'{pe}/nc1', extra=True, prefix=''):
         files = {
             prefix + 'bin/x64/winmm.dll': f'{pe}/{r4}/winmm.dll',
@@ -610,7 +670,8 @@ def archives(fix):
             prefix + 'red4ext/LICENSE.txt': b'MIT\r\n',
             prefix + 'red4ext/plugins/NightCoop/NightCoop.dll': f'{nc}/NightCoop.dll',
             prefix + 'red4ext/plugins/NightCoop/redscript/NightCoopSdk.reds': b'// sdk\n',
-            prefix + 'r6/scripts/NightCoopFlight/NightCoopFlight.reds': b'// flight\n',
+            prefix + 'r6/scripts/NightCoopFlight/NightCoopFlight.reds': FLIGHT_PORT,
+            prefix + 'r6/scripts/NightCoopFlight/LICENSE.txt': b'MIT\n',
         }
         if extra:
             files[prefix + 'red4ext/plugins/NightCoop/legacy.dll'] = f'{nc}/legacy.dll'
@@ -618,21 +679,23 @@ def archives(fix):
         return files
 
     # the live layout since 0.1.2: one archive per game patch, files at the archive root
-    zipdir(f'{fix}/site/dl/0.2.0-beta/NightCoop-0.2.0-beta-2.5.zip', nightcoop('r4new'))
+    zipdir(f'{fix}/site/dl/0.2.0-beta/NightCoop-0.2.0-beta-2.51.zip', nightcoop('r4compat'))
+    zipdir(f'{fix}/site/dl/0.2.0-beta/NightCoop-0.2.0-beta-2.5.zip', nightcoop('r4mid'))
     zipdir(f'{fix}/site/dl/0.2.0-beta/NightCoop-0.2.0-beta-2.31.zip', nightcoop('r4old'))
     # the old single archive (0.1.1 and earlier) bundled RED4ext 1.30 for every patch
     zipdir(f'{fix}/site/dl/0.1.1-beta.2/NightCoop-0.1.1-beta.2.zip',
            dict(nightcoop('r4old', f'{pe}/nc0', extra=False, prefix='NightCoop-0.1.1-beta.2/'),
                 **{'NightCoop-0.1.1-beta.2/README.txt': b'Read me\r\n'}))
-    # a later build that is not on the site: legacy.dll and the .archive are gone, RED4ext 1.32 is bundled
+    # a later build that is not on the site: legacy.dll and the .archive are gone, RED4ext 1.33 is bundled, and its
+    # port of Let There Be Flight has changed (what it no longer names is only in a comment)
     zipdir(f'{fix}/NightCoop-0.2.1-test.zip', {
         'red4ext\\plugins\\NightCoop\\NightCoop.dll': f'{pe}/nc2/NightCoop.dll',   # Windows-style separators
         'red4ext/plugins/NightCoop/redscript/NightCoopSdk.reds': b'// sdk\n',
-        'r6/scripts/NightCoopFlight/NightCoopFlight.reds': b'// flight\n',
+        'r6/scripts/NightCoopFlight/NightCoopFlight.reds': b'// flight, without audioUpdate\n@addMethod(FlightComponent)\npublic func NightCoopFlightSound() -> Void {}\n',
         'red4ext/RED4ext.dll': f'{pe}/r4next/RED4ext.dll',
         'bin/x64/winmm.dll': f'{pe}/r4next/winmm.dll',
     })
-    zipdir(f'{fix}/red4ext-1.31.0.zip', {
+    zipdir(f'{fix}/red4ext-1.32.3.zip', {
         'bin/x64/winmm.dll': f'{pe}/r4new/winmm.dll',
         'red4ext/RED4ext.dll': f'{pe}/r4new/RED4ext.dll',
         'red4ext/LICENSE.txt': b'MIT\r\n',
@@ -649,86 +712,106 @@ def archives(fix):
         return e
 
     rel = {'schema': 1, 'latest': '0.2.0-beta', 'releases': [   # the shape of nightcoop.net/releases.json
-        {'version': '0.2.0-beta', 'channel': 'beta', 'game': ['2.5', '2.31'], 'protocol': 164, 'yanked': None,
-         'files': [entry('dl/0.2.0-beta/NightCoop-0.2.0-beta-2.5.zip', ['2.5'], '1.31.0'),
+        {'version': '0.2.0-beta', 'channel': 'beta', 'game': ['2.51', '2.5', '2.31'], 'protocol': 164, 'yanked': None,
+         'files': [entry('dl/0.2.0-beta/NightCoop-0.2.0-beta-2.51.zip', ['2.51']),   # the site names no RED4ext for 2.51
+                   entry('dl/0.2.0-beta/NightCoop-0.2.0-beta-2.5.zip', ['2.5'], '1.31.0'),
                    entry('dl/0.2.0-beta/NightCoop-0.2.0-beta-2.31.zip', ['2.31'], '1.30.0'),
                    {'kind': 'source', 'url': 'dl/src.zip'}]},
-        {'version': '0.1.1-beta.2', 'channel': 'beta', 'game': ['2.5', '2.31'], 'protocol': 128, 'yanked': None,
+        {'version': '0.1.1-beta.2', 'channel': 'beta', 'game': ['2.51', '2.5', '2.31'], 'protocol': 128, 'yanked': None,
          'files': [entry('dl/0.1.1-beta.2/NightCoop-0.1.1-beta.2.zip')]},
         {'version': '0.1.0-beta.1', 'channel': 'beta', 'game': ['2.5'], 'protocol': 120, 'yanked': True,
          'files': [{'kind': 'mod', 'url': 'dl/0.1.0-beta.1/NightCoop-0.1.0-beta.1.zip', 'sha256': '2' * 64}]},
     ]}
     write(f'{fix}/site/releases.json', json.dumps(rel, indent=1))
-    write(f'{fix}/red4ext.sha256', sha(f'{fix}/red4ext-1.31.0.zip'))
+    write(f'{fix}/red4ext.sha256', sha(f'{fix}/red4ext-1.32.3.zip'))
 
     # the installer's add-on sets (--with-flight, --with-mods), shaped like the real releases,
     # and its ADDON_SETS table pointing at them; the Nexus mods are archives named as Nexus names its downloads
-    table = []
+    def frameworks(patch, v, flight, built, lk):
+        """The nine GitHub rows for a game patch. v: their releases; flight: the sets and the rule of Let There Be Flight;
+        built: the patch their DLLs name; lk: the toolset they were built with."""
+        out = []
+        p = f'{pe}/{patch}'
 
-    def github(comp, sets, kind, rule, probe, ver, name, files):
-        path = f'{fix}/gh/{name}'
-        zipdir(path, files)
-        table.append(f'{comp} 2.5 {sets} {kind} {rule} {probe} {ver} file://{path} {sha(path)}')
+        def github(comp, sets, kind, rule, probe, name, files):
+            path = f'{fix}/gh/{name}'
+            zipdir(path, files)
+            out.append(f'{comp} {patch} {sets} {kind} {rule} {probe} {v[comp]} file://{path} {sha(path)}')
 
-    github('redscript', 'flight,mods,eqex', 'lib', '-', 'engine/tools/scc_lib.dll', '0.5.32', 'redscript-v0.5.32-windows.zip', {
-        'engine/config/base/scripts.ini': b'[Scripts]\r\nEnableCompilation = "true"\r\n',
-        'engine/tools/scc.exe': b'redscript scc 0.5.32',
-        'engine/tools/scc_lib.dll': b'redscript lib 0.5.32',
-        'r6/config/cybercmd/scc.toml': b'[args]\r\n'})
-    make_pe(f'{pe}/axl/ArchiveXL.dll', '1.28.13.0', linker=(14, 44), imports=CRT)
-    github('ArchiveXL', 'flight,mods,eqex', 'lib', 'minor', 'red4ext/plugins/ArchiveXL/ArchiveXL.dll', '1.28.13', 'ArchiveXL-1.28.13.zip', {
-        'red4ext/plugins/ArchiveXL/ArchiveXL.dll': f'{pe}/axl/ArchiveXL.dll',
-        'red4ext/plugins/ArchiveXL/Scripts/ArchiveXL.reds': b'// ArchiveXL 1.28.13\n',
-        'r6/config/redsUserHints/ArchiveXL.toml': b'# hints\n'})
-    make_pe(f'{pe}/txl/TweakXL.dll', '1.12.2.0', linker=(14, 44), imports=CRT)
-    github('TweakXL', 'flight,mods,eqex', 'lib', 'minor', 'red4ext/plugins/TweakXL/TweakXL.dll', '1.12.2', 'TweakXL-1.12.2.zip', {
-        'red4ext/plugins/TweakXL/TweakXL.dll': f'{pe}/txl/TweakXL.dll',
-        'red4ext/plugins/TweakXL/Scripts/TweakXL.reds': b'// TweakXL 1.12.2\n'})
-    make_pe(f'{pe}/il/input_loader.dll', '0.2.6', '2.50', linker=(14, 44), imports=CRT, strings={'Comments': 'Built for 2.50'})
-    github('Input_Loader', 'flight,mods', 'lib', 'game', 'red4ext/plugins/input_loader/input_loader.dll', '0.2.6', 'input_loader_v0.2.6.zip', {
-        'red4ext/plugins/input_loader/input_loader.dll': f'{pe}/il/input_loader.dll',
-        'r6/cache/inputContexts.xml': b'<bindings loader="0.2.6"/>\r\n',
-        'r6/cache/inputUserMappings.xml': b'<mappings loader="0.2.6"/>\r\n',
-        'engine/config/platform/pc/input_loader.ini': b'[Player/Input]\r\n'})
-    make_pe(f'{pe}/ltbf/let_there_be_flight.dll', '0.3.20', '2.50', linker=(14, 44), imports=CRT, strings={'Comments': 'Built for 2.50'})
-    github('Let_There_Be_Flight', 'flight,mods', 'mod', 'minor', 'red4ext/plugins/let_there_be_flight/let_there_be_flight.dll', '0.3.20',
-           'let_there_be_flight_v0.3.20.zip', {
-               'red4ext/plugins/let_there_be_flight/let_there_be_flight.dll': f'{pe}/ltbf/let_there_be_flight.dll',
-               'red4ext/plugins/let_there_be_flight/packed.reds': b'// LTBF 0.3.20\n',
-               'red4ext/plugins/let_there_be_flight/inputs.xml': b'<inputs/>\r\n',
-               'red4ext/plugins/let_there_be_flight_uninstall.bat': b'@echo off\r\n'})
-    make_pe(f'{pe}/cw/Codeware.dll', '1.21.6.0', linker=(14, 44), imports=CRT)
-    github('Codeware', 'mods,eqex', 'lib', 'minor', 'red4ext/plugins/Codeware/Codeware.dll', '1.21.6', 'Codeware-1.21.6.zip', {
-        'red4ext/plugins/Codeware/Codeware.dll': f'{pe}/cw/Codeware.dll',
-        'red4ext/plugins/Codeware/Scripts/Codeware.reds': b'// Codeware 1.21.6\n',
-        'red4ext/plugins/Codeware/LICENSE': b'MIT\n'})
-    make_pe(f'{pe}/cet/version.dll', '6.0.0', linker=(14, 44), imports=CRT)
-    make_pe(f'{pe}/cet/cyber_engine_tweaks.asi', '1.38.1', 'v1.38.1 [HEAD]', linker=(14, 44), imports=CRT)
-    github('Cyber_Engine_Tweaks', 'mods', 'lib', 'minor', 'bin/x64/plugins/cyber_engine_tweaks.asi', '1.38.1', 'cet_1_38_1.zip', {
-        'bin/x64/version.dll': f'{pe}/cet/version.dll',
-        'bin/x64/global.ini': b'[GlobalSets]\r\n',
-        'bin/x64/LICENSE': b'MIT\n',
-        'bin/x64/plugins/cyber_engine_tweaks.asi': f'{pe}/cet/cyber_engine_tweaks.asi',
-        'bin/x64/plugins/cyber_engine_tweaks/scripts/autoexec.lua': b'-- CET\n',
-        'bin/x64/plugins/cyber_engine_tweaks/fonts/Noto.ttf': b'font'})
-    make_pe(f'{pe}/ms/mod_settings.dll', '0.2.38', '2.50', linker=(14, 44), imports=CRT)
-    github('Mod_Settings', 'mods', 'lib', 'game', 'red4ext/plugins/mod_settings/mod_settings.dll', '0.2.38', 'mod_settings_v0.2.38.zip', {
-        'red4ext/plugins/mod_settings/mod_settings.dll': f'{pe}/ms/mod_settings.dll',
-        'red4ext/plugins/mod_settings/ModSettings.archive': b'RDAR',
-        'red4ext/plugins/mod_settings/ModSettings.archive.xl': b'resource:\n',
-        'red4ext/plugins/mod_settings/module.reds': b'module ModSettingsModule\n',
-        'red4ext/plugins/mod_settings/packed.reds': b'// Mod Settings 0.2.38\n'})
-    github('Audioware', 'mods', 'lib', '-', 'red4ext/plugins/audioware/audioware.dll', '1.11.1', 'Audioware-windows-v1.11.1.zip', {
-        'red4ext/plugins/audioware/audioware.dll': b'MZ audioware 1.11.1, no version resource',
-        'r6/scripts/Audioware/Service.reds': b'// Audioware 1.11.1\n'})
+        rs, axl, txl, il, fl, cw, cet, ms, aw = (v[c] for c in (
+            'redscript', 'ArchiveXL', 'TweakXL', 'Input_Loader', 'Let_There_Be_Flight', 'Codeware', 'Cyber_Engine_Tweaks',
+            'Mod_Settings', 'Audioware'))
+        github('redscript', 'flight,mods,eqex', 'lib', '-', 'engine/tools/scc_lib.dll', f'redscript-v{rs}-windows.zip', {
+            'engine/config/base/scripts.ini': b'[Scripts]\r\nEnableCompilation = "true"\r\n',
+            'engine/tools/scc.exe': b'redscript scc %s' % rs.encode(),
+            'engine/tools/scc_lib.dll': b'redscript lib %s' % rs.encode(),
+            'r6/config/cybercmd/scc.toml': b'[args]\r\n'})
+        make_pe(f'{p}/axl/ArchiveXL.dll', axl + '.0', axl, linker=lk, imports=CRT)
+        github('ArchiveXL', 'flight,mods,eqex', 'lib', 'minor', 'red4ext/plugins/ArchiveXL/ArchiveXL.dll', f'ArchiveXL-{axl}.zip', {
+            'red4ext/plugins/ArchiveXL/ArchiveXL.dll': f'{p}/axl/ArchiveXL.dll',
+            'red4ext/plugins/ArchiveXL/Scripts/ArchiveXL.reds': b'// ArchiveXL %s\n' % axl.encode(),
+            'r6/config/redsUserHints/ArchiveXL.toml': b'# hints\n'})
+        make_pe(f'{p}/txl/TweakXL.dll', txl + '.0', txl, linker=lk, imports=CRT)
+        github('TweakXL', 'flight,mods,eqex', 'lib', 'minor', 'red4ext/plugins/TweakXL/TweakXL.dll', f'TweakXL-{txl}.zip', {
+            'red4ext/plugins/TweakXL/TweakXL.dll': f'{p}/txl/TweakXL.dll',
+            'red4ext/plugins/TweakXL/Scripts/TweakXL.reds': b'// TweakXL %s\n' % txl.encode()})
+        make_pe(f'{p}/il/input_loader.dll', il, built, linker=lk, imports=CRT, strings={'Comments': 'Built for ' + built})
+        github('Input_Loader', 'flight,mods', 'lib', 'game', 'red4ext/plugins/input_loader/input_loader.dll', f'input_loader_v{il}.zip', {
+            'red4ext/plugins/input_loader/input_loader.dll': f'{p}/il/input_loader.dll',
+            'r6/cache/inputContexts.xml': b'<bindings loader="%s"/>\r\n' % il.encode(),
+            'r6/cache/inputUserMappings.xml': b'<mappings loader="%s"/>\r\n' % il.encode(),
+            'engine/config/platform/pc/input_loader.ini': b'[Player/Input]\r\n'})
+        make_pe(f'{p}/ltbf/let_there_be_flight.dll', fl, built, linker=lk, imports=CRT, strings={'Comments': 'Built for ' + built})
+        github('Let_There_Be_Flight', flight[0], 'mod', flight[1], 'red4ext/plugins/let_there_be_flight/let_there_be_flight.dll',
+               f'let_there_be_flight_v{fl}.zip', {
+                   'red4ext/plugins/let_there_be_flight/let_there_be_flight.dll': f'{p}/ltbf/let_there_be_flight.dll',
+                   'red4ext/plugins/let_there_be_flight/packed.reds': b'// LTBF %s\n' % fl.encode(),
+                   'red4ext/plugins/let_there_be_flight/inputs.xml': b'<inputs/>\r\n',
+                   'red4ext/plugins/let_there_be_flight_uninstall.bat': b'@echo off\r\n'})
+        make_pe(f'{p}/cw/Codeware.dll', cw + '.0', cw, linker=lk, imports=CRT)
+        github('Codeware', 'mods,eqex', 'lib', 'minor', 'red4ext/plugins/Codeware/Codeware.dll', f'Codeware-{cw}.zip', {
+            'red4ext/plugins/Codeware/Codeware.dll': f'{p}/cw/Codeware.dll',
+            'red4ext/plugins/Codeware/Scripts/Codeware.reds': b'// Codeware %s\n' % cw.encode(),
+            'red4ext/plugins/Codeware/LICENSE': b'MIT\n'})
+        make_pe(f'{p}/cet/version.dll', '6.0.0', linker=lk, imports=CRT)
+        make_pe(f'{p}/cet/cyber_engine_tweaks.asi', cet, f'v{cet} [HEAD]', linker=lk, imports=CRT)
+        github('Cyber_Engine_Tweaks', 'mods', 'lib', 'minor', 'bin/x64/plugins/cyber_engine_tweaks.asi', f'cet_{cet.replace(".", "_")}.zip', {
+            'bin/x64/version.dll': f'{p}/cet/version.dll',
+            'bin/x64/global.ini': b'[GlobalSets]\r\n',
+            'bin/x64/LICENSE': b'MIT\n',
+            'bin/x64/plugins/cyber_engine_tweaks.asi': f'{p}/cet/cyber_engine_tweaks.asi',
+            'bin/x64/plugins/cyber_engine_tweaks/scripts/autoexec.lua': b'-- CET\n',
+            'bin/x64/plugins/cyber_engine_tweaks/fonts/Noto.ttf': b'font'})
+        make_pe(f'{p}/ms/mod_settings.dll', ms, built, linker=lk, imports=CRT)
+        github('Mod_Settings', 'mods', 'lib', 'game', 'red4ext/plugins/mod_settings/mod_settings.dll', f'mod_settings_v{ms}.zip', {
+            'red4ext/plugins/mod_settings/mod_settings.dll': f'{p}/ms/mod_settings.dll',
+            'red4ext/plugins/mod_settings/ModSettings.archive': b'RDAR',
+            'red4ext/plugins/mod_settings/ModSettings.archive.xl': b'resource:\n',
+            'red4ext/plugins/mod_settings/module.reds': b'module ModSettingsModule\n',
+            'red4ext/plugins/mod_settings/packed.reds': b'// Mod Settings %s\n' % ms.encode()})
+        github('Audioware', 'mods', 'lib', '-', 'red4ext/plugins/audioware/audioware.dll', f'Audioware-windows-v{aw}.zip', {
+            'red4ext/plugins/audioware/audioware.dll': b'MZ audioware %s, no version resource' % aw.encode(),
+            'r6/scripts/Audioware/Service.reds': b'// Audioware %s\n' % aw.encode()})
+        return out
+
+    table = frameworks('2.51', {
+        'redscript': '0.5.32', 'ArchiveXL': '1.29.4', 'TweakXL': '1.13.2', 'Input_Loader': '0.2.7', 'Let_There_Be_Flight': '0.4.19',
+        'Codeware': '1.22.5', 'Cyber_Engine_Tweaks': '1.39.2', 'Mod_Settings': '0.2.39', 'Audioware': '1.12.3'},
+        ('flight', 'game'), '2.51', (14, 52))
+    # and as an installer for game 2.5 had them, for the move from there: its rows (addon-sets-2.5.txt, see OLD25)
+    write(f'{fix}/addon-sets-2.5.txt', '\n'.join(frameworks('2.5', {
+        'redscript': '0.5.32', 'ArchiveXL': '1.28.13', 'TweakXL': '1.12.2', 'Input_Loader': '0.2.6', 'Let_There_Be_Flight': '0.3.20',
+        'Codeware': '1.21.6', 'Cyber_Engine_Tweaks': '1.38.1', 'Mod_Settings': '0.2.38', 'Audioware': '1.11.1'},
+        ('flight,mods', 'minor'), '2.50', (14, 44)) + ['%s 2.5 mods %s - - %s %s' % tuple(r.split()) for r in OLD25_ROWS.splitlines()]) + '\n')
     # the Nexus mods: the installer's own rows, so that the tests use its file rules and minimum versions
     installer = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'nightcoop-install.sh')
     rows = open(installer, encoding='utf-8').read().split('# >>> add-on sets\n', 1)[1].split('# <<< add-on sets', 1)[0]
     table += [' '.join(r.split()) for r in rows.splitlines() if len(r.split()) == 8 and r.split()[7].startswith('nexus:')]
     write(f'{fix}/addon-sets.txt', '\n'.join(table) + '\n')
-    make_pe(f'{pe}/axl-1.28.14/ArchiveXL.dll', '1.28.14.0', linker=(14, 44), imports=CRT)   # a newer copy, installed by hand
-    make_pe(f'{pe}/ltbf-0.4.17/let_there_be_flight.dll', '0.4.17', '2.50', linker=(14, 44), imports=CRT,   # 0.4, as its real DLL:
-            strings={'Comments': 'Built for 2.50'})                                                     # the same patch named
+    make_pe(f'{pe}/axl-1.29.5/ArchiveXL.dll', '1.29.5.0', linker=(14, 52), imports=CRT)   # newer copies, installed by hand
+    make_pe(f'{pe}/ltbf-0.4.20/let_there_be_flight.dll', '0.4.20', '2.51', linker=(14, 52), imports=CRT, strings={'Comments': 'Built for 2.51'})
+    make_pe(f'{pe}/ltbf-2.6/let_there_be_flight.dll', '0.5.0', '2.6', linker=(14, 52), imports=CRT, strings={'Comments': 'Built for 2.6'})
+    make_pe(f'{pe}/Cyberpunk2077-2.51-odd.exe', GAME['2.51'][0], '2.5', fixed_product=GAME['2.5'][1], strings={'ProductName': 'Cyberpunk 2077'})   # its product version reads 2.5
 
     # Downloads, named as Nexus names them: <file name>-<mod id>-<version>-<upload time> until 2026,
     # <file name> <mod id> <version> <YYYY-MM-DDTHH-MMZ> <file key> since (the real files of each mod)
@@ -738,10 +821,15 @@ def archives(fix):
         'r6/scripts/virtual-atelier-full/Config.reds': b'// Virtual Atelier 1.6.4\n'})
     zipdir(f'{nx}/Virtual Atelier - Basic-2987-1-2-4-1706771312.zip', {   # the last Basic file, of 2024: too old for 2.5
         'r6/scripts/VirtualAtelier/Basic.reds': b'// basic 1.2.4\n'})
-    zipdir(f'{nx}/PUBLICNET-10909-1-2-1-1702220953.zip', {   # A.G.I.S.'s main file, wrapped in a folder, with a read-me
+    zipdir(f'{nx}/A.G.I.S. - All Game Items Store 10909 2.0.0 2026-12-17T12-11Z ebPkbzBZD.zip', {   # some of its 48 files
+        'archive/pc/mod/A.G.I.S. - All Game Items Store.archive': b'RDAR',
+        'r6/scripts/A.G.I.S. - All Game Items Store/core/agis_store_api.reds': b'// agis core\n',
+        'r6/scripts/A.G.I.S. - All Game Items Store/publicnet/outfit/agis_EJI_HEAD_store.reds': b'// agis publicnet\n',
+        'r6/scripts/A.G.I.S. - All Game Items Store/blackwall/agis_MAELSTROM_CW_store.reds': b'// agis blackwall\n'})
+    zipdir(f'{nx}/A.G.I.S - Extension Example 10909 2.0.0 2026-12-17T12-12Z sHlUHDYVl.zip', {   # newer: never installed
+        'r6/scripts/AgisExtensionExample/agis_extension_example.reds': b'// agis example\n'})
+    zipdir(f'{fix}/old25/PUBLICNET-10909-1-2-1-1702220953.zip', {   # its main file until 2.51, here wrapped in a folder, with a read-me
         'AGIS/r6/scripts/AGIS/agis.reds': b'// agis publicnet\n', 'AGIS/readme.txt': b'read me\n'})
-    zipdir(f'{nx}/BLACKWALL-10909-1-2-1-1702221109.zip', {   # another edition, newer: never installed
-        'r6/scripts/AGIS_BLACKWALL/agis.reds': b'// agis blackwall\n'})
     zipdir(f'{nx}/Darks Night City Marketplace-4433-2-3-0-1757877636.zip', {'r6/scripts/NCMarketplace/stores.reds': b'// ncm\n'})
     zipdir(f'{nx}/Quick Stash-30016-v1-1-1779816414.zip', {   # a version written with a v
         'bin/x64/plugins/cyber_engine_tweaks/mods/QuickStash/init.lua': b'-- quick stash\n'})
@@ -752,6 +840,8 @@ def archives(fix):
     zipdir(f'{nx}/Virtual Car Dealer 4454 2.3.0 2026-10-25T11-18Z lcXrcZZMt.zip', {
         'archive/pc/mod/VirtualCarDealer.archive': b'RDAR',
         'r6/scripts/VirtualCarDealer/core/CarDealer-System.reds': b'// virtual car dealer 2.3.0\n'})
+    zipdir(f'{nx}/Virtual Car Dealer - ClaimVehicles 4454 3.0.2 2026-12-04T06-06Z OCk3C5RMv.zip', {   # an add-on of it, newer
+        'r6/scripts/ClaimVehicles/Module.reds': b'// claim vehicles\n'})
     zipdir(f'{nx}/Native Settings UI 1.97 3518 1.97 2026-10-22T15-26Z cB3xB00Va.zip', {
         'bin/x64/plugins/cyber_engine_tweaks/mods/nativeSettings/init.lua': b'-- native settings ui 1.97\n'})
     cd = 'bin/x64/plugins/cyber_engine_tweaks/mods'
@@ -775,8 +865,9 @@ def archives(fix):
                 'r6/scripts/DriveAerialVehicle/DriveAerialVehicle.reds': b'// dav\n',
                 'r6/tweaks/DriveAerialVehicle/dav_default_model.yaml': b'Vehicle.av_rayfield_excalibur_dav_dummy: {}\n',
                 'red4ext/plugins/DriveAerialVehicle/DriveAerialVehicle.dll': b'MZ dav'}
-    zipdir(f'{nx}/Drive an Aerial Vehicle 13842 3.5.0 2026-10-26T16-09Z mPgaPVV1e.zip', dav(b'map 0 0 v1'))
-    zipdir(f'{fix}/nexus-later/Drive an Aerial Vehicle 13842 3.5.1 2026-11-02T09-30Z Zx81kQp0a.zip', dav(b'map 0 0 v2'))
+    zipdir(f'{fix}/old25/Drive an Aerial Vehicle 13842 3.5.0 2026-10-26T16-09Z mPgaPVV1e.zip', dav(b'map 0 0 v0'))
+    zipdir(f'{nx}/Drive an Aerial Vehicle 13842 3.6.0 2026-12-17T13-38Z aI50IAHv0.zip', dav(b'map 0 0 v1'))
+    zipdir(f'{fix}/nexus-later/Drive an Aerial Vehicle 13842 3.6.1 2026-12-24T09-30Z Zx81kQp0a.zip', dav(b'map 0 0 v2'))
 
     # clothing stores and outfits, car and bike packs, and Vehicle Customizer: the real file names
     # of each mod's main and other files (the .rar of the bikes and the .7z of Material and Texture
@@ -827,10 +918,14 @@ def archives(fix):
         'archive/pc/mod/porsche_gt3rs.archive': b'RDAR', 'r6/tweaks/porsche/gt3rs.yaml': b'Vehicle.v_gt3rs: {}\n'})
     zipdir(f'{st}/Porsche 911 GT3 RS Grey_Red-11180-1-2-1703436491.zip', {'archive/pc/mod/porsche_gt3rs_grey_red.archive': b'RDAR'})
     vc = 'bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCustomizerSVE'
-    zipdir(f'{st}/Vehicle Customizer SVE 3dot0-9034-3-0-1738340467.zip', {
-        f'{vc}/init.lua': b'-- vehicle customizer 3.0\n', f'{vc}/data/appearances.json': b'{"Quadra": ["a", "b"]}\n',
-        f'{vc}/saved.json': b'{}\n'})
-    zipdir(f'{st}/Vehicle Customizer SVE 3dot1 9034 3.1 2026-09-21T11-33Z tvQTvsQ74.zip', {   # the 3.1 update, in a folder
+    zipdir(f'{st}/Vehicle Customizer SVE 4dot1 9034 4.1 2026-12-19T13-29Z q7jg7fkxa.zip', {   # one file, in a folder
+        f'Vehicle Customizer SVE 4dot1/{vc}/{n}': b for n, b in (
+            ('init.lua', b'-- vehicle customizer 4.1\n'), ('external/Cron.lua', b'-- cron\n'), ('db.sqlite3', b''),
+            ('options.json', b'{"Quadra": ["basic", "new"]}\n'))})   # the looks it offers
+    zipdir(f'{fix}/old25/Vehicle Customizer SVE 3dot0-9034-3-0-1738340467.zip', {   # until 2.51: 3.0 and its update
+        f'{vc}/init.lua': b'-- vehicle customizer 3.0\n', f'{vc}/options.json': b'{"Quadra": ["basic"]}\n',
+        f'{vc}/replacements.json': b'{}\n'})
+    zipdir(f'{fix}/old25/Vehicle Customizer SVE 3dot1 9034 3.1 2026-09-21T11-33Z tvQTvsQ74.zip', {
         f'Vehicle Customizer SVE 3dot1/{vc}/init.lua': b'-- vehicle customizer 3.1\n'})
 
     # the third round and Equipment-EX: the real archives' entries (ROUND3); a .rar or .7z is a .zip
@@ -838,6 +933,8 @@ def archives(fix):
     for name, paths in ROUND3.items():
         zname = re.sub(r'\.(rar|7z)$', '.zip', name)
         zipdir(f'{fix}/round3/{zname}', {p: placeholder(p, name) for p in paths})
+    for name, paths in OLD25.items():
+        zipdir(f'{fix}/old25/{name}', {p: placeholder(p, name) for p in paths})
     for name, paths in ROUND4.items():
         zname = re.sub(r'\.(rar|7z)$', '.zip', name)
         zipdir(f'{fix}/round4/{zname}', {p: placeholder(p, name) for p in paths})
@@ -849,7 +946,7 @@ def archives(fix):
         zipdir(f'{fix}/round7/{zname}', {p: placeholder(p, name) for p in paths})
     for name, paths in ROUND9.items():
         zname = re.sub(r'\.(rar|7z)$', '.zip', name)
-        zipdir(f'{fix}/round9/{zname}', {p: ROUND9_FILES.get((name, p)) or placeholder(p, name) for p in paths})
+        zipdir(f'{fix}/round9/{zname}', {p: REAL_FILES.get((name, p)) or placeholder(p, name) for p in paths})
     for name, paths in ROUND10.items():
         zname = re.sub(r'\.(rar|7z)$', '.zip', name)
         zipdir(f'{fix}/round10/{zname}', {p: placeholder(p, name) for p in paths})
@@ -861,7 +958,7 @@ def archives(fix):
         zipdir(f'{fix}/round12/{zname}', {p: placeholder(p, name) for p in paths})
     for name, paths in ROUND13.items():
         zname = re.sub(r'\.(rar|7z)$', '.zip', name)
-        zipdir(f'{fix}/round13/{zname}', {p: placeholder(p, name) for p in paths})
+        zipdir(f'{fix}/round13/{zname}', {p: REAL_FILES.get((name, p)) or placeholder(p, name) for p in paths})
     for name, paths in ROUND14.items():
         zname = re.sub(r'\.(rar|7z)$', '.zip', name)
         zipdir(f'{fix}/round14/{zname}', {p: placeholder(p, name) for p in paths})
@@ -877,7 +974,20 @@ NEXUS_NAMES = (r'^.+ %s (?P<ver>\S+) (?P<iso>\d{4}-\d\d-\d\dT\d\d-\d\dZ) [A-Za-z
 NEXUS_CATEGORY = {   # what is not a main file
     'No Intro Videos-533-0-6-1730000000.zip': 'ARCHIVED',   # newer than 0.5, and no game folders: never taken
     'Virtual Atelier - Basic-2987-1-2-4-1706771312.zip': 'OLD_VERSION',
-    'Vehicle Customizer SVE 3dot1 9034 3.1 2026-09-21T11-33Z tvQTvsQ74.zip': 'UPDATE',
+    'A.G.I.S - Extension Example 10909 2.0.0 2026-12-17T12-12Z sHlUHDYVl.zip': 'MISCELLANEOUS',
+    'Virtual Car Dealer - ClaimVehicles 4454 3.0.2 2026-12-04T06-06Z OCk3C5RMv.zip': 'ARCHIVED',
+    'Immersive Audio Distance (2.5) 36809 1.2.2 2026-12-09T01-15Z bWY8WhFmE.zip': 'OPTIONAL',
+    'Immersive Audio Distance (2.31) 36809 1.2.2 2026-12-09T01-18Z gMz5MujC2.zip': 'OPTIONAL',
+    'Immersive First Person - Height 2675 2.3.0 2026-12-22T13-14Z YfTif7yOp.zip': 'OPTIONAL',
+    'Immersive First Person - ITP Compatibility 2675 2.2.0 2026-10-27T10-12Z 3dwHd99VF.zip': 'OLD_VERSION',
+    'NightCityTrafficOverhaul (2.31 and 2.5) 25552 3.08 2026-12-15T21-42Z sHlUHD25y.zip': 'OLD_VERSION',
+    'Civilian Traffic Bikes 25552 1.0 2026-12-15T21-43Z G5yE5Cof1.zip': 'OPTIONAL',
+    '2.0xTrafficDensity (1.2) 25552 1.2 2026-11-07T05-17Z KRvfRxl7r.zip': 'OPTIONAL',
+    'Immersive Third Person Patch 34688 1 2026-12-12T19-15Z Q6xF6lcPt.zip': 'OPTIONAL',
+    'Crowd Voice Unlocked (2.31) 36527 1.3.0 2026-12-11T18-03Z SlR4l6ZR8.zip': 'OPTIONAL',
+    'Crowd Voice Unlocked - No Lip Sync 36527 1.3.0 2026-12-11T18-02Z Z0ER0BGE2.zip': 'OPTIONAL',
+    'Crowd Voice Unlocked - No Lip Sync (2.31) 36527 1.3.0 2026-12-11T18-03Z LACBAIiCC.zip': 'OPTIONAL',
+    'Dual Wielding Fix (2.51) 36738 1.0.2 2026-12-09T05-25Z tvQTvsHw2.zip': 'OLD_VERSION',
     'Red neon-11110-1-0-1700485339.zip': 'MISCELLANEOUS',
     'blue neon-11110-1-0-1700485366.zip': 'MISCELLANEOUS',
     'gren neon-11110-1-0-1700485385.zip': 'MISCELLANEOUS',
@@ -937,15 +1047,14 @@ NEXUS_CATEGORY = {   # what is not a main file
     'Neon Enabler 29122 2.0 2026-10-03T13-44Z PYMIYqn6Y.zip': 'OPTIONAL',
     'More Grip 29122 2.1 2026-10-04T21-19Z NEnvE3qbM.zip': 'OPTIONAL',
     'Turbo Z update 2.5 hotfix 29122 2.11.1 2026-10-31T10-24Z cB3xB0Tbt.zip': 'UPDATE',
-    'WDG3 Alt Front RIms 37099 1 2026-11-03T04-06Z 5em9eol9i.zip': 'OPTIONAL',
     'Lamborghini Huracan EVO - Disable Mirrors 37520 1.0.0 2026-11-10T08-07Z SlR4l6HTd.zip': 'OPTIONAL',
     'Lamborghini Huracan EVO - Custom Audio 37520 1.0.0 2026-11-10T08-08Z LACBAIm2B.zip': 'OPTIONAL',
     'Preview Damage Color Fix (LHUD)-19815-2-17-1-1740963332.zip': 'OPTIONAL',
     'Show Player Health Bar When Scanning-19815-1-1-1741110173.zip': 'OPTIONAL',
     'RB Camaro Valkyrja - Extras-25602-1-0-0-1762947726.zip': 'OPTIONAL',
-    'Dual Wielding Fix (2.5) 36738 1.0.2 2026-12-09T05-28Z NEnvE3d8K.zip': 'OPTIONAL',   # the main file is for 2.51
+    'Dual Wielding Fix (2.5) 36738 1.0.2 2026-12-09T05-28Z NEnvE3d8K.zip': 'OPTIONAL',
 }
-NEXUS_LATER = ('Drive an Aerial Vehicle 13842 3.5.1 2026-11-02T09-30Z Zx81kQp0a.zip',   # listed in nexusapi/later only
+NEXUS_LATER = ('Drive an Aerial Vehicle 13842 3.6.1 2026-12-24T09-30Z Zx81kQp0a.zip',   # listed in nexusapi/later only
                'Equipment-EX 6945 1.2.11 2026-11-06T10-00Z Lt7Qw2zXa.zip')
 NEXUS_NO_MD5 = ('hycade r34-16570-1-12-1734939448.zip',)   # Nexus Mods' MD5 index lacks it (November 2026)
 NEXUS_NO_SIZE = ('CyberDrift 2.0 Light for game ver. 2.31 8306 2.31 2026-08-03T18-29Z 4rpqrKU17.zip',)   # as Nexus lists it
@@ -962,8 +1071,9 @@ def nexus_api(fix, ids):
     for period in ('?period=1d', '?period=1w', '?period=1m', ''):   # nothing changed lately (Python 3.14 opens a
         write(f'{game}/updated.json{period}', '[]')                  # file:// URL without its query)
     archives = []
-    for d in ('nexus', 'style', 'round3', 'round4', 'round5', 'round7', 'round9', 'round10', 'round11', 'round12', 'round13', 'round14', 'nexus-bad', 'nexus-later'):
-        archives += [(n, f'{fix}/{d}/{n}') for n in sorted(os.listdir(f'{fix}/{d}'))]
+    for d in ('nexus', 'style', 'round3', 'round4', 'round5', 'round7', 'round9', 'round10', 'round11', 'round12', 'round13', 'round14', 'old25', 'nexus-bad', 'nexus-later'):
+        archives += [(n, f'{fix}/{d}/{n}') for n in sorted(os.listdir(f'{fix}/{d}'), key=lambda n: (NEXUS_CATEGORY.get(n, 'MAIN') != 'MAIN', n))]
+    old25 = set(os.listdir(f'{fix}/old25'))   # the releases before those: old files on Nexus Mods
     md5s, fid, lists = {}, 100000, {}
     for mod in ids:
         for n, path in archives:
@@ -974,7 +1084,7 @@ def nexus_api(fix, ids):
             ts = int(m.group('ts')) if 'ts' in m.groupdict() and m.group('ts') else \
                 calendar.timegm(time.strptime(m.group('iso'), '%Y-%m-%dT%H-%MZ'))
             data = open(path, 'rb').read()
-            f = {'file_id': fid, 'name': n.rsplit('.', 1)[0], 'version': m.group('ver'), 'category_name': NEXUS_CATEGORY.get(n, 'MAIN'),
+            f = {'file_id': fid, 'name': n.rsplit('.', 1)[0], 'version': m.group('ver'), 'category_name': 'OLD_VERSION' if n in old25 else NEXUS_CATEGORY.get(n, 'MAIN'),
                  'size_in_bytes': None if n in NEXUS_NO_SIZE else len(data), 'file_name': n, 'uploaded_timestamp': ts, 'md5': None}
             lists.setdefault(mod, []).append(f)
             link = [{'name': 'Elsewhere', 'short_name': 'Elsewhere', 'URI': 'https://downloads.example.invalid/' + n},
@@ -1074,10 +1184,10 @@ def copy(src, dst):
 
 
 def world(home, fix, layout, *opts):
-    """opts: 2.31 (game patch 2.31), cet (Cyber Engine Tweaks present), manual (NightCoop
+    """opts: 2.5 or 2.31 (an older game patch), cet (Cyber Engine Tweaks present), manual (NightCoop
     copied in by hand earlier, with a file newer builds no longer ship and the user's servers.txt)."""
     home = os.path.abspath(home)
-    patch = '2.31' if '2.31' in opts else '2.5'
+    patch = next((p for p in ('2.5', '2.31') if p in opts), '2.51')
     if layout == 'flatpak':
         steam = f'{home}/.var/app/com.valvesoftware.Steam/.local/share/Steam'
         seen_root = f'{home}/.local/share/Steam'          # how the sandbox sees it
