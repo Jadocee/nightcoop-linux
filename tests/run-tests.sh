@@ -473,23 +473,28 @@ sync_spy() {   # sync_spy <a file the install adds> <a file it replaces or remov
     { printf '#!/bin/sh\nb="$(ls -d "%s"/*/ | tail -n1)"; s="$1:"\n' "$BK"
       printf 'there() { [ ! -s "$2" ] || s="$s $1"; }\n'
       printf 'there copies "${b}game/%s"; there manifest "${b}manifest.tsv"; there files "%s"; there record.part "%s.part"; there record "%s"; there RESTORED "${b}RESTORED"\n' "$2" "$1" "$REC" "$REC"
-      printf '[ ! -d "${b}settings" ] || s="$s settings"\necho "$s" >> "%s"\n' "$T/synced"
+      printf 'there registry "${b}registry.tsv"; ! grep -qs "winmm.*native,builtin" "%s" || s="$s override"\n' "$PFX/user.reg"
+      printf 'there options "${b}launch-options.txt"; grep -qs -e --launcher-skip "%s" || s="$s launch"\n' "$LC"
+      printf 'if [ -n "$(find "${b}settings" -name "*.part" 2>/dev/null)" ]; then s="$s settings.part"; elif [ -d "${b}settings" ]; then s="$s settings"; fi\n'
+      printf 'echo "$s" >> "%s"\n' "$T/synced"
     } > "$T/sync-spy/sync"; chmod +x "$T/sync-spy/sync"
 }
 sync_spy "$LTBF" engine/tools/scc.exe
-PATH="$T/sync-spy:$PATH" run install --yes --with-flight; SYNCED="$(cat "$T/synced")"
-expect "each step is on the drives before the next one begins: the backup, its manifest, the game folder, the record" '[ $RC = 0 ] && [ "$SYNCED" = "-f: copies
+PATH="$T/sync-spy:$PATH" run install --yes --with-flight --no-launcher-skip; SYNCED="$(cat "$T/synced")"
+expect "each step is on the drives before the next one begins: the backup, its manifest, what the registry and Steam had, the game folder, the record" '[ $RC = 0 ] && [ "$SYNCED" = "-f: copies
 -f: copies manifest
--f: copies manifest files
--f: copies manifest files record.part
--f: copies manifest files record
--f: copies manifest files record" ]' "$SYNCED"
+-f: copies manifest files registry
+-f: copies manifest files registry override options
+-f: copies manifest files registry override options launch
+-f: copies manifest files record.part registry override options launch
+-f: copies manifest files record registry override options launch
+-f: copies manifest files record registry override options launch" ]' "$SYNCED"
 rm "$T/synced"; PATH="$T/sync-spy:$PATH" run restore --yes; SYNCED="$(cat "$T/synced")"
-expect "...and with restore the game folder before the backup counts as used" '[ $RC = 0 ] && [ "$SYNCED" = "-f: copies manifest record
--f: copies manifest record RESTORED" ]' "$SYNCED"
+expect "...and with restore the game folder before the backup counts as used" '[ $RC = 0 ] && [ "$SYNCED" = "-f: copies manifest record registry options launch
+-f: copies manifest record RESTORED registry options launch" ]' "$SYNCED"
 mkdir -p "$T/sync-real"; printf '#!/bin/sh\n"%s" "$@"; r=$?; echo "$r $*" >> "%s"; exit $r\n' "$SYNC" "$T/synced-real" > "$T/sync-real/sync"; chmod +x "$T/sync-real/sync"
 PATH="$T/sync-real:$PATH" run install --yes --with-flight
-expect "the real sync takes these calls, one drive at a time and both at once" '[ $RC = 0 ] && [ -f "$LTBF" ] && [ "$(cut -d" " -f1,2 "$T/synced-real" | sort -u)" = "0 -f" ] && [ "$(wc -l < "$T/synced-real")" = 6 ]' "$(cat "$T/synced-real")"
+expect "the real sync takes these calls, one drive at a time and both at once" '[ $RC = 0 ] && [ -f "$LTBF" ] && [ "$(cut -d" " -f1,2 "$T/synced-real" | sort -u)" = "0 -f" ] && [ "$(wc -l < "$T/synced-real")" = 8 ]' "$(cat "$T/synced-real")"
 run uninstall --yes; [ "$PRISTINE_CUT" = "$(snapshot "$G")" ] || flunk "uninstall after that"
 # frameworks after a cut-off install: the player's own Codeware and Cyber Engine Tweaks, which it replaced, and a mod that needs them
 newworld cutfw native; OSR="$T/os-arch"; REC="$H/.local/share/nightcoop-linux/installed.tsv" BK="$H/.local/share/nightcoop-linux/backups"
@@ -508,8 +513,9 @@ RC0=$RC; run update --yes --without-mods --keep-other-mods
 expect "an update that was cut off, then --without-mods: no framework stays half of one release and half of another" '[ $RC0 != 0 ] && [ $RC = 0 ] && [ -f "$AXLS" ] && ! grep -q half "$AXLS" && [ -f "$CETA" ] && [[ "$OUT" == *"redscript, ArchiveXL, "*", of a set that is off now, stay: put in place whole"* ]]' "$RC0 $OUT"
 run update --yes --keep-other-mods
 expect "the run after that has nothing to do" '[ $RC = 0 ] && [[ "$OUT" == *"everything is up to date; nothing to do"* ]]' "$OUT"
-sync_spy "$CETA" red4ext/Plugins/ArchiveXL/Scripts/ArchiveXL.reds; PATH="$T/sync-spy:$PATH" run uninstall --yes; SYNCED="$(sed -n 1p "$T/synced")"
-expect "the copy of the mods' settings is on the drive before anything is undone" '[ $RC = 0 ] && [ -f "$(newest_backup)settings/bin/x64/plugins/cyber_engine_tweaks/bindings.json" ] && [ "$SYNCED" = "-f: copies manifest files record settings" ]' "$(cat "$T/synced"; ls -R "$(newest_backup)settings"; echo "$OUT")"
+sync_spy "$CETA" red4ext/Plugins/ArchiveXL/Scripts/ArchiveXL.reds; PATH="$T/sync-spy:$PATH" run uninstall --yes; SYNCED="$(sed -n 1,2p "$T/synced")"
+expect "the copy of the mods' settings is whole on the drive before it gets its name, and then before anything is undone" '[ $RC = 0 ] && [ -f "$(newest_backup)settings/bin/x64/plugins/cyber_engine_tweaks/bindings.json" ] && [ "$SYNCED" = "-f: copies manifest files record override settings.part
+-f: copies manifest files record override settings" ]' "$(cat "$T/synced"; ls -R "$(newest_backup)settings"; echo "$OUT")"
 mkdir -p "$G/red4ext/Plugins/ArchiveXL"; cp "$FIX/pe/2.51/axl/ArchiveXL.dll" "$G/red4ext/Plugins/ArchiveXL/"   # by hand, the same as the set's
 cut_run "$LAST" install --yes --with-flight --keep-other-mods; sed -i '/^asked\t/d' "$(newest_backup)info.tsv"; run update --yes --keep-other-mods --dry-run; NAMED="$OUT"
 run update --yes --keep-other-mods --with-flight --dry-run
