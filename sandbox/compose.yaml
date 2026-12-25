@@ -48,12 +48,12 @@ services:
 
   steamos:
     <<: *service
-    image: nightcoop-sandbox/steamos:${STEAMOS_BRANCH:-3.8}
+    image: nightcoop-sandbox/steamos:${STEAMOS_BRANCH:-3.9}
     build:
       <<: *build
       dockerfile: steamos.Containerfile
       args:
-        STEAMOS_BRANCH: ${STEAMOS_BRANCH:-3.8}
+        STEAMOS_BRANCH: ${STEAMOS_BRANCH:-3.9}
     command: [tests/run-tests.sh]
 
   package:
@@ -69,7 +69,7 @@ services:
   install-and-launch:
     <<: *proton
     environment:
-      PATCHES: ${PATCHES:-2.5}
+      PATCHES: ${PATCHES:-2.51}
     command: [bash, sandbox/e2e/install-and-launch.sh]
 
 volumes:

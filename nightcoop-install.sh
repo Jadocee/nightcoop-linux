@@ -16,8 +16,8 @@
 #      RED4ext is built with a newer MSVC toolset and fails in it with
 #      "RED4ext (error 998) No access to memory location". The script installs the
 #      current Visual C++ runtime into the prefix.
-#   3. Each RED4ext release supports one game patch; 2.5 needs 1.31. The script installs
-#      the newest RED4ext that the installed game supports. Patches before 2.5 are refused.
+#   3. Each RED4ext release supports one game patch; 2.51 needs 1.32. The script installs
+#      the newest RED4ext that the installed game supports. Patches before 2.51 are refused.
 # It also picks the Proton build for the game (proton-cachyos on CachyOS, otherwise
 # Proton Experimental), unless one is already chosen in Steam.
 #
@@ -33,7 +33,7 @@
 #
 # Options:
 #   --proton TOOL         Proton build for the game: auto (default), keep, experimental,
-#                         cachyos, ge, or a tool name such as GE-Proton10-25
+#                         cachyos, ge, or a tool name such as GE-Proton11-19
 #   --no-launcher-skip    keep CDPR's launcher: do not add --launcher-skip to the launch options
 #   --no-game-performance do not start the game with CachyOS's game-performance (added to the
 #                         launch options when it can run); remembered, --game-performance undoes it
@@ -49,16 +49,16 @@
 #   --red4ext-zip FILE    use a downloaded RED4ext release archive
 #   --vcredist FILE       use a downloaded VC_redist.x64.exe
 #   --steam-root DIR      use this Steam installation instead of detecting one
-#   --with-flight         also install Let There Be Flight (flying cars), which NightCoop
-#                         supports in co-op, with what it needs; kept up to date afterwards.
-#                         The mod set includes it: this installs it without the rest
-#   --without-flight      remove Let There Be Flight again (the mods it needed stay), unless
-#                         the mod set is on
+#   --with-flight         also install Let There Be Flight (flying cars), with what it needs;
+#                         kept up to date afterwards. NightCoop's co-op port of it does not work
+#                         with its releases for game 2.51 and is left out: partners see your car
+#                         glide, without thrusters or sound, and it may drop when touched
+#   --without-flight      remove Let There Be Flight again (the mods it needed stay)
 #   --with-mods           also install Virtual Atelier with clothing and item stores and their
 #                         outfits (Zenitex, The RVC00N Dumpster, Nola Dreamer, Street Ninja),
-#                         hairstyles (Preem Hair and packs for the character creator), Let
-#                         There Be Flight, Virtual Car Dealer with car and bike packs, Drive an
-#                         Aerial Vehicle, Vehicle Customizer, Curbside, Cyber Drift, Impact FX,
+#                         hairstyles (Preem Hair and packs for the character creator), Virtual
+#                         Car Dealer with car and bike packs, Drive an Aerial Vehicle, Vehicle
+#                         Customizer, Curbside, Cyber Drift, Impact FX,
 #                         Immersive Audio Distance, Immersive First Person, Katana Pack 2,
 #                         Quick Stash, No Intro Videos, three clubs and the Afterlife opened,
 #                         Here's Brendan, Night City Traffic Overhaul, Loot Icons Extension, Filter
@@ -101,19 +101,19 @@
 # Needs bash, python3, curl, coreutils, findutils and procps-ng. SteamOS and CachyOS
 # ship all of them; on a minimal Arch install: sudo pacman -S --needed python curl
 #
-# The mods are unpacked in ~/.cache/nightcoop-linux/tmp (about 5 GB with both sets, removed when
+# The mods are unpacked in ~/.cache/nightcoop-linux/tmp (about 6 GB with both sets, removed when
 # the script ends), not in /tmp, which SteamOS, CachyOS and Arch keep in memory. To use another
 # folder, set NIGHTCOOP_TMPDIR=<folder>.
 
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-SCRIPT_VERSION="3.9.0"
+SCRIPT_VERSION="4.0.0"
 APPID=1091500
 GAME_EXE_REL="bin/x64/Cyberpunk2077.exe"
-RED4EXT_VER="1.31.1"
+RED4EXT_VER="1.32.3"
 RED4EXT_URL="https://github.com/wopss/RED4ext/releases/download/v${RED4EXT_VER}/red4ext-${RED4EXT_VER}.zip"
-RED4EXT_SHA="ce10bda503fd48c8674ef3e517d635636a262c089055f189caabeb300eef7932"
+RED4EXT_SHA="44cd672f640401f8b8af09266f87f30ccf22a4983bac1a4651aa3b88dbb29165"
 NIGHTCOOP_SITE="https://nightcoop.net"
 NEXUS_API="https://api.nexusmods.com"   # the Nexus Mods API, for the downloads of a Premium account
 # The v14 link serves the newest runtime (VS 2017-2026); the VS 2022 link is a fallback.
@@ -124,24 +124,30 @@ VCREDIST_URLS=("https://aka.ms/vc14/vc_redist.x64.exe" "https://aka.ms/vs/17/rel
 RUNTIME_FLOOR="14.40"
 # Each RED4ext release and the game build (Cyberpunk2077.exe file version) it requires;
 # from RED4ext's own start-up check (RED4EXT_V1_RUNTIME_VERSION_* in RED4ext.SDK).
-RED4EXT_COMPAT="1.31.0:3.0.88.46235"
+RED4EXT_COMPAT="1.32.0:3.0.88.65183"
 REG_KEY='Software\Wine\AppDefaults\Cyberpunk2077.exe\DllOverrides'
 RED4EXT_CORE=("red4ext/RED4ext.dll" "bin/x64/winmm.dll" "red4ext/LICENSE.txt" "red4ext/THIRD_PARTY_LICENSES.txt")
-# The oldest game patch this installer supports: 2.5 (Cyberpunk2077.exe file version).
-MIN_GAME_FILEVER="3.0.88.46235" MIN_GAME_PATCH="2.5"
-# Once a newer patch is out, mods on Nexus Mods upload builds for it, often as their main file. A
-# patch the newer one replaced takes no file uploaded after that release (UTC), unless its row's rule
-# names the file ("+(2.5)"), and takes its file from the old files when the author moved it there.
-# Patch 2.51 came out on 8 December 2026; NightCoop 0.2.2-beta runs on 2.5 and 2.31 only.
-NEXUS_UNTIL="2.5=2026-12-08T11:11Z"
+# The oldest game patch this installer supports: 2.51 (Cyberpunk2077.exe file version).
+MIN_GAME_FILEVER="3.0.88.65183" MIN_GAME_PATCH="2.51"
+# Each framework's first release for patch 2.51. The releases for 2.5 look up functions that 2.51 no longer has,
+# and RED4ext ends the game over the first it cannot find; Cyber Engine Tweaks and the mods on it do not start.
+# So an older copy an earlier install put in place never stays, even when the new one cannot be downloaded.
+# (A Nexus mod's version in the table below is its oldest release for the patch, and serves the same way.)
+FRAMEWORK_MIN="ArchiveXL:1.29.0 TweakXL:1.13.0 Input_Loader:0.2.7 Let_There_Be_Flight:0.4.18 Codeware:1.22.0
+Cyber_Engine_Tweaks:1.39.0 Mod_Settings:0.2.39 Audioware:1.12.0"
+# Once a newer patch is out, mods on Nexus Mods upload builds for it, often as their main file. While NightCoop has
+# no build for it, "<the patch it replaced>=<when it came out>" here ("2.51=2027-03-01T11:00Z", UTC) keeps a game on
+# the older patch from those: it takes no file uploaded later, unless its row's rule names the file ("+(2.51)"), and
+# takes its file from the old files when the author moved it there. Empty: no newer patch is out.
+NEXUS_UNTIL=""
 # Add-on sets, matched to the game patch:
-#   flight (--with-flight)  Let There Be Flight, which NightCoop supports in co-op: its
-#                           archive ships the port (r6/scripts/NightCoopFlight), which
-#                           compiles to nothing without it. The mod set includes it too.
+#   flight (--with-flight)  Let There Be Flight. NightCoop's archive ships a co-op port of it
+#                           (r6/scripts/NightCoopFlight), made for its 0.3 and left out (see
+#                           step_stage), so the mod set does without it since game 2.51.
 #   mods (--with-mods)      Virtual Atelier with stores of the game's own items and the stores of
 #                           Zenitex, The RVC00N Dumpster 3, Nola Dreamer and Street Ninja with
-#                           their outfits, hairstyles, Let There Be Flight, Virtual Car Dealer with
-#                           car and bike packs, Drive an Aerial Vehicle, Vehicle Customizer,
+#                           their outfits, hairstyles, Virtual Car Dealer with car and bike packs,
+#                           Drive an Aerial Vehicle, Vehicle Customizer,
 #                           Curbside, Cyber Drift (Light), Impact FX, Immersive Audio Distance,
 #                           Immersive First Person, Katana Pack 2, Quick Stash and No Intro Videos,
 #                           and the frameworks they need.
@@ -164,282 +170,279 @@ NEXUS_UNTIL="2.5=2026-12-08T11:11Z"
 # "Built for" game version in the plugins' DLLs.
 # rule: a copy installed by hand stays when it is newer and "game": its DLL names the same
 # patch (ProductVersion); "minor": the same major.minor release line; "-": never. The version
-# file also identifies, by SHA-256, the release this script installed. Let There Be Flight is
-# "minor": NightCoop's co-op port reads members of its 0.3 scripts that 0.4 removed
-# (FlightComponent.audioUpdate, UpdateAudioParams, FlightStats.UpdateDynamic), and still compiles
-# with 0.4 there, which would stop every script from compiling. redscript stays on 0.5.32: 1.0 is a
-# new compiler, which no mod of the sets asks for and which cannot be tried here without the game.
+# file also identifies, by SHA-256, the release this script installed. redscript stays on 0.5.32,
+# which the READMEs of Codeware, ArchiveXL and TweakXL name for 2.51 ("0.5.32+"): 1.0 is a stricter
+# compiler, and one script it rejects leaves the game without any. Compiled against the declarations
+# of 2.51's scripts, 0.5.32 takes every script of the sets; 1.0.6 rejects Codeware 1.22.5's own, Mod
+# Settings', Let There Be Flight's and those of 15 mods.
 #   component                   patch sets        kind rule  version file  version  source  SHA-256
 # >>> add-on sets
 ADDON_SETS="
-redscript                     2.5 flight,mods,eqex lib  -     engine/tools/scc_lib.dll                                    0.5.32 https://github.com/jac3km4/redscript/releases/download/v0.5.32/redscript-v0.5.32-windows.zip 882c57a80b07e453bc8a34cd8430f460aceed789581de8743638e19dcfb7936f
-ArchiveXL                     2.5 flight,mods,eqex lib  minor red4ext/plugins/ArchiveXL/ArchiveXL.dll                     1.28.13 https://github.com/psiberx/cp2077-archive-xl/releases/download/v1.28.13/ArchiveXL-1.28.13.zip 6d646effc25d94228bdd7ac3df6de2c2c80a62d349196278717c7008041bbcbf
-TweakXL                       2.5 flight,mods,eqex lib  minor red4ext/plugins/TweakXL/TweakXL.dll                         1.12.2 https://github.com/psiberx/cp2077-tweak-xl/releases/download/v1.12.2/TweakXL-1.12.2.zip b416a3d063823b347e933c30f7acafb1539813e9a36cce89d282f3b649705128
-Input_Loader                  2.5 flight,mods lib  game  red4ext/plugins/input_loader/input_loader.dll               0.2.6  https://github.com/jackhumbert/cyberpunk2077-input-loader/releases/download/v0.2.6/input_loader_v0.2.6.zip 6b420ba1e27b2e13c275a576a37a17d48771a0d35e52731f08e3584444a3e2b9
-Let_There_Be_Flight           2.5 flight,mods mod  minor red4ext/plugins/let_there_be_flight/let_there_be_flight.dll 0.3.20 https://github.com/jackhumbert/let_there_be_flight/releases/download/v0.3.20/let_there_be_flight_v0.3.20.zip b265d3c6a711f0647d34835374652f5a84b7f3110df944e6d9059aaa7cbfa243
-Codeware                      2.5 mods,eqex   lib  minor red4ext/plugins/Codeware/Codeware.dll                       1.21.6 https://github.com/psiberx/cp2077-codeware/releases/download/v1.21.6/Codeware-1.21.6.zip dcbd70c75ea9c73c5e6ae9ff098762a3cce6308e6ad20f8e21b3055937029502
-Cyber_Engine_Tweaks           2.5 mods        lib  minor bin/x64/plugins/cyber_engine_tweaks.asi                     1.38.1 https://github.com/maximegmd/CyberEngineTweaks/releases/download/v1.38.1/cet_1_38_1.zip 2e52be4ed431fad787e64ecbf75db346b4224577d2b89894912bc3f159020e73
-Mod_Settings                  2.5 mods        lib  game  red4ext/plugins/mod_settings/mod_settings.dll               0.2.38 https://github.com/jackhumbert/mod_settings/releases/download/v0.2.38/mod_settings_v0.2.38.zip b46648e48bd226c35b2ce7103d9e70672431f5a7a4f551b4f226712e62bf098f
-Audioware                     2.5 mods        lib  -     red4ext/plugins/audioware/audioware.dll                     1.11.1 https://github.com/cyb3rpsych0s1s/audioware/releases/download/v1.11.1/Audioware-windows-v1.11.1.zip 3831c9f931323a7462d84b8c391dded43288acf98af356a2d4ad4695c0603789
-Native_Settings_UI            2.5 mods        lib  -     -                                                           1.97   nexus:3518
-Virtual_Atelier               2.5 mods        mod  -     -                                                           1.6.4  nexus:2987
-A.G.I.S.                      2.5 mods        mod  -     -                                                           1.2.1  nexus:10909:publicnet:legendary,blackwall
-Night_City_Marketplace        2.5 mods        mod  -     -                                                           2.3.0  nexus:4433
-Virtual_Car_Dealer            2.5 mods        mod  -     -                                                           2.3.0  nexus:4454
-Quick_Stash                   2.5 mods        mod  -     -                                                           1.1    nexus:30016
-No_Intro_Videos               2.5 mods        mod  -     -                                                           0.5    nexus:533:-:redscript
-Cyber_Drift                   2.5 mods        mod  -     -                                                           2.31   nexus:8306:light
-Drive_an_Aerial_Vehicle       2.5 mods        mod  -     -                                                           3.5.0  nexus:13842
-All_Vanilla_Clothes           2.5 mods        mod  -     -                                                           1.0    nexus:5544
-Iconic_Shops                  2.5 mods        mod  -     -                                                           3.6.1  nexus:7215
-Zenitex_Virtual_Atelier       2.5 mods        mod  -     -                                                           4.13   nexus:10090
-Zenitex_Core_Dependency       2.5 mods        lib  -     -                                                           5.1.8  nexus:16356:-:_-_
-Zenitex_Ballistic_Mask        2.5 mods        mod  -     -                                                           4.1    nexus:12422:-:alt._colo,_-_gs
-Zenitex_Tactical_Harness      2.5 mods        mod  -     -                                                           4.0    nexus:9774:-:alt._colo,_-_gs
-Zenitex_Combat_Jacket         2.5 mods        mod  -     -                                                           2.0.1  nexus:19119:-:alt._colo,_-_gs
-Zenitex_Armor_Pads            2.5 mods        mod  -     -                                                           4.1    nexus:12044:-:alt._colo,_-_gs
-Zenitex_Panam_Pants           2.5 mods        mod  -     -                                                           4.0    nexus:10842:-:alt._colo,_-_gs
-Zenitex_Combat_Gloves         2.5 mods        mod  -     -                                                           2.0.1  nexus:19432:-:alt._colo,garment_support
-Comfy_Boots                   2.5 mods        mod  -     -                                                           1.1    nexus:11212:-:gymfiend
-Comfy_Boots_Texture_Fix       2.5 mods        mod  -     -                                                           0.1    nexus:37842:+comfy
-Vehicle_Pack_Basic_1          2.5 mods        mod  -     -                                                           1.8.2  nexus:4625:-:~car_pack_2
-Vehicle_Pack_Basic_2          2.5 mods        mod  -     -                                                           1.9.0  nexus:4625:+car_pack_2
-Cyberpunk_Bikes_Edge          2.5 mods        mod  -     -                                                           1.03   nexus:14719
-Vehicle_Exit_Fix              2.5 mods        mod  -     -                                                           1.0    nexus:22786
-Bikes_of_the_Dark_Future      2.5 mods        mod  -     -                                                           1.3    nexus:18736:+bdf_dre_archv4:mirrors,hypervelocity
-Vehicle_Manufacturer_Fix      2.5 mods        mod  -     -                                                           1.0    nexus:28744
-Toyota_Supra_HKS              2.5 mods        mod  -     -                                                           1.0.5  nexus:12652:+hks_widebody
-Material_and_Texture_Override 2.5 mods        lib  -     -                                                           1.2    nexus:5266:-:redmod
-Porsche_911_GT3_RS            2.5 mods        mod  -     -                                                           1.2    nexus:11180:+main_file
-Vehicle_Customizer            2.5 mods        mod  -     -                                                           3.0    nexus:9034:+3dot0
-Vehicle_Customizer_update     2.5 mods        mod  -     -                                                           3.1    nexus:9034:+3dot1
-Deceptious_Quest_Core         2.5 mods        lib  -     -                                                           3.3.3  nexus:7831
-VendorsXL                     2.5 mods        lib  -     -                                                           2.2.0  nexus:19679:+vendorsxl
-Vehicle_Manufacturers_Resource 2.5 mods        lib  -     -                                                           1.1    nexus:7855
-Equipment_EX                  2.5 eqex        mod  -     -                                                           1.2.10 nexus:6945:+equipment-ex
-Impact_FX                     2.5 mods        mod  -     -                                                           0.8.3.3 nexus:36631
-Immersive_Audio_Distance      2.5 mods        mod  -     -                                                           1.2.0  nexus:36809:+(2.5)
-VAZ_Oka_Yozakura              2.5 mods        mod  -     -                                                           4      nexus:36381
-Toyota_GR_Yaris               2.5 mods        mod  -     -                                                           3.3    nexus:34357:+all_purpose
-Toyota_GR_Yaris_Rocket_Bunny  2.5 mods        mod  -     -                                                           3.2    nexus:34357:+rocket_bunny
-Nissan_Silvia_S14             2.5 mods        mod  -     -                                                           1.1    nexus:25997:+main_files
-Goliath_Coat                  2.5 mods        mod  -     -                                                           1.0.0  nexus:36516
-Cityfolk_Hoodie               2.5 mods        mod  -     -                                                           1.0.2  nexus:37493
-Knife_Bandolier               2.5 mods        mod  -     -                                                           1.0.2  nexus:26000
-Bunny_Slippers                2.5 mods        mod  -     -                                                           1.0.1  nexus:26996
-Saul_Pants                    2.5 mods        mod  -     -                                                           1.0.3  nexus:27128
-CrystalJock_Bomber            2.5 mods        mod  -     -                                                           1.1.2  nexus:27304
-Master_Chief_Suit             2.5 mods        mod  -     -                                                           1.1.0  nexus:33439
-Indiana_Jones_Outfit          2.5 mods        mod  -     -                                                           1.0.0  nexus:34748
-Fifth_Element_Collection      2.5 mods        mod  -     -                                                           1.1.0  nexus:27709:+all_in_one
-Cityfolk_Short_Jacket         2.5 mods        mod  -     -                                                           1.2.0  nexus:27736
-Jackies_Jacket                2.5 mods        mod  -     -                                                           1.0.0  nexus:31662
-Stinky_Burnt_Top              2.5 mods        mod  -     -                                                           2.1.0  nexus:20042
-Stinky_Slashed_Top            2.5 mods        mod  -     -                                                           2.1.0  nexus:12757
-Stinky_Croptop                2.5 mods        mod  -     -                                                           1.1.0  nexus:26048
-Yeehaw_Collar_Shirt           2.5 mods        mod  -     -                                                           1.3.0  nexus:26873
-Chuckwalla_T-Shirt            2.5 mods        mod  -     -                                                           1.0.1  nexus:31111
-Stinky_Mechanic_Pants         2.5 mods        mod  -     -                                                           2.0.2  nexus:16402
-Stinky_Quilted_Pants          2.5 mods        mod  -     -                                                           1.0.1  nexus:26049
-Stinky_Bootcut_Jeans          2.5 mods        mod  -     -                                                           1.0.1  nexus:26050
-Stinky_Leather_Jeans          2.5 mods        mod  -     -                                                           1.0.1  nexus:26818
-David_Martinez_Pants          2.5 mods        mod  -     -                                                           1.0.1  nexus:35536
-Yeehaw_Spur_Boots             2.5 mods        mod  -     -                                                           1.0.1  nexus:26982
-Latex_Succubus_Tail           2.5 mods        mod  -     -                                                           1.0.0  nexus:32638
-Trauma_Team_Jumpsuit          2.5 mods        mod  -     -                                                           1.0.0  nexus:32329
-Dexter_Pants                  2.5 mods        mod  -     -                                                           1.2.0  nexus:28660:+pants
-Dexter_Vest                   2.5 mods        mod  -     -                                                           1.2.0  nexus:28660:+vest
-Dexter_Shoes                  2.5 mods        mod  -     -                                                           1      nexus:28660:+shoes
-PinkyBlume_Croptop            2.5 mods        mod  -     -                                                           1      nexus:27455
-RVC00N_Dumpster_3             2.5 mods        mod  -     -                                                           21.0.0 nexus:25981
-Street_Ninja_Remake           2.5 mods        mod  -     -                                                           1.14.0 nexus:36978:+main
-Street_Ninja_Shop             2.5 mods        mod  -     -                                                           1.12.0 nexus:36978:+shop
-AirPods_Max                   2.5 mods        mod  -     -                                                           1.1    nexus:28288
-Nola_Barbed_Accessories       2.5 mods        mod  -     -                                                           1.0    nexus:14371
-Nola_Bracelets                2.5 mods        mod  -     -                                                           1.0    nexus:16722
-Nola_Heart_Choker             2.5 mods        mod  -     -                                                           1.1    nexus:11685
-Nola_Mini_Dress               2.5 mods        mod  -     -                                                           1.1    nexus:15704
-Nola_Moon_Accessories         2.5 mods        mod  -     -                                                           1.0    nexus:14324
-Nola_Spiked_Collar            2.5 mods        mod  -     -                                                           1.1    nexus:14269
-Nola_Accessories_Store        2.5 mods        mod  -     -                                                           1.8    nexus:14299
-Zenitex_Combat_Armor          2.5 mods        mod  -     -                                                           3.3    nexus:13212:-:alt._colo,garment_support
-Zenitex_FAST_Helmet           2.5 mods        mod  -     -                                                           3.4    nexus:13557:-:alt._colo,garment_support
-Zenitex_Ballistic_Vest        2.5 mods        mod  -     -                                                           3.6    nexus:14348:-:alt._colo,alt._vest,alt._pouches,garment_support
-Zenitex_Combat_Boots          2.5 mods        mod  -     -                                                           3.4    nexus:14781:-:alt._colo,garment_support
-Zenitex_Pistol_Holsters       2.5 mods        mod  -     -                                                           1.5    nexus:18002:-:alt._colo,garment_support
-Zenitex_Military_Backpack     2.5 mods        mod  -     -                                                           1.5    nexus:18152:-:alt._colo,garment_support
-Zenitex_Military_Underwear    2.5 mods        mod  -     -                                                           1.5    nexus:20394:-:alt._colo,garment_support
-Zenitex_Combat_Goggles        2.5 mods        mod  -     -                                                           1.4    nexus:17049:-:alt._colo,garment_support
-Zenitex_Balaclava_Pack        2.5 mods        mod  -     -                                                           2.1    nexus:17411:-:alt._colo,_-_gs
-Nola_Virtual_Boutique         2.5 mods        mod  -     -                                                           7.6    nexus:5114:+female
-Preem_Hair                    2.5 mods        mod  -     -                                                           3.0.0  nexus:8223:+(2k)
-Wolfcut_Messy                 2.5 mods        mod  -     -                                                           2.0    nexus:16697:+messy_wolfcut
-Wolfcut_Emo                   2.5 mods        mod  -     -                                                           2.0    nexus:16697:+emo_wolfcut
-Wolfcut_Hime_Short            2.5 mods        mod  -     -                                                           2.0    nexus:16697:+hime_short
-Wolfcut_Hime_Medium           2.5 mods        mod  -     -                                                           2.0    nexus:16697:+hime_medium
-Wolfcut_Hime_Long             2.5 mods        mod  -     -                                                           2.0    nexus:16697:+hime_long
-Subleader_Hair_Pack           2.5 mods        mod  -     -                                                           1.09   nexus:19268:+allinone
-Hyst_Hair_Collection          2.5 mods        mod  -     -                                                           1.2    nexus:21766:+all_in_one
-Meluminary_Hair_Megapak       2.5 mods        mod  -     -                                                           5.0.0  nexus:19197:+megapak
-Undercut_Slickback            2.5 mods        mod  -     -                                                           1.0    nexus:19907:+hair_01
-Undercut_Sidewave             2.5 mods        mod  -     -                                                           1.0    nexus:19907:+hair_02
-Undercut_ManBun               2.5 mods        mod  -     -                                                           1.0    nexus:19907:+hair_03
-Undercut_Slickback_Braids     2.5 mods        mod  -     -                                                           1.1    nexus:19907:+hair_04
-The_Community_Palette_Project 2.5 mods+eqex   lib  -     -                                                           1.1    nexus:10437
-Bullet_Necklace               2.5 mods+eqex   mod  -     -                                                           1.1    nexus:15076
-Chain_Jewelry                 2.5 mods+eqex   mod  -     -                                                           1.2    nexus:15861:+jewelry_-_main
-Reyes_Accessories             2.5 mods+eqex   mod  -     -                                                           1.1    nexus:17069
-raem_Accessory_Store          2.5 mods+eqex   mod  -     -                                                           2.0    nexus:14210:+accessories_-_main
-Browser_Extension             2.5 mods        lib  -     -                                                           0.9.7  nexus:10038:+browserextensionframework
-Immersive_First_Person        2.5 mods        mod  -     -                                                           2.2.0  nexus:2675:-:~itp_compatibility
-Katana_Pack_2                 2.5 mods        mod  -     -                                                           1.1    nexus:36164:+katana_pack_2
-Curbside                      2.5 mods        mod  -     -                                                           1.0.1  nexus:35922
-Apex_Grapple                  2.5 mods        mod  -     -                                                           1.1.9  nexus:36443:-:v2.31,kobat
-Stealth_Fixes                 2.5 mods        mod  -     -                                                           1.0.1  nexus:35951
-Dual_Wielding_Fix             2.5 mods        mod  -     -                                                           1.0.2  nexus:36738:+(2.5)
-Silent_Silencers              2.5 mods        mod  -     -                                                           1.6.3  nexus:4070
-Stealth_Finishers             2.5 mods        mod  -     -                                                           2.1.0  nexus:9360
-Aerial_Takedowns_Fix_Mantis_Blades 2.5 mods        mod  -     -                                                      1.0.1  nexus:34044:+mantis:non_lethal
-Aerial_Takedowns_Fix_Gorilla_Arms 2.5 mods        mod  -     -                                                       1.0.1  nexus:34044:+gorilla
-Dash_Fix                      2.5 mods        mod  -     -                                                           1.0.1  nexus:16272
-Dont_Hide_Stamina_Bar_on_Holster 2.5 mods        mod  -     -                                                        1.0    nexus:9448
-Easier_Controller_Sprint      2.5 mods        mod  -     -                                                           1.1.1  nexus:26610
-Eye_In_The_Sky_Highlight_Fix  2.5 mods        mod  -     -                                                           1      nexus:30246
-Melee_Finisher_Camera_Fix     2.5 mods        mod  -     -                                                           1      nexus:32173
-Traffic_Lights_Resolved       2.5 mods        mod  -     -                                                           1.8.4  nexus:27956
-Perks_And_Skills_Fixes        2.5 mods        mod  -     -                                                           1.0.0  nexus:37252
-Black_Lace_Load_Fix           2.5 mods        mod  -     -                                                           1      nexus:37404
-Enemies_Melee_Attacks_Fixes   2.5 mods        mod  -     -                                                           0.1    nexus:32747
-Enemy_Melee_Moves_Unlocked    2.5 mods        mod  -     -                                                           1.0.0  nexus:34153
-Enemy_Quickhack_Fixes         2.5 mods        mod  -     -                                                           1.0.0  nexus:34525
-Finisher_Grace_Fix            2.5 mods        mod  -     -                                                           1.0.0  nexus:34456:fixed_version:removed_version
-Machete_Finisher_Kill_Fix     2.5 mods        mod  -     -                                                           1      nexus:34454
-Melee_Attacks_Fixes_And_Enhancements 2.5 mods        mod  -     -                                                    0.41   nexus:16921
-Disappearing_Enemy_Health_Bar_Fix 2.5 mods        mod  -     -                                                       1.0    nexus:19815:-:lhud,scanning
-Empty_Quickhack_Menu_Fix      2.5 mods        mod  -     -                                                           1      nexus:36114
-Impact_Kill_Looting_Fix       2.5 mods        mod  -     -                                                           1.0.0  nexus:28099:-:experimental
-Stamina_Regen_Fixes           2.5 mods        mod  -     -                                                           1      nexus:29547:+no_cet
-Stamina_Consumption_Fix       2.5 mods        mod  -     -                                                           1.0.0  nexus:23230
-Sandevistan_Preemptive_End_Fix 2.5 mods        mod  -     -                                                          1      nexus:29636:+preemptive
-Sandevistan_Activation_Fix    2.5 mods        mod  -     -                                                           1.1    nexus:30571
-Status_Bar_Bug_Fixes          2.5 mods        mod  -     -                                                           1.8    nexus:4316
-Female_Standing_Peeing_Fix    2.5 mods        mod  -     -                                                           1.0.0  nexus:35082
-No_Crowd_Panic_From_Devices   2.5 mods        mod  -     -                                                           1.2.0  nexus:7353:+redscript
-Crowd_Voice_Unlocked          2.5 mods        mod  -     -                                                           1.1.0  nexus:36527:-:no_lip_sync
-Sit_Anywhere                  2.5 mods        mod  -     -                                                           1.4    nexus:7299
-The_Empathy_Club_Unlocked     2.5 mods        mod  -     -                                                           1.2    nexus:27380:+_2.5:bouncers,remastered
-Dicky_Twister_Club_Unlocked   2.5 mods        mod  -     -                                                           1.1    nexus:27101
-Heavy_Hearts_Club_Unlocked    2.5 mods        mod  -     -                                                           1.3    nexus:27108:+_2.5
-Afterlife_Unlocked_and_Remastered 2.5 mods        mod  -     -                                                           1.3    nexus:27242:-:doors
-Heres_Brendan                 2.5 mods        mod  -     -                                                           1.1.4  nexus:25629
-Immersive_Rippers             2.5 mods        mod  -     -                                                           2.6.2  nexus:7064
-Immersive_Bartenders          2.5 mods        mod  -     -                                                           2.0.3  nexus:7203
-Parking_Spots_Enhanced        2.5 mods        mod  -     -                                                           1.2.5  nexus:15708:-:alt
-Deceptious_Bug_Fixes          2.5 mods        mod  -     -                                                           1.4.3  nexus:18318
-Story_Quest_Fixes             2.5 mods        mod  -     -                                                           1.21.1 nexus:29152
-Minor_Activities_Quest_Fixes  2.5 mods        mod  -     -                                                           1.15.1 nexus:27162
-Kerry_Mansion_Scene_Fixes     2.5 mods        mod  -     -                                                           1.0.0  nexus:25792
-Quest_Vehicle_Motion_Fixes    2.5 mods        mod  -     -                                                           1.10.1 nexus:24772
-Air_Traffic_Dupe_Fix          2.5 mods        mod  -     -                                                           1.0.0  nexus:31304
-Fix_Advert_Animations         2.5 mods        mod  -     -                                                           1.1    nexus:17726
-Vik_Voiceline_Cut             2.5 mods        mod  -     -                                                           1.0    nexus:16932
-Gambling_Props                2.5 mods        lib  -     -                                                           1.0.1  nexus:15229:-:roulette
-Playable_Roulette             2.5 mods        mod  -     -                                                           1.1.4  nexus:15450:-:props,exampleaddon
-Preem_Mirrors                 2.5 mods        mod  -     -                                                           1.3.1  nexus:25633:(lite):(full),reflection
-GEAR                          2.5 mods        mod  -     -                                                           2.5-1  nexus:37913
-Canyon_Fixes                  2.5 mods        mod  -     -                                                           1.2.1  nexus:25918
-Epistrophy_Delamain_Despawn_Fix 2.5 mods        mod  -     -                                                         1.21   nexus:29851
-Leaky_Interiors_Fixed         2.5 mods        mod  -     -                                                           1.1    nexus:29002:+aio
-Leaky_Interiors_Voodoo_Crypt  2.5 mods        mod  -     -                                                           1.0    nexus:29002:+voodoo
-Basilisk_Shadows_Fix          2.5 mods        mod  -     -                                                           1.0.0  nexus:33808
-Apartment_Cats_Corpo_Plaza    2.5 mods        mod  -     -                                                           3.0.0  nexus:6329:-:colour
-Apartment_Cats_Japantown      2.5 mods        mod  -     -                                                           3.0.1  nexus:6493
-Apartment_Cats_Northside_Motel 2.5 mods        mod  -     -                                                          3.0.0  nexus:6379
-Apartment_Cats_The_Glen       2.5 mods        mod  -     -                                                           3.0.1  nexus:6276
-Apartment_Cats_Dogtown        2.5 mods        mod  -     -                                                           2.0.0  nexus:10325
-Apartment_Cats_Custom_Cats    2.5 mods        mod  -     -                                                           1.3.0  nexus:6837:+base_files:4k
-Night_City_Traffic_Overhaul   2.5 mods        mod  -     -                                                           2.50   nexus:25552:+v2.
-Fixed_NPC_Vehicle_Reactions   2.5 mods        mod  -     -                                                           1.0.0  nexus:19530
-Bike_Overhaul                 2.5 mods        mod  -     -                                                           1.0    nexus:27989:-:archv4
-Edgerunner_Emperor            2.5 mods        mod  -     -                                                           1.0.2  nexus:28185
-Toyota_Supra_Mk3              2.5 mods        mod  -     -                                                           1.1    nexus:27955
-Polestar_1_Hero               2.5 mods        mod  -     -                                                           1.1    nexus:26891:-:spoiler
-Nissan_240SX                  2.5 mods        mod  -     -                                                           1.32   nexus:8730:+nissan_240sx
-Vehicle_Core                  2.5 mods        lib  -     -                                                           1.0.0  nexus:31684
-SDH0_Vehicle_Resources        2.5 mods        lib  -     -                                                           2.0.1  nexus:20956
-Ferrari_458_Spider_WBK        2.5 mods        mod  -     -                                                           2.0.0  nexus:24910:+mainfile
-VW_Super_Beetle               2.5 mods        mod  -     -                                                           2.0.2  nexus:20785:+super_beetle
-Nissan_GTR_Lone_Wanderer      2.5 mods        mod  -     -                                                           1.1    nexus:20237:+nomad_main
-Nissan_GTR_Lone_Wanderer_Sound 2.5 mods        mod  -     -                                                          1.1    nexus:20237:+shion_nomad_engine
-Quadra_Turbo_Z                2.5 mods        mod  -     -                                                           2.11   nexus:29122:+quadra_turbo-z:~tuning
-Quadra_Turbo_Z_Hotfix         2.5 mods        mod  -     -                                                           2.11.1 nexus:29122:+hotfix
-Quadra_Turbo_Z_Tuning         2.5 mods        mod  -     -                                                           2.11   nexus:29122:+tuning_scripts
-Bugatti_Tourbillon            2.5 mods        mod  -     -                                                           1.0.0  nexus:22107:+main
-Lamborghini_Diablo_VT         2.5 mods        mod  -     -                                                           0.9.4.5 nexus:17998:+mainfile
-Lexus_LC500_Liberty_Walk      2.5 mods        mod  -     -                                                           1.4    nexus:16979:+all_in_one
-Nissan_Skyline_R34_HYCADE     2.5 mods        mod  -     -                                                           1.12   nexus:16570:+hycade_r34
-Countach_KS_Edition           2.5 mods        mod  -     -                                                           1.0    nexus:11110:+without_neon:no_spoiler
-Countach_KS_Edition_update    2.5 mods        mod  -     -                                                           1.11   nexus:11110:+tweaks_2.1
-Ford_Mustang_RTR_Spec_5       2.5 mods        mod  -     -                                                           1.4    nexus:8912
-Audi_R8_Liberty_Walk          2.5 mods        mod  -     -                                                           1.3    nexus:8827:-:spoilers
-Militech_WDG3                 2.5 mods        mod  -     -                                                           1      nexus:37099:-:rims
-Harley-Davidson_Thundergod    2.5 mods        mod  -     -                                                           1.1.0  nexus:21522:-:prop,template
-Lamborghini_Huracan_EVO       2.5 mods        mod  -     -                                                           1.0.0  nexus:37520:-:mirrors,audio
-Ford_Hennessey_VelociRaptor   2.5 mods        mod  -     -                                                           3      nexus:36409
-Ford_Bronco_First_Edition     2.5 mods        mod  -     -                                                           1      nexus:29942
-Vehicle_Destruction_Mesh_Fix  2.5 mods        mod  -     -                                                           1.2    nexus:35121
-Ringbrothers_Camaro_Valkyrja  2.5 mods        mod  -     -                                                           1.0.1  nexus:25602:+main
-Ford_GT                       2.5 mods        mod  -     -                                                           1.0.5  nexus:27722
-Aston_Martin_Valkyrie_AMR_Pro 2.5 mods        mod  -     -                                                           1.2    nexus:29039
-Porsche_911_Dakar             2.5 mods        mod  -     -                                                           1.1    nexus:28557
-FPP_Speedometer               2.5 mods        mod  -     -                                                           1.3.0  nexus:26156
-Clear_Skill_Checks            2.5 mods        mod  -     -                                                           1.1.1  nexus:2805
-Filter_Saves                  2.5 mods        mod  -     -                                                           1.7.0  nexus:3400
-Modded_Save_Loading_Screen_Fix 2.5 mods        mod  -     -                                                           1.0.0  nexus:35867:-:popups
-Always_First_Equip            2.5 mods        mod  -     -                                                           2.2.0  nexus:2557:-:translation
-Accidental_Fast_Travel_Fix    2.5 mods        mod  -     -                                                           1.0.0.0 nexus:36600
-Cutscene_Weapon_Swapper       2.5 mods        mod  -     -                                                           1.4.2  nexus:20743
-Reset_Attributes_Always_Available 2.5 mods        mod  -     -                                                           1.0.0.6 nexus:9240
-Mark_To_Sell                  2.5 mods        mod  -     -                                                           2.5.5  nexus:4725
-Purify_The_UI                 2.5 mods        mod  -     -                                                           2.00   nexus:2648:+only_2d:keep
-Loot_Icons_Extension          2.5 mods        mod  -     -                                                           1.67   nexus:16386
-Better_Armor_Tooltip          2.5 mods        mod  -     -                                                           1.0.1  nexus:9706
-Cyberware_Screen_Tooltip_Fix  2.5 mods        mod  -     -                                                           1.0    nexus:23615
-Dynamic_Wanted_Stars          2.5 mods        mod  -     -                                                           1.0    nexus:15449
-Preem_Scopes                  2.5 mods        mod  -     -                                                           0.17.2 nexus:10021:-:~_-_
-Preem_Scopes_Smart_Weapons    2.5 mods        mod  -     -                                                           1.0.0  nexus:10021:+smart_weapons
-Preem_Scopes_Binoculars       2.5 mods        mod  -     -                                                           1.0.1  nexus:10021:+binoculars:frame
-Unified_Mod_Settings          2.5 mods        mod  -     -                                                           2.8    nexus:28308
-Better_Quality_Sort           2.5 mods        mod  -     -                                                           2.3.2  nexus:20267
-Looting_QoL                   2.5 mods        mod  -     -                                                           2.0    nexus:14730
-Stash_Search                  2.5 mods        mod  -     -                                                           1.1.0  nexus:14264:+stash
-Backpack_Search               2.5 mods        mod  -     -                                                           1.2.1  nexus:14264:+backpack
-Fluff_Vendor_Fixes            2.5 mods        mod  -     -                                                           1.1.2  nexus:27795:-:only_drinks
-MaxTac_Suit                   2.5 mods        mod  -     -                                                           1.0    nexus:26517
-The_Division_Hunter_Outfit    2.5 mods        mod  -     -                                                           1.1    nexus:24902
-Prestige_Glasses              2.5 mods        mod  -     -                                                           2.0.1  nexus:27118
-Nike_Jordan_1_Off-White       2.5 mods        mod  -     -                                                           1.12.0 nexus:27597
-Catherwood_Atelier_Shop       2.5 mods        mod  -     -                                                           1.0.2  nexus:27599
-Beautiful_Exotics_Eyes        2.5 mods        mod  -     -                                                           1.0    nexus:25718:-:no_eye_highlights
-Violet_Hair                   2.5 mods        mod  -     -                                                           1      nexus:35739
-Updo_Hair_Collection          2.5 mods        mod  -     -                                                           1.4    nexus:26834:+all-in-one
-Himiko_Buns_Hair              2.5 mods        mod  -     -                                                           1      nexus:34688
-Yumeko_Hair                   2.5 mods        mod  -     -                                                           1      nexus:36291
-Xyla_Shag_Mullet              2.5 mods        mod  -     -                                                           1      nexus:36246
-Geralt_of_Rivia_Hair          2.5 mods        mod  -     -                                                           1      nexus:36769
-Soft_Blunt_Bob                2.5 mods        mod  -     -                                                           1      nexus:35463
-Selkie_Hair                   2.5 mods        mod  -     -                                                           1      nexus:37381
-Kaisa_Hair                    2.5 mods        mod  -     -                                                           1      nexus:37302
-Makeup_Enhancer               2.5 mods        mod  -     -                                                           1      nexus:28869:+256x256
-Beautiful_Makeup              2.5 mods        mod  -     -                                                           1      nexus:29336:+@1777732105
-Beautiful_Makeup_II           2.5 mods        mod  -     -                                                           1      nexus:29513:+basegame_head
-Mecha_Robotic_Eyes            2.5 mods        mod  -     -                                                           1      nexus:35373
-Mecha_Robotic_Eyes_2          2.5 mods        mod  -     -                                                           1      nexus:35807
-Hair_Color_Profiles           2.5 mods        mod  -     -                                                           1.02   nexus:19115
-Beautiful_Eyebrows            2.5 mods        mod  -     -                                                           1.0    nexus:18783:default:fuller
-Beautiful_Eyebrows_II         2.5 mods        mod  -     -                                                           1.0    nexus:26168:default:fuller
-Eyelashes_CCXL                2.5 mods        mod  -     -                                                           2      nexus:25068:+fem_v1:ekt
-Eyelashes_CCXL_Male           2.5 mods        mod  -     -                                                           1      nexus:25068:+(male)
+redscript                     2.51 flight,mods,eqex lib  -     engine/tools/scc_lib.dll                                    0.5.32 https://github.com/jac3km4/redscript/releases/download/v0.5.32/redscript-v0.5.32-windows.zip 882c57a80b07e453bc8a34cd8430f460aceed789581de8743638e19dcfb7936f
+ArchiveXL                     2.51 flight,mods,eqex lib  minor red4ext/plugins/ArchiveXL/ArchiveXL.dll                     1.29.4 https://github.com/psiberx/cp2077-archive-xl/releases/download/v1.29.4/ArchiveXL-1.29.4.zip d71e7321ff98aa824121294be724a31fd54a0b6f9e57abf6aef0669d27787fa6
+TweakXL                       2.51 flight,mods,eqex lib  minor red4ext/plugins/TweakXL/TweakXL.dll                         1.13.2 https://github.com/psiberx/cp2077-tweak-xl/releases/download/v1.13.2/TweakXL-1.13.2.zip 91c6ca3d1b1394380c20fcd80c36cee046f7a782ef4a10da8da7f5df85beba3d
+Input_Loader                  2.51 flight,mods lib  game  red4ext/plugins/input_loader/input_loader.dll               0.2.7  https://github.com/jackhumbert/cyberpunk2077-input-loader/releases/download/v0.2.7/input_loader_v0.2.7.zip 7a0b1a6288c19ccd01d6bf7cb5c3928964f70e9bc4eae5b978c70011f549ff63
+Let_There_Be_Flight           2.51 flight      mod  game  red4ext/plugins/let_there_be_flight/let_there_be_flight.dll 0.4.19 https://github.com/jackhumbert/let_there_be_flight/releases/download/v0.4.19/let_there_be_flight_v0.4.19.zip 23738ce8578333260ec15971faa41e1106a4977aff5b0a04da9f65acc7952425
+Codeware                      2.51 mods,eqex   lib  minor red4ext/plugins/Codeware/Codeware.dll                       1.22.5 https://github.com/psiberx/cp2077-codeware/releases/download/v1.22.5/Codeware-1.22.5.zip ef77f161ad42ee655d2c6524a142cfbbf30fcec17c6b8cf20bade3420ee44a1e
+Cyber_Engine_Tweaks           2.51 mods        lib  minor bin/x64/plugins/cyber_engine_tweaks.asi                     1.39.2 https://github.com/maximegmd/CyberEngineTweaks/releases/download/v1.39.2/cet_1_39_2.zip 0c2de43a02221e77c5ba80b07cd016ec42d9c59f5e4fdb21b391b03a777fb471
+Mod_Settings                  2.51 mods        lib  game  red4ext/plugins/mod_settings/mod_settings.dll               0.2.39 https://github.com/jackhumbert/mod_settings/releases/download/v0.2.39/mod_settings_v0.2.39.zip 8fe87b525a0997622d6168b837031e7b48e181d27ea7f96c98b830754c4167cd
+Audioware                     2.51 mods        lib  -     red4ext/plugins/audioware/audioware.dll                     1.12.3 https://github.com/cyb3rpsych0s1s/audioware/releases/download/v1.12.3/Audioware-windows-v1.12.3.zip abbbe03039ef0721419222286b48485e1640a054643f68bbf6d40f2c277abf61
+Native_Settings_UI            2.51 mods        lib  -     -                                                           1.97   nexus:3518
+Virtual_Atelier               2.51 mods        mod  -     -                                                           1.6.4  nexus:2987:-:translation
+A.G.I.S.                      2.51 mods        mod  -     -                                                           2.0.0  nexus:10909:+all_game_items:extension,example,template
+Night_City_Marketplace        2.51 mods        mod  -     -                                                           2.3.0  nexus:4433
+Virtual_Car_Dealer            2.51 mods        mod  -     -                                                           2.3.0  nexus:4454:-:~dealer_-_
+Quick_Stash                   2.51 mods        mod  -     -                                                           1.1    nexus:30016
+No_Intro_Videos               2.51 mods        mod  -     -                                                           0.5    nexus:533:-:redscript,autoload
+Cyber_Drift                   2.51 mods        mod  -     -                                                           2.31   nexus:8306:light
+Drive_an_Aerial_Vehicle       2.51 mods        mod  -     -                                                           3.6.0  nexus:13842:-:translation,sample
+All_Vanilla_Clothes           2.51 mods        mod  -     -                                                           1.0    nexus:5544
+Iconic_Shops                  2.51 mods        mod  -     -                                                           3.6.1  nexus:7215
+Zenitex_Virtual_Atelier       2.51 mods        mod  -     -                                                           4.13   nexus:10090
+Zenitex_Core_Dependency       2.51 mods        lib  -     -                                                           5.1.8  nexus:16356:-:_-_
+Zenitex_Ballistic_Mask        2.51 mods        mod  -     -                                                           4.1    nexus:12422:-:alt._colo,_-_gs
+Zenitex_Tactical_Harness      2.51 mods        mod  -     -                                                           4.0    nexus:9774:-:alt._colo,_-_gs
+Zenitex_Combat_Jacket         2.51 mods        mod  -     -                                                           2.0.1  nexus:19119:-:alt._colo,_-_gs
+Zenitex_Armor_Pads            2.51 mods        mod  -     -                                                           4.1    nexus:12044:-:alt._colo,_-_gs
+Zenitex_Panam_Pants           2.51 mods        mod  -     -                                                           4.0    nexus:10842:-:alt._colo,_-_gs
+Zenitex_Combat_Gloves         2.51 mods        mod  -     -                                                           2.0.1  nexus:19432:-:alt._colo,garment_support
+Comfy_Boots                   2.51 mods        mod  -     -                                                           1.1    nexus:11212:-:gymfiend
+Comfy_Boots_Texture_Fix       2.51 mods        mod  -     -                                                           0.1    nexus:37842:+comfy
+Vehicle_Pack_Basic_1          2.51 mods        mod  -     -                                                           1.8.2  nexus:4625:-:~car_pack_2
+Vehicle_Pack_Basic_2          2.51 mods        mod  -     -                                                           1.9.0  nexus:4625:+car_pack_2
+Cyberpunk_Bikes_Edge          2.51 mods        mod  -     -                                                           1.03   nexus:14719
+Vehicle_Exit_Fix              2.51 mods        mod  -     -                                                           1.0    nexus:22786
+Bikes_of_the_Dark_Future      2.51 mods        mod  -     -                                                           1.3    nexus:18736:+bdf_dre_archv4:mirrors,hypervelocity
+Vehicle_Manufacturer_Fix      2.51 mods        mod  -     -                                                           1.0    nexus:28744
+Toyota_Supra_HKS              2.51 mods        mod  -     -                                                           1.0.5  nexus:12652:+hks_widebody
+Material_and_Texture_Override 2.51 mods        lib  -     -                                                           1.2    nexus:5266:-:redmod
+Porsche_911_GT3_RS            2.51 mods        mod  -     -                                                           1.2    nexus:11180:+main_file
+Vehicle_Customizer            2.51 mods        mod  -     -                                                           4.1    nexus:9034:4dot1
+Deceptious_Quest_Core         2.51 mods        lib  -     -                                                           3.3.3  nexus:7831
+VendorsXL                     2.51 mods        lib  -     -                                                           2.2.0  nexus:19679:+vendorsxl
+Vehicle_Manufacturers_Resource 2.51 mods        lib  -     -                                                           1.1    nexus:7855
+Equipment_EX                  2.51 eqex        mod  -     -                                                           1.2.10 nexus:6945:+equipment-ex
+Impact_FX                     2.51 mods        mod  -     -                                                           0.8.6  nexus:36631:settings
+Immersive_Audio_Distance      2.51 mods        mod  -     -                                                           1.2.2  nexus:36809:+(2.51)
+VAZ_Oka_Yozakura              2.51 mods        mod  -     -                                                           4      nexus:36381
+Toyota_GR_Yaris               2.51 mods        mod  -     -                                                           3.3    nexus:34357:+all_purpose
+Toyota_GR_Yaris_Rocket_Bunny  2.51 mods        mod  -     -                                                           3.2    nexus:34357:+rocket_bunny
+Nissan_Silvia_S14             2.51 mods        mod  -     -                                                           1.1    nexus:25997:+main_files
+Goliath_Coat                  2.51 mods        mod  -     -                                                           1.0.0  nexus:36516
+Cityfolk_Hoodie               2.51 mods        mod  -     -                                                           1.0.2  nexus:37493
+Knife_Bandolier               2.51 mods        mod  -     -                                                           1.0.2  nexus:26000
+Bunny_Slippers                2.51 mods        mod  -     -                                                           1.0.1  nexus:26996
+Saul_Pants                    2.51 mods        mod  -     -                                                           1.0.3  nexus:27128
+CrystalJock_Bomber            2.51 mods        mod  -     -                                                           1.1.2  nexus:27304
+Master_Chief_Suit             2.51 mods        mod  -     -                                                           1.1.0  nexus:33439
+Indiana_Jones_Outfit          2.51 mods        mod  -     -                                                           1.0.0  nexus:34748
+Fifth_Element_Collection      2.51 mods        mod  -     -                                                           1.1.0  nexus:27709:+all_in_one
+Cityfolk_Short_Jacket         2.51 mods        mod  -     -                                                           1.2.0  nexus:27736
+Jackies_Jacket                2.51 mods        mod  -     -                                                           1.0.0  nexus:31662
+Stinky_Burnt_Top              2.51 mods        mod  -     -                                                           2.1.0  nexus:20042
+Stinky_Slashed_Top            2.51 mods        mod  -     -                                                           2.1.0  nexus:12757
+Stinky_Croptop                2.51 mods        mod  -     -                                                           1.1.0  nexus:26048
+Yeehaw_Collar_Shirt           2.51 mods        mod  -     -                                                           1.3.0  nexus:26873
+Chuckwalla_T-Shirt            2.51 mods        mod  -     -                                                           1.0.1  nexus:31111
+Stinky_Mechanic_Pants         2.51 mods        mod  -     -                                                           2.0.2  nexus:16402
+Stinky_Quilted_Pants          2.51 mods        mod  -     -                                                           1.0.1  nexus:26049
+Stinky_Bootcut_Jeans          2.51 mods        mod  -     -                                                           1.0.1  nexus:26050
+Stinky_Leather_Jeans          2.51 mods        mod  -     -                                                           1.0.1  nexus:26818
+David_Martinez_Pants          2.51 mods        mod  -     -                                                           1.0.1  nexus:35536
+Yeehaw_Spur_Boots             2.51 mods        mod  -     -                                                           1.0.1  nexus:26982
+Latex_Succubus_Tail           2.51 mods        mod  -     -                                                           1.0.0  nexus:32638
+Trauma_Team_Jumpsuit          2.51 mods        mod  -     -                                                           1.0.0  nexus:32329
+Dexter_Pants                  2.51 mods        mod  -     -                                                           1.2.0  nexus:28660:+pants
+Dexter_Vest                   2.51 mods        mod  -     -                                                           1.2.0  nexus:28660:+vest
+Dexter_Shoes                  2.51 mods        mod  -     -                                                           1      nexus:28660:+shoes
+PinkyBlume_Croptop            2.51 mods        mod  -     -                                                           1      nexus:27455
+RVC00N_Dumpster_3             2.51 mods        mod  -     -                                                           21.0.0 nexus:25981
+Street_Ninja_Remake           2.51 mods        mod  -     -                                                           1.14.0 nexus:36978:+main
+Street_Ninja_Shop             2.51 mods        mod  -     -                                                           1.12.0 nexus:36978:+shop
+AirPods_Max                   2.51 mods        mod  -     -                                                           1.1    nexus:28288
+Nola_Barbed_Accessories       2.51 mods        mod  -     -                                                           1.0    nexus:14371
+Nola_Bracelets                2.51 mods        mod  -     -                                                           1.0    nexus:16722
+Nola_Heart_Choker             2.51 mods        mod  -     -                                                           1.1    nexus:11685
+Nola_Mini_Dress               2.51 mods        mod  -     -                                                           1.1    nexus:15704
+Nola_Moon_Accessories         2.51 mods        mod  -     -                                                           1.0    nexus:14324
+Nola_Spiked_Collar            2.51 mods        mod  -     -                                                           1.1    nexus:14269
+Nola_Accessories_Store        2.51 mods        mod  -     -                                                           1.8    nexus:14299
+Zenitex_Combat_Armor          2.51 mods        mod  -     -                                                           3.3    nexus:13212:-:alt._colo,garment_support
+Zenitex_FAST_Helmet           2.51 mods        mod  -     -                                                           3.4    nexus:13557:-:alt._colo,garment_support
+Zenitex_Ballistic_Vest        2.51 mods        mod  -     -                                                           3.6    nexus:14348:-:alt._colo,alt._vest,alt._pouches,garment_support
+Zenitex_Combat_Boots          2.51 mods        mod  -     -                                                           3.4    nexus:14781:-:alt._colo,garment_support
+Zenitex_Pistol_Holsters       2.51 mods        mod  -     -                                                           1.5    nexus:18002:-:alt._colo,garment_support
+Zenitex_Military_Backpack     2.51 mods        mod  -     -                                                           1.5    nexus:18152:-:alt._colo,garment_support
+Zenitex_Military_Underwear    2.51 mods        mod  -     -                                                           1.5    nexus:20394:-:alt._colo,garment_support
+Zenitex_Combat_Goggles        2.51 mods        mod  -     -                                                           1.4    nexus:17049:-:alt._colo,garment_support
+Zenitex_Balaclava_Pack        2.51 mods        mod  -     -                                                           2.1    nexus:17411:-:alt._colo,_-_gs
+Nola_Virtual_Boutique         2.51 mods        mod  -     -                                                           7.6    nexus:5114:+female
+Preem_Hair                    2.51 mods        mod  -     -                                                           3.0.0  nexus:8223:+(2k)
+Wolfcut_Messy                 2.51 mods        mod  -     -                                                           2.0    nexus:16697:+messy_wolfcut
+Wolfcut_Emo                   2.51 mods        mod  -     -                                                           2.0    nexus:16697:+emo_wolfcut
+Wolfcut_Hime_Short            2.51 mods        mod  -     -                                                           2.0    nexus:16697:+hime_short
+Wolfcut_Hime_Medium           2.51 mods        mod  -     -                                                           2.0    nexus:16697:+hime_medium
+Wolfcut_Hime_Long             2.51 mods        mod  -     -                                                           2.0    nexus:16697:+hime_long
+Subleader_Hair_Pack           2.51 mods        mod  -     -                                                           1.09   nexus:19268:+allinone
+Hyst_Hair_Collection          2.51 mods        mod  -     -                                                           1.2    nexus:21766:+all_in_one
+Meluminary_Hair_Megapak       2.51 mods        mod  -     -                                                           5.0.0  nexus:19197:+megapak
+Undercut_Slickback            2.51 mods        mod  -     -                                                           1.0    nexus:19907:+hair_01
+Undercut_Sidewave             2.51 mods        mod  -     -                                                           1.0    nexus:19907:+hair_02
+Undercut_ManBun               2.51 mods        mod  -     -                                                           1.0    nexus:19907:+hair_03
+Undercut_Slickback_Braids     2.51 mods        mod  -     -                                                           1.1    nexus:19907:+hair_04
+The_Community_Palette_Project 2.51 mods+eqex   lib  -     -                                                           1.1    nexus:10437
+Bullet_Necklace               2.51 mods+eqex   mod  -     -                                                           1.1    nexus:15076
+Chain_Jewelry                 2.51 mods+eqex   mod  -     -                                                           1.2    nexus:15861:+jewelry_-_main
+Reyes_Accessories             2.51 mods+eqex   mod  -     -                                                           1.1    nexus:17069
+raem_Accessory_Store          2.51 mods+eqex   mod  -     -                                                           2.0    nexus:14210:+accessories_-_main
+Browser_Extension             2.51 mods        lib  -     -                                                           0.9.7  nexus:10038:+browserextensionframework
+Immersive_First_Person        2.51 mods        mod  -     -                                                           2.3.0  nexus:2675:-:~height,~itp_compatibility
+Immersive_First_Person_Height 2.51 mods        mod  -     -                                                           2.3.0  nexus:2675:+height
+Katana_Pack_2                 2.51 mods        mod  -     -                                                           1.1    nexus:36164:+katana_pack_2
+Curbside                      2.51 mods        mod  -     -                                                           1.0.1  nexus:35922
+Apex_Grapple                  2.51 mods        mod  -     -                                                           1.1.9  nexus:36443:-:v2.31,kobat
+Stealth_Fixes                 2.51 mods        mod  -     -                                                           1.0.1  nexus:35951
+Dual_Wielding_Fix             2.51 mods        mod  -     -                                                           1.0.3  nexus:36738:+(2.51)
+Silent_Silencers              2.51 mods        mod  -     -                                                           1.6.3  nexus:4070
+Stealth_Finishers             2.51 mods        mod  -     -                                                           2.1.0  nexus:9360
+Aerial_Takedowns_Fix_Mantis_Blades 2.51 mods        mod  -     -                                                      1.0.1  nexus:34044:+mantis:non_lethal
+Aerial_Takedowns_Fix_Gorilla_Arms 2.51 mods        mod  -     -                                                       1.0.1  nexus:34044:+gorilla
+Dash_Fix                      2.51 mods        mod  -     -                                                           1.0.1  nexus:16272
+Dont_Hide_Stamina_Bar_on_Holster 2.51 mods        mod  -     -                                                        1.0    nexus:9448
+Easier_Controller_Sprint      2.51 mods        mod  -     -                                                           1.1.1  nexus:26610
+Eye_In_The_Sky_Highlight_Fix  2.51 mods        mod  -     -                                                           1      nexus:30246
+Melee_Finisher_Camera_Fix     2.51 mods        mod  -     -                                                           1      nexus:32173
+Traffic_Lights_Resolved       2.51 mods        mod  -     -                                                           1.8.4  nexus:27956
+Perks_And_Skills_Fixes        2.51 mods        mod  -     -                                                           1.0.0  nexus:37252
+Enemies_Melee_Attacks_Fixes   2.51 mods        mod  -     -                                                           0.1    nexus:32747
+Enemy_Melee_Moves_Unlocked    2.51 mods        mod  -     -                                                           1.0.0  nexus:34153
+Enemy_Quickhack_Fixes         2.51 mods        mod  -     -                                                           1.0.0  nexus:34525
+Finisher_Grace_Fix            2.51 mods        mod  -     -                                                           1.0.0  nexus:34456:fixed_version:removed_version
+Machete_Finisher_Kill_Fix     2.51 mods        mod  -     -                                                           1      nexus:34454
+Melee_Attacks_Fixes_And_Enhancements 2.51 mods        mod  -     -                                                    0.41   nexus:16921
+Disappearing_Enemy_Health_Bar_Fix 2.51 mods        mod  -     -                                                       1.0    nexus:19815:-:lhud,scanning
+Impact_Kill_Looting_Fix       2.51 mods        mod  -     -                                                           1.0.0  nexus:28099:-:experimental
+Stamina_Regen_Fixes           2.51 mods        mod  -     -                                                           1      nexus:29547:+no_cet
+Stamina_Consumption_Fix       2.51 mods        mod  -     -                                                           1.0.0  nexus:23230
+Sandevistan_Preemptive_End_Fix 2.51 mods        mod  -     -                                                          1      nexus:29636:+preemptive
+Sandevistan_Activation_Fix    2.51 mods        mod  -     -                                                           1.1    nexus:30571
+Status_Bar_Bug_Fixes          2.51 mods        mod  -     -                                                           1.8    nexus:4316
+Female_Standing_Peeing_Fix    2.51 mods        mod  -     -                                                           1.0.0  nexus:35082
+No_Crowd_Panic_From_Devices   2.51 mods        mod  -     -                                                           1.2.0  nexus:7353:+redscript
+Crowd_Voice_Unlocked          2.51 mods        mod  -     -                                                           1.1.0  nexus:36527:-:no_lip_sync,(2.31,(2.5)
+Sit_Anywhere                  2.51 mods        mod  -     -                                                           1.4    nexus:7299
+The_Empathy_Club_Unlocked     2.51 mods        mod  -     -                                                           1.2    nexus:27380:+_2.5:bouncers,remastered
+Dicky_Twister_Club_Unlocked   2.51 mods        mod  -     -                                                           1.1    nexus:27101
+Heavy_Hearts_Club_Unlocked    2.51 mods        mod  -     -                                                           1.3    nexus:27108:+_2.5
+Afterlife_Unlocked_and_Remastered 2.51 mods        mod  -     -                                                           1.3    nexus:27242:-:doors
+Heres_Brendan                 2.51 mods        mod  -     -                                                           1.2.0  nexus:25629
+Immersive_Rippers             2.51 mods        mod  -     -                                                           2.6.2  nexus:7064
+Immersive_Bartenders          2.51 mods        mod  -     -                                                           2.0.3  nexus:7203
+Parking_Spots_Enhanced        2.51 mods        mod  -     -                                                           1.2.5  nexus:15708:-:alt
+Deceptious_Bug_Fixes          2.51 mods        mod  -     -                                                           1.4.3  nexus:18318
+Story_Quest_Fixes             2.51 mods        mod  -     -                                                           1.24.0 nexus:29152
+Minor_Activities_Quest_Fixes  2.51 mods        mod  -     -                                                           1.15.1 nexus:27162
+Kerry_Mansion_Scene_Fixes     2.51 mods        mod  -     -                                                           1.0.0  nexus:25792
+Quest_Vehicle_Motion_Fixes    2.51 mods        mod  -     -                                                           1.10.1 nexus:24772
+Air_Traffic_Dupe_Fix          2.51 mods        mod  -     -                                                           1.0.0  nexus:31304
+Fix_Advert_Animations         2.51 mods        mod  -     -                                                           1.1    nexus:17726
+Vik_Voiceline_Cut             2.51 mods        mod  -     -                                                           1.0    nexus:16932
+Gambling_Props                2.51 mods        lib  -     -                                                           1.0.1  nexus:15229:-:roulette
+Playable_Roulette             2.51 mods        mod  -     -                                                           1.1.4  nexus:15450:-:props,exampleaddon
+Preem_Mirrors                 2.51 mods        mod  -     -                                                           1.3.1  nexus:25633:(lite):(full),reflection
+GEAR                          2.51 mods        mod  -     -                                                           2.5-1  nexus:37913
+Canyon_Fixes                  2.51 mods        mod  -     -                                                           1.2.1  nexus:25918
+Epistrophy_Delamain_Despawn_Fix 2.51 mods        mod  -     -                                                         1.21   nexus:29851
+Leaky_Interiors_Fixed         2.51 mods        mod  -     -                                                           1.1    nexus:29002:+aio
+Leaky_Interiors_Voodoo_Crypt  2.51 mods        mod  -     -                                                           1.0    nexus:29002:+voodoo
+Basilisk_Shadows_Fix          2.51 mods        mod  -     -                                                           1.0.0  nexus:33808
+Apartment_Cats_Corpo_Plaza    2.51 mods        mod  -     -                                                           3.0.0  nexus:6329:-:colour
+Apartment_Cats_Japantown      2.51 mods        mod  -     -                                                           3.0.1  nexus:6493
+Apartment_Cats_Northside_Motel 2.51 mods        mod  -     -                                                          3.0.0  nexus:6379
+Apartment_Cats_The_Glen       2.51 mods        mod  -     -                                                           3.0.1  nexus:6276
+Apartment_Cats_Dogtown        2.51 mods        mod  -     -                                                           2.0.0  nexus:10325
+Apartment_Cats_Custom_Cats    2.51 mods        mod  -     -                                                           1.3.0  nexus:6837:+base_files:4k
+Night_City_Traffic_Overhaul   2.51 mods        mod  -     -                                                           3.10   nexus:25552:+(2.51)
+Fixed_NPC_Vehicle_Reactions   2.51 mods        mod  -     -                                                           1.0.0  nexus:19530
+Bike_Overhaul                 2.51 mods        mod  -     -                                                           1.0    nexus:27989:-:archv4
+Edgerunner_Emperor            2.51 mods        mod  -     -                                                           1.0.2  nexus:28185
+Toyota_Supra_Mk3              2.51 mods        mod  -     -                                                           1.1    nexus:27955
+Polestar_1_Hero               2.51 mods        mod  -     -                                                           1.1    nexus:26891:-:spoiler
+Nissan_240SX                  2.51 mods        mod  -     -                                                           1.32   nexus:8730:+nissan_240sx
+Vehicle_Core                  2.51 mods        lib  -     -                                                           2.0.0  nexus:31684
+SDH0_Vehicle_Resources        2.51 mods        lib  -     -                                                           2.0.1  nexus:20956
+Ferrari_458_Spider_WBK        2.51 mods        mod  -     -                                                           2.0.1  nexus:24910:+mainfile
+VW_Super_Beetle               2.51 mods        mod  -     -                                                           2.0.3  nexus:20785:+super_beetle
+Nissan_GTR_Lone_Wanderer      2.51 mods        mod  -     -                                                           1.1    nexus:20237:+nomad_main
+Nissan_GTR_Lone_Wanderer_Sound 2.51 mods        mod  -     -                                                          1.1    nexus:20237:+shion_nomad_engine
+Quadra_Turbo_Z                2.51 mods        mod  -     -                                                           2.11   nexus:29122:+quadra_turbo-z:~tuning
+Quadra_Turbo_Z_Hotfix         2.51 mods        mod  -     -                                                           2.11.1 nexus:29122:+hotfix
+Quadra_Turbo_Z_Tuning         2.51 mods        mod  -     -                                                           2.11   nexus:29122:+tuning_scripts
+Bugatti_Tourbillon            2.51 mods        mod  -     -                                                           1.0.0  nexus:22107:+main
+Lamborghini_Diablo_VT         2.51 mods        mod  -     -                                                           0.9.4.5 nexus:17998:+mainfile
+Lexus_LC500_Liberty_Walk      2.51 mods        mod  -     -                                                           1.4    nexus:16979:+all_in_one
+Nissan_Skyline_R34_HYCADE     2.51 mods        mod  -     -                                                           1.12   nexus:16570:+hycade_r34
+Countach_KS_Edition           2.51 mods        mod  -     -                                                           1.0    nexus:11110:+without_neon:no_spoiler
+Countach_KS_Edition_update    2.51 mods        mod  -     -                                                           1.11   nexus:11110:+tweaks_2.1
+Ford_Mustang_RTR_Spec_5       2.51 mods        mod  -     -                                                           1.4    nexus:8912
+Audi_R8_Liberty_Walk          2.51 mods        mod  -     -                                                           1.3    nexus:8827:-:spoilers
+Harley-Davidson_Thundergod    2.51 mods        mod  -     -                                                           1.1.0  nexus:21522:-:prop,template
+Lamborghini_Huracan_EVO       2.51 mods        mod  -     -                                                           1.0.0  nexus:37520:-:mirrors,audio
+Ford_Hennessey_VelociRaptor   2.51 mods        mod  -     -                                                           3      nexus:36409
+Ford_Bronco_First_Edition     2.51 mods        mod  -     -                                                           1      nexus:29942
+Vehicle_Destruction_Mesh_Fix  2.51 mods        mod  -     -                                                           1.2    nexus:35121
+Ringbrothers_Camaro_Valkyrja  2.51 mods        mod  -     -                                                           1.0.1  nexus:25602:+main
+Ford_GT                       2.51 mods        mod  -     -                                                           1.0.5  nexus:27722
+Aston_Martin_Valkyrie_AMR_Pro 2.51 mods        mod  -     -                                                           1.2    nexus:29039
+Porsche_911_Dakar             2.51 mods        mod  -     -                                                           1.1    nexus:28557
+FPP_Speedometer               2.51 mods        mod  -     -                                                           1.3.0  nexus:26156
+Clear_Skill_Checks            2.51 mods        mod  -     -                                                           1.1.1  nexus:2805
+Filter_Saves                  2.51 mods        mod  -     -                                                           1.7.0  nexus:3400
+Modded_Save_Loading_Screen_Fix 2.51 mods        mod  -     -                                                           1.0.0  nexus:35867:-:popups
+Always_First_Equip            2.51 mods        mod  -     -                                                           2.2.3  nexus:2557:-:translation
+Accidental_Fast_Travel_Fix    2.51 mods        mod  -     -                                                           1.0.0.0 nexus:36600
+Cutscene_Weapon_Swapper       2.51 mods        mod  -     -                                                           1.4.2  nexus:20743
+Reset_Attributes_Always_Available 2.51 mods        mod  -     -                                                           1.0.0.6 nexus:9240
+Mark_To_Sell                  2.51 mods        mod  -     -                                                           2.5.5  nexus:4725
+Purify_The_UI                 2.51 mods        mod  -     -                                                           2.00   nexus:2648:+only_2d:keep
+Loot_Icons_Extension          2.51 mods        mod  -     -                                                           1.67   nexus:16386
+Better_Armor_Tooltip          2.51 mods        mod  -     -                                                           1.0.1  nexus:9706
+Cyberware_Screen_Tooltip_Fix  2.51 mods        mod  -     -                                                           1.0    nexus:23615
+Dynamic_Wanted_Stars          2.51 mods        mod  -     -                                                           1.0    nexus:15449
+Preem_Scopes                  2.51 mods        mod  -     -                                                           0.17.2 nexus:10021:-:~_-_
+Preem_Scopes_Smart_Weapons    2.51 mods        mod  -     -                                                           1.0.0  nexus:10021:+smart_weapons
+Preem_Scopes_Binoculars       2.51 mods        mod  -     -                                                           1.0.1  nexus:10021:+binoculars:frame
+Unified_Mod_Settings          2.51 mods        mod  -     -                                                           2.8    nexus:28308
+Better_Quality_Sort           2.51 mods        mod  -     -                                                           2.3.2  nexus:20267
+Looting_QoL                   2.51 mods        mod  -     -                                                           2.0    nexus:14730
+Stash_Search                  2.51 mods        mod  -     -                                                           1.1.0  nexus:14264:+stash
+Backpack_Search               2.51 mods        mod  -     -                                                           1.2.1  nexus:14264:+backpack
+Fluff_Vendor_Fixes            2.51 mods        mod  -     -                                                           1.1.2  nexus:27795:-:only_drinks
+MaxTac_Suit                   2.51 mods        mod  -     -                                                           1.0    nexus:26517
+The_Division_Hunter_Outfit    2.51 mods        mod  -     -                                                           1.1    nexus:24902
+Prestige_Glasses              2.51 mods        mod  -     -                                                           2.0.1  nexus:27118
+Nike_Jordan_1_Off-White       2.51 mods        mod  -     -                                                           1.12.0 nexus:27597
+Catherwood_Atelier_Shop       2.51 mods        mod  -     -                                                           1.0.2  nexus:27599
+Beautiful_Exotics_Eyes        2.51 mods        mod  -     -                                                           1.0    nexus:25718:-:no_eye_highlights
+Violet_Hair                   2.51 mods        mod  -     -                                                           1      nexus:35739
+Updo_Hair_Collection          2.51 mods        mod  -     -                                                           1.4    nexus:26834:+all-in-one
+Himiko_Buns_Hair              2.51 mods        mod  -     -                                                           1      nexus:34688:himiko:~third_person
+Yumeko_Hair                   2.51 mods        mod  -     -                                                           1      nexus:36291
+Xyla_Shag_Mullet              2.51 mods        mod  -     -                                                           1      nexus:36246
+Geralt_of_Rivia_Hair          2.51 mods        mod  -     -                                                           1      nexus:36769
+Soft_Blunt_Bob                2.51 mods        mod  -     -                                                           1      nexus:35463
+Selkie_Hair                   2.51 mods        mod  -     -                                                           1      nexus:37381
+Kaisa_Hair                    2.51 mods        mod  -     -                                                           1      nexus:37302
+Makeup_Enhancer               2.51 mods        mod  -     -                                                           1      nexus:28869:+256x256
+Beautiful_Makeup              2.51 mods        mod  -     -                                                           1      nexus:29336:+@1777732105
+Beautiful_Makeup_II           2.51 mods        mod  -     -                                                           1      nexus:29513:+basegame_head
+Mecha_Robotic_Eyes            2.51 mods        mod  -     -                                                           1      nexus:35373
+Mecha_Robotic_Eyes_2          2.51 mods        mod  -     -                                                           1      nexus:35807
+Hair_Color_Profiles           2.51 mods        mod  -     -                                                           1.02   nexus:19115
+Beautiful_Eyebrows            2.51 mods        mod  -     -                                                           1.0    nexus:18783:default:fuller
+Beautiful_Eyebrows_II         2.51 mods        mod  -     -                                                           1.0    nexus:26168:default:fuller
+Eyelashes_CCXL                2.51 mods        mod  -     -                                                           2      nexus:25068:+fem_v1:ekt
+Eyelashes_CCXL_Male           2.51 mods        mod  -     -                                                           1      nexus:25068:+(male)
 "
 # <<< add-on sets
 # What a component needs besides RED4ext: without it, it is not installed (a store without
@@ -465,13 +468,14 @@ Vehicle_Pack_Basic_1:Virtual_Car_Dealer Vehicle_Pack_Basic_2:Virtual_Car_Dealer 
 Bikes_of_the_Dark_Future:ArchiveXL,TweakXL,Cyber_Engine_Tweaks,redscript,Vehicle_Exit_Fix
 Toyota_Supra_HKS:ArchiveXL,TweakXL,Cyber_Engine_Tweaks,redscript,Vehicle_Manufacturer_Fix
 Porsche_911_GT3_RS:ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Material_and_Texture_Override,Virtual_Car_Dealer
-Vehicle_Customizer:Cyber_Engine_Tweaks Vehicle_Customizer_update:Vehicle_Customizer Deceptious_Quest_Core:ArchiveXL
+Vehicle_Customizer:Cyber_Engine_Tweaks Deceptious_Quest_Core:ArchiveXL
 VendorsXL:redscript,Codeware,ArchiveXL,TweakXL,Deceptious_Quest_Core Equipment_EX:redscript,Codeware,ArchiveXL,TweakXL
 Impact_FX:redscript,Codeware,TweakXL Immersive_Audio_Distance:redscript,Codeware,Mod_Settings Vehicle_Manufacturer_Fix:redscript
 VAZ_Oka_Yozakura:redscript,Codeware,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Virtual_Car_Dealer
 Toyota_GR_Yaris:ArchiveXL,TweakXL,Virtual_Car_Dealer Toyota_GR_Yaris_Rocket_Bunny:Toyota_GR_Yaris
 Nissan_Silvia_S14:redscript,ArchiveXL,TweakXL,Vehicle_Manufacturers_Resource,Virtual_Car_Dealer
-Goliath_Coat:ArchiveXL,TweakXL Cityfolk_Hoodie:ArchiveXL,TweakXL Knife_Bandolier:ArchiveXL,TweakXL
+Goliath_Coat:ArchiveXL,TweakXL Cityfolk_Hoodie:ArchiveXL,TweakXL
+Knife_Bandolier:ArchiveXL,TweakXL
 Bunny_Slippers:ArchiveXL,TweakXL Saul_Pants:ArchiveXL,TweakXL CrystalJock_Bomber:ArchiveXL,TweakXL
 Master_Chief_Suit:ArchiveXL,TweakXL Indiana_Jones_Outfit:ArchiveXL,TweakXL Fifth_Element_Collection:ArchiveXL,TweakXL
 Cityfolk_Short_Jacket:ArchiveXL,TweakXL Jackies_Jacket:ArchiveXL,TweakXL Stinky_Burnt_Top:ArchiveXL,TweakXL
@@ -501,11 +505,12 @@ Undercut_Slickback_Braids:ArchiveXL Bullet_Necklace:ArchiveXL,TweakXL,Equipment_
 Chain_Jewelry:ArchiveXL,TweakXL,Equipment_EX,The_Community_Palette_Project
 Reyes_Accessories:ArchiveXL,TweakXL,Equipment_EX,The_Community_Palette_Project raem_Accessory_Store:Virtual_Atelier
 Browser_Extension:redscript,Codeware Immersive_First_Person:Cyber_Engine_Tweaks,redscript
+Immersive_First_Person_Height:Immersive_First_Person
 Katana_Pack_2:redscript,Codeware,ArchiveXL,TweakXL,Audioware Curbside:redscript
 The_Empathy_Club_Unlocked:ArchiveXL,Phantom_Liberty Dicky_Twister_Club_Unlocked:ArchiveXL,Phantom_Liberty
 Heavy_Hearts_Club_Unlocked:ArchiveXL,Phantom_Liberty Afterlife_Unlocked_and_Remastered:ArchiveXL,Phantom_Liberty
 Heres_Brendan:ArchiveXL,TweakXL,Deceptious_Quest_Core
-Night_City_Traffic_Overhaul:redscript,Codeware,TweakXL,Mod_Settings,Phantom_Liberty Bike_Overhaul:TweakXL
+Night_City_Traffic_Overhaul:redscript,Codeware,TweakXL,Phantom_Liberty Bike_Overhaul:TweakXL
 Edgerunner_Emperor:ArchiveXL,TweakXL,Virtual_Car_Dealer
 Toyota_Supra_Mk3:redscript,ArchiveXL,TweakXL,Vehicle_Manufacturer_Fix,Virtual_Car_Dealer
 Polestar_1_Hero:ArchiveXL,TweakXL,Virtual_Car_Dealer FPP_Speedometer:redscript Clear_Skill_Checks:redscript
@@ -518,9 +523,9 @@ Xyla_Shag_Mullet:ArchiveXL Geralt_of_Rivia_Hair:ArchiveXL Soft_Blunt_Bob:Archive
 Beautiful_Makeup_II:ArchiveXL Mecha_Robotic_Eyes:ArchiveXL,TweakXL Mecha_Robotic_Eyes_2:ArchiveXL,TweakXL
 Modded_Save_Loading_Screen_Fix:redscript,TweakXL Always_First_Equip:redscript,ArchiveXL,Input_Loader,Mod_Settings
 Reset_Attributes_Always_Available:redscript Mark_To_Sell:redscript,Input_Loader
-Apex_Grapple:redscript,Codeware,TweakXL,Mod_Settings Stealth_Fixes:redscript Dual_Wielding_Fix:redscript,Codeware,TweakXL
+Apex_Grapple:redscript,Codeware,TweakXL,Mod_Settings Stealth_Fixes:redscript Dual_Wielding_Fix:redscript,TweakXL
 Silent_Silencers:redscript,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Native_Settings_UI Stealth_Finishers:redscript,Cyber_Engine_Tweaks
-No_Crowd_Panic_From_Devices:redscript Crowd_Voice_Unlocked:redscript,Codeware,Immersive_Audio_Distance Sit_Anywhere:Cyber_Engine_Tweaks
+No_Crowd_Panic_From_Devices:redscript Crowd_Voice_Unlocked:redscript,Codeware,ArchiveXL,Immersive_Audio_Distance Sit_Anywhere:Cyber_Engine_Tweaks
 Immersive_Rippers:redscript,Codeware,ArchiveXL Parking_Spots_Enhanced:ArchiveXL,Deceptious_Quest_Core
 Fixed_NPC_Vehicle_Reactions:TweakXL Nissan_240SX:ArchiveXL,TweakXL,Material_and_Texture_Override,Virtual_Car_Dealer
 Aerial_Takedowns_Fix_Mantis_Blades:redscript Aerial_Takedowns_Fix_Gorilla_Arms:redscript Accidental_Fast_Travel_Fix:redscript
@@ -534,9 +539,9 @@ Story_Quest_Fixes:ArchiveXL,Codeware,Cyber_Engine_Tweaks Minor_Activities_Quest_
 Quest_Vehicle_Motion_Fixes:ArchiveXL
 Traffic_Lights_Resolved:redscript,Codeware Perks_And_Skills_Fixes:redscript,Codeware,TweakXL
 Playable_Roulette:ArchiveXL,TweakXL,Codeware,Cyber_Engine_Tweaks,Gambling_Props
-Vehicle_Core:redscript,Codeware,TweakXL,Cyber_Engine_Tweaks SDH0_Vehicle_Resources:ArchiveXL,TweakXL
-Ferrari_458_Spider_WBK:redscript,Codeware,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Mod_Settings,Vehicle_Core,SDH0_Vehicle_Resources,Virtual_Car_Dealer
-VW_Super_Beetle:redscript,Codeware,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Vehicle_Core,SDH0_Vehicle_Resources,Virtual_Car_Dealer
+Vehicle_Core:redscript,Codeware,TweakXL SDH0_Vehicle_Resources:ArchiveXL,TweakXL
+Ferrari_458_Spider_WBK:redscript,ArchiveXL,TweakXL,Vehicle_Core,SDH0_Vehicle_Resources,Virtual_Car_Dealer
+VW_Super_Beetle:redscript,ArchiveXL,TweakXL,Vehicle_Core,SDH0_Vehicle_Resources,Virtual_Car_Dealer
 Nissan_GTR_Lone_Wanderer:ArchiveXL,TweakXL,Vehicle_Manufacturers_Resource,Virtual_Car_Dealer Nissan_GTR_Lone_Wanderer_Sound:Nissan_GTR_Lone_Wanderer
 Quadra_Turbo_Z:ArchiveXL,TweakXL,Virtual_Car_Dealer Quadra_Turbo_Z_Hotfix:Quadra_Turbo_Z
 Quadra_Turbo_Z_Tuning:redscript,Cyber_Engine_Tweaks,Vehicle_Core,Quadra_Turbo_Z
@@ -547,7 +552,6 @@ Countach_KS_Edition:ArchiveXL,TweakXL,Material_and_Texture_Override,Vehicle_Manu
 Countach_KS_Edition_update:Countach_KS_Edition
 Ford_Mustang_RTR_Spec_5:ArchiveXL,TweakXL,Material_and_Texture_Override,Vehicle_Manufacturer_Fix,Virtual_Car_Dealer
 Audi_R8_Liberty_Walk:ArchiveXL,TweakXL,Material_and_Texture_Override,Vehicle_Manufacturer_Fix,Virtual_Car_Dealer
-Militech_WDG3:redscript,ArchiveXL,TweakXL,Vehicle_Manufacturer_Fix,Virtual_Car_Dealer
 Harley-Davidson_Thundergod:ArchiveXL,TweakXL,Virtual_Car_Dealer
 The_Division_Hunter_Outfit:ArchiveXL,TweakXL,Virtual_Atelier
 Hair_Color_Profiles:ArchiveXL,TweakXL Beautiful_Eyebrows:ArchiveXL Beautiful_Eyebrows_II:ArchiveXL
@@ -559,7 +563,7 @@ Ford_Bronco_First_Edition:redscript,ArchiveXL,TweakXL,Cyber_Engine_Tweaks,Vehicl
 Selkie_Hair:ArchiveXL Kaisa_Hair:ArchiveXL
 Enemies_Melee_Attacks_Fixes:TweakXL Enemy_Melee_Moves_Unlocked:TweakXL Enemy_Quickhack_Fixes:redscript,TweakXL
 Finisher_Grace_Fix:redscript Machete_Finisher_Kill_Fix:redscript Melee_Attacks_Fixes_And_Enhancements:redscript,TweakXL,Cyber_Engine_Tweaks
-Disappearing_Enemy_Health_Bar_Fix:redscript Empty_Quickhack_Menu_Fix:redscript
+Disappearing_Enemy_Health_Bar_Fix:redscript
 Canyon_Fixes:ArchiveXL,Codeware,Cyber_Engine_Tweaks,Native_Settings_UI
 Epistrophy_Delamain_Despawn_Fix:ArchiveXL Leaky_Interiors_Fixed:ArchiveXL Leaky_Interiors_Voodoo_Crypt:ArchiveXL
 Better_Quality_Sort:redscript,ArchiveXL Looting_QoL:redscript,ArchiveXL,Codeware Stash_Search:redscript,Codeware
@@ -608,17 +612,32 @@ Female_Standing_Peeing_Fix"
 # Files a mod writes to while the game runs (its settings, its database, what it has learned):
 # the player's copy stays, and is replaced only when a new release changes the file it ships.
 # "*" is every component; a "*" in a pattern also matches across folders. A pattern ending in "/*"
-# also keeps the files the mod creates right in that folder, which no archive ships.
+# also keeps the files the mod creates right in that folder, which no archive ships. Those of a
+# component named here stay, too, while it is out (made for an older patch) until its new file is here. Only files
+# a mod writes: of a copy installed by hand, an older one, the named files stay over the new release's.
 #   component              file (relative to the game folder)
 ADDON_STATE="
 *                       bin/x64/plugins/cyber_engine_tweaks/mods/*/db.sqlite3
 Cyber_Drift             bin/x64/plugins/cyber_engine_tweaks/mods/CyberDrift*/custom/*
-Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/*
-Vehicle_Customizer      bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCustomizerSVE/*
+Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/user_setting*.json
+Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/last_route.json
+Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/map*
+Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Import/*
+Vehicle_Customizer      bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCustomizerSVE/replacements.json
+Vehicle_Customizer      bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCustomizerSVE/modstatus.json
+Immersive_First_Person  bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/config.json
+Story_Quest_Fixes       bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/mod_user_settings.json
 Night_City_Traffic_Overhaul r6/scripts/NightCityTrafficOverhaul/NCTOmoddedVehicles.reds
 Night_City_Traffic_Overhaul r6/tweaks/NightCityTrafficOverhaul/YourCustomVehicles.yaml
 Sit_Anywhere            bin/x64/plugins/cyber_engine_tweaks/mods/sitAnywhere/config/config.json
 Mark_To_Sell            r6/input/MarkToSell.xml
+Canyon_Fixes            bin/x64/plugins/cyber_engine_tweaks/mods/CanyonFixes/config.json
+Minor_Activities_Quest_Fixes bin/x64/plugins/cyber_engine_tweaks/mods/minor_activities_quest_fixes/mod_user_settings.json
+Filter_Saves            bin/x64/plugins/cyber_engine_tweaks/mods/FilterSaves/settings.json
+Silent_Silencers        bin/x64/plugins/cyber_engine_tweaks/mods/SilentSilencersAndKnives/settings.json
+Unified_Mod_Settings    bin/x64/plugins/cyber_engine_tweaks/mods/UnifiedModSettings/*.json
+Cyber_Engine_Tweaks     bin/x64/plugins/cyber_engine_tweaks/bindings.json
+Mod_Settings            red4ext/plugins/mod_settings/user.ini
 "
 # Settings the script writes for co-op on every install and update (the player's other settings
 # stay): files a mod or its framework keeps, with values every partner should share, or keys moved
@@ -626,8 +645,7 @@ Mark_To_Sell            r6/input/MarkToSell.xml
 #   component        kind (ini/json/json-if-unset/xml)  path  section, object path or element name  key  value
 #   Loot Icons Extension: icons stay at full opacity while aiming or scanning (its default for scanning), as its
 #     aiming and scanning checks also run for partners' bodies (a partner aiming hid your icons). Immersive Audio Distance: story lines carry about as far as in
-#     the game, for partners further from the speaker. Night City Traffic Overhaul: its co-op-safe defaults
-#     pinned for everyone (the vanilla vehicle security; no modded cars or random passengers in traffic).
+#     the game, for partners further from the speaker.
 #   Cyber Engine Tweaks: its overlay key, when none is set yet (the first-launch popup): ` (tilde), which
 #     neither NightCoop nor any mod of the sets uses. Drive an Aerial Vehicle: its appearance key 5 moved to 9,
 #     as NightCoop's quickhack wheel uses 1-8. Always First Equip: its keys moved off F2 and F3, which NightCoop's
@@ -644,16 +662,12 @@ Mark_To_Sell            r6/input/MarkToSell.xml
 #   Story Quest Fixes: its bar fix in side quest sq031 off. On the quest fact NightCoop shares from the host, each
 #     game removes the first person its bar area lists, so a partner's game can remove someone the host still sees;
 #     the person standing in another at that bar stays, for everyone.
-#   Ferrari 458 Spider WBK: its roof key moved off O, Let There Be Flight's flight key while driving, to Home.
+#   Vehicle Core: the key for the roof of its cars (the Ferrari 458 Spider WBK) moved off O, Let There Be Flight's flight
+#     key while driving, to Home.
 ADDON_CONFIG="
 Loot_Icons_Extension        ini  red4ext/plugins/mod_settings/user.ini LootIconsExtension.LootIconsExtensionSSX fMS_ADSOpacity 100.0
 Loot_Icons_Extension        ini  red4ext/plugins/mod_settings/user.ini LootIconsExtension.LootIconsExtensionSSX fMS_ScannerOpacity 100.0
 Immersive_Audio_Distance    ini  red4ext/plugins/mod_settings/user.ini ImmersiveAudioDistance.IAD_Settings quest 200.0
-Night_City_Traffic_Overhaul ini  red4ext/plugins/mod_settings/user.ini NightCityTrafficOverhaul.Settings.NCTOSettings modEnabled true
-Night_City_Traffic_Overhaul ini  red4ext/plugins/mod_settings/user.ini NightCityTrafficOverhaul.Settings.NCTOSettings trafficHijackDifficulty VANILLA
-Night_City_Traffic_Overhaul ini  red4ext/plugins/mod_settings/user.ini NightCityTrafficOverhaul.Settings.NCTOSettings betterPanicReaction true
-Night_City_Traffic_Overhaul ini  red4ext/plugins/mod_settings/user.ini NightCityTrafficOverhaul.Settings.NCTOSettings autoDistributeModdedVehicles false
-Night_City_Traffic_Overhaul ini  red4ext/plugins/mod_settings/user.ini NightCityTrafficOverhaul.Settings.NCTOSettings autoSetRandomPassengers false
 Cyber_Engine_Tweaks         json-if-unset bin/x64/plugins/cyber_engine_tweaks/bindings.json /cet overlay_key 54043195528445952
 Drive_an_Aerial_Vehicle     json bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/user_setting_v3.json /common_keybind_table[name=toggle_appearance] key \"IK_9\"
 Always_First_Equip          ini  red4ext/plugins/mod_settings/user.ini AlwaysFirstEquip.FirstEquipConfig afeMainHotkey IK_F11
@@ -688,7 +702,7 @@ Silent_Silencers            json bin/x64/plugins/cyber_engine_tweaks/mods/Silent
 Silent_Silencers            json bin/x64/plugins/cyber_engine_tweaks/mods/SilentSilencersAndKnives/settings.json / secondsToDetect 0
 Sit_Anywhere                json bin/x64/plugins/cyber_engine_tweaks/mods/sitAnywhere/config/config.json / hideUI false
 Story_Quest_Fixes           json bin/x64/plugins/cyber_engine_tweaks/mods/anygoodname_cp77_story_quest_fixes/mod_user_settings.json / enable_sq031_01c_smack_striptease false
-Ferrari_458_Spider_WBK      ini  red4ext/plugins/mod_settings/user.ini SDH0.Ferrari458WBKSettings activationKey IK_Home
+Vehicle_Core                ini  red4ext/plugins/mod_settings/user.ini VehicleCore.Features.VehicleControlsSettings roofKey IK_Home
 "
 # Files of a mod that are not installed, for its default configuration in co-op (or data for a mod the set does
 # not have, which would leave a Cyber Engine Tweaks folder without a mod: entries for Dedka Car Dealership and Nova
@@ -708,7 +722,7 @@ Porsche_911_Dakar       r6/scripts/VehicleManufacturerFix.reds
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nightcoop-linux"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nightcoop-linux"   # the Nexus Mods API key (nexus-api-key)
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nightcoop-linux"
-# The working folder: the mods unpacked and staged, about 5 GB with both sets while the script runs. On
+# The working folder: the mods unpacked and staged, about 6 GB with both sets while the script runs. On
 # disk beside the downloads: /tmp is a RAM disk on SteamOS, CachyOS and Arch, often smaller than that.
 WORK_ROOT="${NIGHTCOOP_TMPDIR:-$CACHE_DIR/tmp}"
 WORK_NEW=()   # the folders made for it (outermost first): removed again at the end when empty
@@ -949,12 +963,14 @@ def game_label(fixed):
     return '%d.%d%s' % (major, minor, patch or '') if major else ''
 
 
-def cmd_gamever(path):
-    """patch name (2.31), product version string, file version (3.0.80.51928)."""
+def cmd_gamever(path, known=''):
+    """patch name (2.31), product version string, file version (3.0.80.51928).
+    known: "<file version>=<patch name>" of a build whose name is certain, whatever its product version reads."""
     fixed, _ = pe_info(path)
-    label = game_label(fixed) if fixed else ''
-    out(label or norm_game(pe_version(path, 'product')), pe_version(path, 'product'),
-        fixed_version(fixed, 'file') if fixed else '')
+    build = fixed_version(fixed, 'file') if fixed else ''
+    of, _, name = known.partition('=')
+    label = name if build and build == of else game_label(fixed) if fixed else ''
+    out(label or norm_game(pe_version(path, 'product')), pe_version(path, 'product'), build)
 
 
 def cmd_r4ok(r4ver, gamefile, table):
@@ -978,6 +994,14 @@ def cmd_pestr(path, key):
 
 def cmd_vge(a, b):
     sys.exit(0 if vcmp(a, b) >= 0 else 1)
+
+
+def cmd_older(*entries):
+    """Of entries "name=version=oldest", the names whose version is older than the oldest, one per line."""
+    for e in entries:
+        name, ver, oldest = e.split('=', 2)
+        if vcmp(ver, oldest) < 0:
+            out(name)
 
 
 def cmd_builtin(path):
@@ -1443,12 +1467,19 @@ def read_text(path):
         return fh.read()
 
 
-def write_text(path, text):
+def put(path, data):
+    """Replace a file of Steam's or of the prefix: with a power cut it is the old one or the new one, never empty or half."""
     tmp = path + '.nightcoop-tmp'
-    with open(tmp, 'w', encoding='utf-8', errors='surrogateescape') as fh:
-        fh.write(text)
+    with open(tmp, 'wb') as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
     shutil.copymode(path, tmp)
     os.replace(tmp, path)
+
+
+def write_text(path, text):
+    put(path, text.encode('utf-8', 'surrogateescape'))
 
 
 def cmd_lo_status(root, appid, dlls='winmm', args='', wrap=''):
@@ -1559,11 +1590,7 @@ def reg_load(path):
 
 
 def reg_save(path, lines):
-    tmp = path + '.nightcoop-tmp'
-    with open(tmp, 'wb') as fh:
-        fh.write('\n'.join(lines).encode('latin-1'))
-    shutil.copymode(path, tmp)
-    os.replace(tmp, path)
+    put(path, '\n'.join(lines).encode('latin-1'))
 
 
 def reg_find(lines, key, name):
@@ -1803,6 +1830,7 @@ PLUGIN_KEEP_DIRS = ('logs',)
 
 
 OTHERS = set()   # what tree_stale found of mods this script did not install
+HALF = '.nightcoop-tmp'   # a file while it is copied: renamed into place at the end, so that a cut-off copy never stands in for it
 
 
 def keep_match(rel, keeps):
@@ -1817,16 +1845,20 @@ def keep_match(rel, keeps):
 
 
 def tree_stale(mapping, game, prev, protect, refresh=''):
-    """Files to remove: those the previous install put in place that the new archive no
+    """Files to remove: those the previous installs (prev: their manifests, one a line) put in place that the new archive no
     longer has, and everything else in the plugin folder (refresh) apart from the user's
     servers.txt, hub.txt and logs, so that no file of an older build stays behind.
     A protected path ending in "/" protects everything below it. "clean:<path>" entries name
     the places of other mods (a folder "x/", or files "x/pattern"): what they hold goes too,
-    but for "keep:<path>" entries (keep_match), so that only this install's mods stay."""
+    but for "keep:<path>" entries (keep_match), so that only this install's mods stay.
+    "drop:<path>" names a folder of NightCoop's that the install leaves out: what it holds goes."""
     cleans = [p[6:].lower() for p in protect if p.startswith('clean:')]
     keeps = [p[5:].lower() for p in protect if p.startswith('keep:')]
-    protect = [p for p in protect if not p.startswith(('clean:', 'keep:'))]
+    drops = [p[5:] for p in protect if p.startswith('drop:')]
+    protect = [p for p in protect if not p.startswith(('clean:', 'keep:', 'drop:'))]
     current = {rel.lower() for _, rel in mapping} | {p.lower() for p in protect if not p.endswith('/')}
+    entries = [e for path in prev.split('\n') for e in read_manifest(path)]
+    current |= {rel.lower() + HALF for _, rel in mapping + entries}   # cmd_tree_sweep removes these
     folders = tuple(p.lower() for p in protect if p.endswith('/'))
     stale = []
 
@@ -1836,13 +1868,14 @@ def tree_stale(mapping, game, prev, protect, refresh=''):
                 and not r.lower().startswith(folders) and r not in stale:
             stale.append(r)
 
-    for st, rel in read_manifest(prev):
+    for st, rel in entries:
         if st in ('added', 'replaced', 'same'):
             p = ci_resolve(game, rel)
             if p:
                 add(p)
-    top = ci_resolve(game, refresh) if refresh else None
-    if top and os.path.isdir(top) and not os.path.islink(top):
+    for top in [ci_resolve(game, x) for x in [refresh] + drops if x]:
+        if not top or not os.path.isdir(top) or os.path.islink(top):
+            continue
         for dp, dns, fns in os.walk(top):
             dns[:] = sorted(d for d in dns if d.lower() not in PLUGIN_KEEP_DIRS)
             for fn in sorted(fns):
@@ -1906,33 +1939,71 @@ STATES = ('added', 'replaced', 'removed', 'same')
 
 
 def cmd_tree_plan(stage, game, prev, refresh, force, *protect):
-    _, _, ents = plan(stage, game, prev, protect, refresh, force == '1')
-    out(*[sum(1 for e in ents if e[0] == s) for s in STATES])
+    """The number of files of each state; the bytes the game folder grows by, at most, while they are copied, and those of
+    the backup; then the files that go."""
+    mapping, _, ents = plan(stage, game, prev, protect, refresh, force == '1')
+    new, had = {rel: os.path.getsize(src) for src, rel in mapping}, {}
+    for st, rel in ents:
+        if st in ('replaced', 'removed'):
+            had[rel] = os.lstat(os.path.join(game, rel)).st_size
+    copied = [rel for st, rel in ents if st in ('added', 'replaced')]
+    grow = sum(max(new[rel] - had.get(rel, 0), 0) for rel in copied) + max([new[rel] for rel in copied] or [0])
+    out(*[sum(1 for e in ents if e[0] == s) for s in STATES] + [grow, sum(had.values())])
     for st, rel in ents:
         if st == 'removed':
             out('other' if rel in OTHERS else 'stale', rel)
 
 
+def flush(path):
+    """What was written to the drive of this path is on it before the next step. Without that, a power cut can leave what came
+    later whole and what came earlier empty."""
+    import subprocess
+    try:
+        done = subprocess.run(['sync', '-f', path], stderr=subprocess.DEVNULL).returncode == 0
+    except OSError:
+        done = False
+    if not done:
+        os.sync()
+
+
+def cmd_tree_sweep(game, prev, *more):
+    """Remove what installs that were cut off (prev: their manifests, one a line) left half copied."""
+    for rel in {rel for path in prev.split('\n') for st, rel in read_manifest(path) if st != 'mkdir'} | set(more):
+        if os.path.isfile(os.path.join(game, rel) + HALF):
+            os.remove(os.path.join(game, rel) + HALF)
+
+
 def cmd_tree_apply(stage, game, bgame, manifest, prev, refresh, force, *protect):
+    cmd_tree_sweep(game, prev, *[rel for _, rel in tree_map(stage, game)])
     mapping, mk, ents = plan(stage, game, prev, protect, refresh, force == '1')
     for st, rel in ents:                      # 1. back up everything that will change
         if st in ('replaced', 'removed'):
             b = os.path.join(bgame, rel)
             os.makedirs(os.path.dirname(b), exist_ok=True)
             shutil.copy2(os.path.join(game, rel), b, follow_symlinks=False)
-    with open(manifest, 'w', encoding='utf-8', errors='surrogateescape') as fh:   # 2. record it
+    flush(os.path.dirname(manifest))          # the copies first: restore goes by the manifest, and would put empty ones back
+    with open(manifest + HALF, 'w', encoding='utf-8', errors='surrogateescape') as fh:   # 2. record it
         # v2 adds "same": a file that already matched, left alone and not backed up
         fh.write('# nightcoop-install manifest v2; paths are relative to the game folder\n')
         fh.writelines('mkdir\t%s\n' % d for d in mk)
         fh.writelines('%s\t%s\n' % e for e in ents)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(manifest + HALF, manifest)
+    flush(manifest)                           # then that: the game can be on another drive, which writes sooner
     same = {rel for st, rel in ents if st == 'same'}
     for src, rel in mapping:                  # 3. change it
         if rel in same:
             continue
         dst = os.path.join(game, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy2(src, dst + '.nightcoop-tmp')
-        os.replace(dst + '.nightcoop-tmp', dst)
+        try:
+            shutil.copy2(src, dst + HALF)
+            os.replace(dst + HALF, dst)
+        except BaseException:
+            if os.path.lexists(dst + HALF):
+                os.remove(dst + HALF)
+            raise
     for st, rel in ents:
         if st == 'removed':
             os.remove(os.path.join(game, rel))
@@ -1950,6 +2021,8 @@ def cmd_tree_restore(manifest, bgame, game):
     ents, missing = read_manifest(manifest), 0
     for st, rel in reversed(ents):
         dst = os.path.join(game, rel)
+        if st != 'mkdir' and os.path.isfile(dst + HALF):   # left by an install that was cut off
+            os.remove(dst + HALF)
         if st == 'added':
             if os.path.islink(dst) or os.path.isfile(dst):
                 os.remove(dst)
@@ -2096,7 +2169,7 @@ def nexus_name(fn, mod_id):
 
 
 def until_of(s):
-    """(patch, seconds) from "2.5=2026-12-08T11:11Z": a game patch a newer one replaced, and when that one
+    """(patch, seconds) from "2.51=2027-03-01T11:00Z": a game patch a newer one replaced, and when that one
     came out (UTC); ('', 0) for "-"."""
     if not s or s == '-':
         return '', 0
@@ -2112,10 +2185,11 @@ def nexus_rank(entries, mod_id, prefer, avoid, minver, until=('', 0)):
     comma-separated <avoid> words in its name, or older than <minver>, is never listed: when there
     is nothing else, the newest such is, as (path, version, "avoided" or "old", None); "~word" is
     never named (another component takes it). In the words "_" stands for a space. Each upload is
-    listed once. "-" means no word or version. "+@<upload time>" keeps only that upload, for a mod
-    whose files share one name. until: (patch, time) for a game patch a newer one replaced, and when that
-    one came out; a file uploaded after it is left out, as a build for the newer patch, unless the rule
-    takes only files named for the patch ("+(2.5)", for a mod that uploads a file per patch)."""
+    listed once, or once per size here, as one copy may have been cut off. "-" means no word or
+    version. "+@<upload time>" keeps only that upload, for a mod whose files share one name.
+    until: (patch, time) for a game patch a newer one replaced, and when that one came out; a file
+    uploaded after it is left out, as a build for the newer patch, unless the rule takes only files
+    named for the patch ("+(2.51)", for a mod that uploads a file per patch)."""
     pin = prefer.lstrip('+')[1:] if prefer.lstrip('+').startswith('@') else ''
     if pin:
         prefer = '+'
@@ -2147,9 +2221,10 @@ def nexus_rank(entries, mod_id, prefer, avoid, minver, until=('', 0)):
         else:
             found.append((1 if prefer and prefer in low else 0,) + key)
     ranked, seen = [], set()
-    for fav, t, _, p, ver, low in sorted(found, reverse=True):
-        if (t, ver, low) not in seen:
-            seen.add((t, ver, low))
+    for fav, t, mtime, p, ver, low in sorted(found, reverse=True):
+        upload = (t, ver, low, os.path.getsize(p) if mtime else 0)   # no time: a file on Nexus Mods, not here
+        if upload not in seen:
+            seen.add(upload)
             ranked.append((p, ver, 'preferred' if fav or not prefer else 'other', (fav, t)))
     if not found:
         for kind, keys in (('avoided', shunned), ('old', old)):
@@ -2356,12 +2431,14 @@ def cmd_nexus_pick(cache, work, mod_id, prefer, avoid, minver, until, *dirs):
         out('none', ranked[0][2] if ranked else 'gone' if lst.get('gone') else 'nothing', ranked[0][1] if ranked else '')
         return
     fid, ver, which, rank = ranked[0]
-    here = [e for e in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver, cut) if e[3]]
+    size = int(files[fid].get('size_in_bytes') or 0)
+    here = [e for e in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver, cut)
+            if e[3] and (e[3] != rank or os.path.getsize(e[0]) == (size or os.path.getsize(e[0])))]   # not a copy that was cut off
     if here and here[0][3] >= rank:
         out('have', here[0][0])
         return
     scan = re.search(r'/file/([0-9a-f]{64})', str(files[fid].get('external_virus_scan_url') or ''))
-    out('get', fid, files[fid]['file_name'], int(files[fid].get('size_in_bytes') or 0), ver, which, scan.group(1) if scan else '')
+    out('get', fid, files[fid]['file_name'], size, ver, which, scan.group(1) if scan else '')
 
 
 def cmd_nexus_link(base, appver, mod_id, file_id):
@@ -2547,13 +2624,13 @@ CMDS = {
     'cfg': cmd_cfg, 'redmods': cmd_redmods, 'roots': cmd_roots, 'split-roots': cmd_split_roots, 'modroot': cmd_modroot, 'nexus-find': cmd_nexus_find, 'keep-state': cmd_keep_state,
     'nexus-validate': cmd_nexus_validate, 'nexus-sync': cmd_nexus_sync, 'nexus-pick': cmd_nexus_pick,
     'nexus-link': cmd_nexus_link, 'nexus-verify': cmd_nexus_verify,
-    'pever': cmd_pever, 'gamever': cmd_gamever, 'r4ok': cmd_r4ok, 'pestr': cmd_pestr, 'vge': cmd_vge, 'builtin': cmd_builtin, 'pecrt': cmd_pecrt,
+    'pever': cmd_pever, 'gamever': cmd_gamever, 'r4ok': cmd_r4ok, 'pestr': cmd_pestr, 'vge': cmd_vge, 'older': cmd_older, 'builtin': cmd_builtin, 'pecrt': cmd_pecrt,
     'libs': cmd_libs, 'proton': cmd_proton, 'slr': cmd_slr,
     'ct-get': cmd_ct_get, 'ct-list': cmd_ct_list, 'ct-pick': cmd_ct_pick, 'ct-set': cmd_ct_set,
     'lo-status': cmd_lo_status, 'lo-set': cmd_lo_set, 'lo-merge': cmd_lo_merge, 'lo-uses': cmd_lo_uses,
     'pick': cmd_pick, 'reg-get': cmd_reg_get, 'reg-set': cmd_reg_set, 'reg-del': cmd_reg_del, 'wsrv': cmd_wsrv,
     'unzip': cmd_unzip, 'zipsize': cmd_zipsize, 'ncroot': cmd_ncroot, 'findci': cmd_findci, 'rmci': cmd_rmci, 'merge': cmd_merge,
-    'tree-plan': cmd_tree_plan, 'tree-apply': cmd_tree_apply, 'tree-restore': cmd_tree_restore,
+    'tree-plan': cmd_tree_plan, 'tree-apply': cmd_tree_apply, 'tree-restore': cmd_tree_restore, 'tree-sweep': cmd_tree_sweep,
 }
 if len(sys.argv) < 2 or sys.argv[1] not in CMDS:
     die('nightcoop helper: unknown command %r' % sys.argv[1:2])
@@ -2567,6 +2644,8 @@ except BrokenPipeError:   # the reader took what it needed, or the script ended 
     os.dup2(devnull, sys.stdout.fileno())
     os.dup2(devnull, sys.stderr.fileno())
     sys.exit(1)
+except OSError as e:   # a full disk, a card pulled out: said in a line, not with a traceback
+    die('  %s: %s' % (e.strerror or e, str(e.filename2 or e.filename or sys.argv[1]).replace(HALF, '')), 1)
 PY
 
 py()     { python3 -I -c "$PYHELPER" "$@"; }
@@ -2749,7 +2828,7 @@ locate_game() {
     ok "Steam ($STEAM_KIND client): $STEAM_ROOT"
     [ "$STEAM_KIND" = flatpak ] && info "Flatpak Steam: the files are reachable from outside the sandbox, so the install works the same way"
     ok "game folder: $GAME_DIR"
-    IFS=$'\x1f' read -r GAME_VER GAME_VER_ALT GAME_FILEVER < <(py gamever "$GAME_DIR/$GAME_EXE_REL") || true
+    IFS=$'\x1f' read -r GAME_VER GAME_VER_ALT GAME_FILEVER < <(py gamever "$GAME_DIR/$GAME_EXE_REL" "$MIN_GAME_FILEVER=$MIN_GAME_PATCH") || true
     GAME_VER="${GAME_VER:-$GAME_VER_ALT}"
     if [ -n "$GAME_VER" ]; then ok "game version: $GAME_VER${GAME_FILEVER:+ (Cyberpunk2077.exe $GAME_FILEVER)}"
     else warn "could not read the game version from Cyberpunk2077.exe"; fi
@@ -2855,7 +2934,7 @@ gp_problem() {   # why game-performance cannot start the game here (nothing when
     if [ "$STEAM_KIND" = flatpak ]; then echo "Flatpak Steam cannot run it"
     elif ! gp="$(have_tool game-performance)"; then echo "it is not installed"
     elif have_tool powerprofilesctl >/dev/null; then :
-    elif ! grep -q tlpctl "$gp" 2>/dev/null; then   # TLP's tlpctl came after cachyos-settings 1.4.1
+    elif ! grep -q tlpctl "$gp" 2>/dev/null; then   # TLP's tlpctl came with cachyos-settings 1.4.2
         echo "it needs powerprofilesctl (power-profiles-daemon), which is not installed"
     elif ! have_tool tlpctl >/dev/null; then
         echo "it needs powerprofilesctl (power-profiles-daemon) or tlpctl (TLP), and neither is installed"
@@ -2989,6 +3068,23 @@ reg_state() {   # reg_state [dlls] : ok | missing | noreg
     echo ok
 }
 r4_supported() { py r4ok "$1" "$GAME_FILEVER" "$RED4EXT_COMPAT"; }   # r4_supported <RED4ext version>
+r4_compat() {   # r4_compat [folder]: the RED4ext there (or in the game folder) is NightCoop's own build of it for this
+    # patch ("1.31.1+compat-2.51.<commit>...")
+    local f; f="$(findci "${1:-$GAME_DIR}" red4ext/RED4ext.dll 2>/dev/null)" || return 1
+    [ -n "$GAME_VER" ] && [[ "$(py pestr "$f" ProductVersion)." == *"+compat-$GAME_VER."* ]]
+}
+newer_game() { [ -n "$GAME_FILEVER" ] && ! ver_ge "${RED4EXT_COMPAT##*:}" "$GAME_FILEVER"; }   # a game patch newer than this script knows
+r4_instead() {   # r4_instead <installed> <bundled>: the release is not to be had. The installed one stays if it fits; without any
+    # add-on NightCoop's own build for this patch does (the frameworks need a newer one)
+    if [ -n "$1" ] && r4_supported "$1"; then
+        py rmci "$TMP/stage" "${RED4EXT_CORE[@]}"
+        R4_CHOICE=installed; R4_FINAL="$1"
+        ok "keeping the installed RED4ext $1, which supports this game"
+    elif [ -n "$2" ] && [ "${#SET_WANT[@]}" = 0 ] && [ -z "$SETS_RECORDED" ] && [ "${#ROOTS_REC[@]}" = 0 ] && r4_compat "$TMP/stage"; then
+        R4_CHOICE=bundled; R4_FINAL="$2"
+        ok "using RED4ext $2 from the NightCoop archive instead, its own build for game $GAME_VER"
+    else return 1; fi
+}
 r4_needed() {   # the RED4ext line this game needs, for messages
     local row best="" top=""
     for row in $RED4EXT_COMPAT; do
@@ -2999,7 +3095,7 @@ r4_needed() {   # the RED4ext line this game needs, for messages
     elif [ "$best" = "$top" ]; then echo "$best or newer"
     else echo "$best (newer releases need a newer game patch)"; fi
 }
-latest_backup() {   # newest backup that has not been restored yet (new or legacy layout)
+backups() {   # the backups that have not been restored yet (new or legacy layout), newest first
     local d
     for d in "$BACKUP_ROOT"/*/ "$HOME"/nightcoop-backup-*/; do
         d="${d%/}"
@@ -3011,7 +3107,20 @@ latest_backup() {   # newest backup that has not been restored yet (new or legac
             *) [ -d "$d/game" ] || continue ;;
         esac
         printf '%s\t%s\n' "$(basename "$d" | sed 's/^nightcoop-backup-//')" "$d"
-    done | sort -r | head -n1 | cut -f2
+    done | sort -r | cut -f2
+}
+latest_backup() { backups | sed -n 1p; }
+ended() {   # ended <backup>: its install came to its end (record_install), not cut off before; releases before 2.2 did not note it
+    grep -qE $'^(dll_sha256\t|script\t2\\.[01]\\.)' "$1/info.tsv" 2>/dev/null
+}
+prev_manifests() {   # the manifests of what this script has put in place: the last install's, and those before it back to the last
+    local d          # one that ended, as what an install that was cut off meant to remove may still be there
+    [ -n "$PREV_BACKUP" ] || return 0
+    while IFS= read -r d; do
+        [ -f "$d/manifest.tsv" ] || return 0
+        printf '%s\n' "$d/manifest.tsv"
+        if ended "$d"; then return 0; fi
+    done < <(backups)
 }
 wait_prefix_idle() {   # wait up to $1 s for the prefix's wineserver to exit
     local t="${1:-20}"
@@ -3035,6 +3144,7 @@ runtime_verdict() {   # runtime_verdict <version> <wanted> [kind]
 }
 
 # --------------------------------------------------------- install record ----
+flush() { sync -f "$@" 2>/dev/null || sync || true; }   # flush <path>...: what was written to their drives is on them before the next step (a power cut)
 # What the last install put in place, in $DATA_DIR/installed.tsv. The SHA-256 of
 # NightCoop.dll tells whether the plugin is still that build, not one copied in since.
 nc_dll() {   # the NightCoop.dll in the game folder, if any
@@ -3043,9 +3153,10 @@ nc_dll() {   # the NightCoop.dll in the game folder, if any
     find "$plugins" -maxdepth 2 -type f -iname nightcoop.dll 2>/dev/null | head -n1 || true
 }
 read_installed() {   # NC_RECORDED: the release on record; NC_INSTALLED: the same, while NightCoop.dll still matches;
-                     # SETS_RECORDED, ROOTS_REC and VERS_REC: the add-on sets on record, what they own, their releases
+                     # SETS_RECORDED, ROOTS_REC and VERS_REC: the add-on sets on record, what they own, their releases;
+                     # PATCH_REC: the game patch they were chosen for (records from before 4.0.0 do not say: an older one)
     local f="$DATA_DIR/installed.tsv" gd sha dll
-    NC_RECORDED="" NC_INSTALLED="" SETS_RECORDED="" ROOTS_REC=() VERS_REC=() STATE_REC=()
+    NC_RECORDED="" NC_INSTALLED="" SETS_RECORDED="" PATCH_REC="" ROOTS_REC=() VERS_REC=() STATE_REC=()
     [ -r "$f" ] || return 0
     NC_RECORDED="$(sed -n 's/^version\t//p' "$f")"
     gd="$(sed -n 's/^game_dir\t//p' "$f")"; sha="$(sed -n 's/^dll_sha256\t//p' "$f")"
@@ -3053,6 +3164,7 @@ read_installed() {   # NC_RECORDED: the release on record; NC_INSTALLED: the sam
     SETS_RECORDED="$(sed -n 's/^set\t//p' "$f" | tr '\n' ' ')"
     if grep -qx $'flight\t1' "$f" && [[ " $SETS_RECORDED " != *" flight "* ]]; then SETS_RECORDED="flight $SETS_RECORDED"; fi
     SETS_RECORDED="${SETS_RECORDED% }"
+    PATCH_REC="$(sed -n 's/^patch\t//p' "$f")"
     mapfile -t ROOTS_REC < <(sed -n -e 's/^root\t//p' -e 's/^flight_root\t//p' "$f")
     mapfile -t VERS_REC < <(sed -n -e 's/^ver\t//p' -e 's/^flight_ver\t//p' "$f")
     mapfile -t STATE_REC < <(sed -n 's/^state\t//p' "$f")
@@ -3066,22 +3178,25 @@ addon_record_lines() {   # addon_record_lines [recorded]: the add-ons as this ru
     local s
     if [ "${1:-}" = recorded ]; then
         for s in $SETS_RECORDED; do printf 'set\t%s\n' "$s"; done
+        if [ -n "$PATCH_REC" ]; then printf 'patch\t%s\n' "$PATCH_REC"; fi
         if [ "${#ROOTS_REC[@]}" -gt 0 ]; then printf 'root\t%s\n' "${ROOTS_REC[@]}"; fi
         if [ "${#VERS_REC[@]}" -gt 0 ]; then printf 'ver\t%s\n' "${VERS_REC[@]}"; fi
         if [ "${#STATE_REC[@]}" -gt 0 ]; then printf 'state\t%s\n' "${STATE_REC[@]}"; fi
         return 0
     fi
     for s in $SETS_ON; do printf 'set\t%s\n' "$s"; done
+    if [ -n "$ADDON_PATCH" ]; then printf 'patch\t%s\n' "$ADDON_PATCH"; fi
     if [ "${#ADDON_ROOTS[@]}" -gt 0 ]; then printf 'root\t%s\n' "${ADDON_ROOTS[@]}"; fi
     if [ "${#ADDON_VERS[@]}" -gt 0 ]; then printf 'ver\t%s\n' "${ADDON_VERS[@]}"; fi
     if [ "${#ADDON_STATE_NEW[@]}" -gt 0 ]; then printf 'state\t%s\n' "${ADDON_STATE_NEW[@]}"; fi
 }
 write_record() {   # write_record <version> <protocol> <games> <red4ext> <backup> <dll sha256> <add-on lines>
-    mkdir -p "$DATA_DIR"
+    local f="$DATA_DIR/installed.tsv"; mkdir -p "$DATA_DIR"
     { printf 'version\t%s\nprotocol\t%s\ngame\t%s\nred4ext\t%s\ninstalled\t%s\nbackup\t%s\ngame_dir\t%s\ndll_sha256\t%s\n' \
           "${1:-unknown}" "$2" "$3" "$4" "$(date -Is)" "$5" "$GAME_DIR" "$6"
       if [ -n "$7" ]; then printf '%s\n' "$7"; fi
-    } > "$DATA_DIR/installed.tsv"
+    } > "$f.part"
+    flush "$f.part"; mv -f -- "$f.part" "$f"; flush "$f"
 }
 record_install() {   # record_install <version> <protocol> <games> <red4ext> <backup or "">: what is in place now
     local dll sha="" fl
@@ -3090,17 +3205,18 @@ record_install() {   # record_install <version> <protocol> <games> <red4ext> <ba
     write_record "$1" "$2" "$3" "$4" "$5" "$sha" "$fl"
     # the backup keeps it too, for the record to go back to when a later install is undone
     if [ -n "$5" ] && [ -f "$5/info.tsv" ]; then
-        { printf 'dll_sha256\t%s\n' "$sha"; if [ -n "$fl" ]; then printf '%s\n' "$fl"; fi; } >> "$5/info.tsv"
+        { printf 'dll_sha256\t%s\n' "$sha"; if [ -n "$fl" ]; then printf '%s\n' "$fl"; fi; } >> "$5/info.tsv"; flush "$5/info.tsv"
     fi
-    NC_RECORDED="${1:-unknown}" NC_INSTALLED="${1:-unknown}" SETS_RECORDED="$SETS_ON"
+    NC_RECORDED="${1:-unknown}" NC_INSTALLED="${1:-unknown}" SETS_RECORDED="$SETS_ON" PATCH_REC="$ADDON_PATCH"
     ROOTS_REC=("${ADDON_ROOTS[@]}") VERS_REC=("${ADDON_VERS[@]}") STATE_REC=("${ADDON_STATE_NEW[@]}")
 }
-rerecord() {   # after a restore: the record describes the newest install still in place, if any
-    local b; b="$(latest_backup)"
+rerecord() {   # after a restore: the record describes the newest install still in place that came to its end, if any
+    local b d; b="$(latest_backup)"
+    while IFS= read -r d; do if ended "$d"; then b="$d"; break; fi; done < <(backups)
     if [ -n "$b" ] && [ -f "$b/info.tsv" ]; then
         write_record "$(sed -n 's/^nightcoop\t//p' "$b/info.tsv")" "" "" "$(sed -n 's/^red4ext\t//p' "$b/info.tsv")" "$b" \
             "$(sed -n 's/^dll_sha256\t//p' "$b/info.tsv" | tail -n1)" \
-            "$(grep -E $'^(set|root|ver|state|flight|flight_root|flight_ver)\t' "$b/info.tsv" || true)"
+            "$(grep -E $'^(set|patch|root|ver|state|flight|flight_root|flight_ver)\t' "$b/info.tsv" || true)"
     else
         rm -f "$DATA_DIR/installed.tsv"
     fi
@@ -3122,6 +3238,7 @@ do_check() {
     v="$(red4ext_core_version "$GAME_DIR")"
     if [ -n "$v" ]; then
         if r4_supported "$v"; then row "RED4ext" "$v (supports game ${GAME_VER:-?})"
+        elif r4_compat; then row "RED4ext" "$v, NightCoop's own build of it for game $GAME_VER"
         else row "RED4ext" "$v (DOES NOT support game ${GAME_VER:-?}; needs $(r4_needed); run install again)"; fi
     elif findci "$GAME_DIR" red4ext/RED4ext.dll >/dev/null 2>&1; then row "RED4ext" "RED4ext.dll present but bin/x64/winmm.dll (its loader) is missing"
     else row "RED4ext" "not installed"; fi
@@ -3201,10 +3318,42 @@ do_check() {
     log=""; [ -n "$plugins" ] && log="$(newest "$plugins" 3 '*.log')"
     [ -n "$log" ] && row "crash/hang logs" "${log#"$GAME_DIR"/}"
     f="$(latest_backup)"; [ -n "$f" ] && row "latest backup" "$f"
+    if [ -n "$f" ] && [ -f "$f/manifest.tsv" ] && ! ended "$f" && [ "$MODE" = check ]; then warn "the last install was cut off before its end: run '$0 update', which finishes it"; fi
     return 0
 }
 
 # ------------------------------------------------------- restore/uninstall ----
+ASIDE=""   # where the player's settings files are copied to before an install is undone
+settings_aside() {   # settings_aside <backup>: copy the files in which the mods of the sets keep settings (ADDON_STATE) into
+    # <backup>/settings, but for those still as the mod shipped them. The first copy counts, should this have to run twice
+    local e c p h fresh=(); local -A shipped=()
+    ASIDE="$1/settings"
+    for e in "${STATE_REC[@]}"; do IFS=$'\t' read -r c p h <<<"$e"; shipped["${p,,}"]="$h"; done
+    while IFS= read -r e; do
+        if [ -e "$ASIDE/$e" ] || [ "$(sha256sum < "$GAME_DIR/$e" | cut -d' ' -f1)" = "${shipped["${e,,}"]:-}" ]; then continue; fi
+        if ! { mkdir -p "$ASIDE/$(dirname "$e")" && cp -p -- "$GAME_DIR/$e" "$ASIDE/$e.part"; }; then
+            for e in "$e" "${fresh[@]}"; do rm -f -- "$ASIDE/$e.part"; done
+            fail "your mods' settings could not be copied into $ASIDE (see above), so nothing was undone. Make room there, then run this again"
+        fi
+        fresh+=("$e")
+    done < <(state_paths)
+    if [ "${#fresh[@]}" = 0 ]; then return 0; fi
+    flush "$ASIDE"   # whole before they get their names, as the first copy counts
+    for e in "${fresh[@]}"; do mv -f -- "$ASIDE/$e.part" "$ASIDE/$e"; done
+    flush "$ASIDE"
+}
+settings_note() {   # after that: those the game folder still has as they were need no copy; the others are named
+    local e n=0
+    if [ -z "$ASIDE" ] || [ ! -d "$ASIDE" ]; then return 0; fi
+    while IFS= read -r e; do
+        if cmp -s "$ASIDE/$e" "$GAME_DIR/$e"; then rm -f -- "$ASIDE/$e"; else n=$((n + 1)); fi
+    done < <(cd "$ASIDE" && find . -type f -printf '%P\n')
+    find "$ASIDE" -depth -type d -empty -delete
+    if [ "$n" -gt 0 ]; then
+        info "Your mods' settings, as they were ($n files), are kept in $ASIDE:"
+        info "to have them back, copy what is in that folder into the game folder once the mods are installed again."
+    fi
+}
 restore_one() {   # restore_one <backup dir>
     local b="$1" missing left had key name prev
     bold "Restoring from $b"
@@ -3213,16 +3362,19 @@ restore_one() {   # restore_one <backup dir>
         [ -z "$recorded" ] || [ "$recorded" = "$GAME_DIR" ] || warn "this backup was made for $recorded; restoring into $GAME_DIR"
     fi
     if [ -f "$b/manifest.tsv" ]; then
+        [ -n "$ASIDE" ] || settings_aside "$b"
         IFS=$'\x1f' read -r missing left < <(py tree-restore "$b/manifest.tsv" "$b/game" "$GAME_DIR") \
-            || fail "restoring the game folder from $b failed"
+            || fail "restoring the game folder from $b failed (see above). Run this again once that is solved: it starts over"
         ok "game folder restored"
         [ "${missing:-0}" = 0 ] || warn "$missing backed-up file(s) were missing from the backup"
         [ -z "$left" ] || info "left in place because they now hold other files (logs, other mods): $left"
     elif [ -d "$b/game" ] && [[ "$(basename "$b")" == nightcoop-backup-* ]]; then   # backup made by the 1.x (Bazzite) script
+        settings_aside "$b"
         if [ -f "$b/game/bin/x64/winmm.dll" ]; then cp -a "$b/game/bin/x64/winmm.dll" "$GAME_DIR/bin/x64/winmm.dll"; else rm -f "$GAME_DIR/bin/x64/winmm.dll"; fi
         rm -rf "$GAME_DIR/red4ext"
         if [ -d "$b/game/red4ext" ]; then cp -a "$b/game/red4ext" "$GAME_DIR/red4ext"; fi
         ok "game folder restored (backup from the earlier script)"
+    else fail "$b is not complete: its install stopped before it changed anything, so there is nothing to undo"
     fi
     if [ -n "$COMPAT" ] && [ -d "$b/prefix-runtime" ] && [ -n "$(ls -A "$b/prefix-runtime" 2>/dev/null)" ]; then
         cp -a "$b/prefix-runtime/." "$SYS32/"
@@ -3235,7 +3387,19 @@ restore_one() {   # restore_one <backup dir>
         done < "$b/registry.tsv"
         ok "prefix registry override restored"
     fi
-    date -Is > "$b/RESTORED"
+    flush "$GAME_DIR" ${COMPAT:+"$COMPAT"}; date -Is > "$b/RESTORED"; flush "$b/RESTORED"
+}
+
+old_note() {   # old_note <what to do>: after a restore, what is back in the game folder may be for an older game patch
+    local v e list=()
+    if game_too_old; then return 0; fi
+    v="$(red4ext_core_version "$GAME_DIR")"
+    if [ -n "$v" ] && ! r4_supported "$v" && ! r4_compat; then list+=("RED4ext $v"); fi
+    old_parts any
+    for e in $TOO_OLD; do list+=("$(name_of "$e")"); done
+    [ "${#list[@]}" -gt 0 ] || return 0
+    warn "back in place, but made for an older game patch: $(listing "${list[@]}")"
+    info "Game ${GAME_VER:-?} can end while it starts with them: $1"
 }
 
 do_restore() {
@@ -3248,7 +3412,13 @@ do_restore() {
     restore_one "$b"
     # the game folder is back to the install before this one; an older backup restored
     # out of turn leaves it in no recorded state
-    if [ "$b" = "$latest" ]; then rerecord; else rm -f "$DATA_DIR/installed.tsv"; fi
+    if [ "$b" = "$latest" ]; then rerecord; else rm -f "$DATA_DIR/installed.tsv"; read_installed; fi
+    b="$(latest_backup)"
+    if [ -n "$b" ] && [ -f "$b/manifest.tsv" ] && ! ended "$b"; then
+        warn "the install before this one was cut off, and its part of the files is in place again: run '$0 restore' once more to undo that too, or '$0 update' to finish it"
+    fi
+    old_note "run '$0' before you play."
+    settings_note
     info "Steam's launch options and Proton choice were not changed; adjust them under Properties if you wish."
 }
 
@@ -3258,17 +3428,19 @@ do_uninstall() {
     [ -n "$(latest_backup)" ] || fail "nothing to uninstall: no install backups in $BACKUP_ROOT"
     confirm "Undo every NightCoop install made by this script, newest first?" || { info "aborted"; exit 1; }
     while b="$(latest_backup)" && [ -n "$b" ]; do restore_one "$b"; n=$((n + 1)); done
-    rm -f "$DATA_DIR/installed.tsv"
+    rm -f "$DATA_DIR/installed.tsv"; read_installed
     echo
     ok "$n install(s) undone; backups (and any save copies) remain in $BACKUP_ROOT"
+    old_note "update or delete them before you play."
+    settings_note
     info "Steam's launch options and Proton choice were not changed; adjust them under Properties if you wish."
 }
 
 # ---------------------------------------------------------------- install ----
 NC_STATUS="" NC_VER="" NC_URL="" NC_SHA="" NC_GAMES="" NC_PROTO="" NC_R4="" NC_MATCHED="" NC_YANKED="" NC_PRESENT=""
-PLAN_ADDED=0 PLAN_REPLACED=0 PLAN_REMOVED=0 PLAN_SAME=0 PLAN_STALE=() PLAN_OTHER=() FILES_CHANGE=0 PREFIX_CHANGE=0 STEAM_CHANGE=0 SAVE_AUTO=""
-SETS_ON="" SETS_DROPPED="" ADDON_ROOTS=() ADDON_VERS=() ADDON_STATE_NEW=() ADDON_PLAN=() ADDON_KEEP=() ADDON_DROP=() ADDON_GONE=() ADDON_NOPL=() ADDON_MISSING=() ADDON_FAILED=() ADDON_HAVE=" " ADDON_USED=" " PROTECT=()
-NC_ROOT="" NC_DLL_REL="" NC_PLUGIN_DIR="" R4_CHOICE="" R4_FINAL="" RT_WANT="" RT_TARGET="" RV="" RK="" NEED_RT=0
+PLAN_ADDED=0 PLAN_REPLACED=0 PLAN_REMOVED=0 PLAN_SAME=0 PLAN_GROW=0 PLAN_KEEP=0 ROOM_HOME=0 PREV_MANIFESTS="" PLAN_STALE=() PLAN_OTHER=() FILES_CHANGE=0 PREFIX_CHANGE=0 STEAM_CHANGE=0 SAVE_AUTO=""
+CUT_SETS="" SETS_ON="" ADDON_PATCH="" ADDON_ROOTS=() ADDON_VERS=() ADDON_STATE_NEW=() ADDON_PLAN=() ADDON_KEEP=() ADDON_DROP=() ADDON_GONE=() ADDON_NOPL=() ADDON_MISSING=() ADDON_FAILED=() ADDON_OLD=() ADDON_HAVE=" " ADDON_USED=" " TOO_OLD=" " TAKEN=" " PROTECT=()
+NC_ROOT="" NC_DLL_REL="" NC_PLUGIN_DIR="" NC_PORT="r6/scripts/NightCoopFlight" R4_CHOICE="" R4_FINAL="" RT_WANT="" RT_TARGET="" RV="" RK="" NEED_RT=0
 VCREDIST_VER="" REG_STATE="" LO_STATE="" LO_VALUE="" LO_WINMM="" RESTART_STEAM=0 DLLS="winmm"
 WRAP="" GP_WANT="" GP_WHY="" GP_USED=0 MH_WHY="" MH_MISSING="" MH_USED=0 MH_WRAPPER=0 RM_USED=0 RM_WANT="" RM_MODS=0
 TOOL_NAME="" TOOL_DIR="" TOOL_REASON="" TOOL_LABEL="" TOOL_STATE="none"
@@ -3339,15 +3511,27 @@ step_stage() {
     IFS=$'\x1f' read -r NC_ROOT NC_DLL_REL < <(py ncroot "$TMP/nc") \
         || fail "the archive has no red4ext/plugins/<name>/NightCoop.dll; is it a NightCoop release?"
     find "$NC_ROOT" -mindepth 1 -maxdepth 1 -type d ! -name __MACOSX -exec cp -a {} "$TMP/stage/" \;
-    local skipped; skipped="$(find "$NC_ROOT" -mindepth 1 -maxdepth 1 -type f -printf '%f ' || true)"
+    local skipped port; skipped="$(find "$NC_ROOT" -mindepth 1 -maxdepth 1 -type f -printf '%f ' || true)"
     NC_PLUGIN_DIR="$(dirname "$NC_DLL_REL")"
+    port="$(findci "$TMP/stage" "$NC_PORT" 2>/dev/null || true)"
+    if [ -n "$port" ]; then mv -- "$port" "$TMP/port"; fi
     ok "archive holds $(find "$TMP/stage" -type f | wc -l) files for the game folder, plugin $NC_DLL_REL"
     [ -z "$skipped" ] || info "top-level documents left out of the game folder: $skipped"
+    # NightCoop's co-op port of Let There Be Flight stays out: it reads members of the scripts of 0.3, which closes game
+    # 2.51 while it starts. 0.4 removed them, so the port does not compile beside it, and one script that does not
+    # compile stops every mod's, NightCoop's included. (Without Let There Be Flight it compiles to nothing.)
+    if [ -z "$port" ]; then return 0; fi
+    # (grep -c reads to the end: with -q, sed would be stopped early, and find would say so)
+    if [ "$(find "$TMP/port" -type f -iname '*.reds' -exec sed 's://.*::' {} + | grep -cE 'audioUpdate|UpdateAudioParams|UpdateDynamic')" != 0 ]; then
+        info "left out: NightCoop's port of Let There Be Flight 0.3 ($NC_PORT), which beside 0.4, the first for game 2.51, would stop every script from compiling"
+    else
+        info "left out: NightCoop's port of Let There Be Flight ($NC_PORT), which has changed since this script was made; look for a newer nightcoop-linux"
+    fi
 }
 
 step_red4ext() {
     bold "RED4ext"
-    local inst bundled rel_ver="$RED4EXT_VER" src r4dir="$TMP/r4" c v
+    local inst bundled rel_ver="$RED4EXT_VER" src r4dir="$TMP/r4" c d v name="red4ext-$RED4EXT_VER.zip" cache="$CACHE_DIR/red4ext"
     inst="$(red4ext_core_version "$GAME_DIR")"
     bundled="$(red4ext_core_version "$TMP/stage")"
     if [ -n "$RED4EXT_ZIP" ]; then   # a local archive may hold a different release than the pinned one
@@ -3367,11 +3551,14 @@ step_red4ext() {
             R4_CHOICE="$c"; R4_FINAL="$v"
         fi
     done
-    if [ -z "$R4_CHOICE" ]; then   # e.g. a game patch newer than this script knows
+    if newer_game && [ -n "$bundled" ] && [ -z "$RED4EXT_ZIP" ]; then   # a patch newer than this script knows: the
+        R4_CHOICE=bundled; R4_FINAL="$bundled"   # RED4ext NightCoop bundles is made for it, whatever its number
+        info "game ${GAME_VER:-?} is newer than this script knows: it gets the RED4ext that NightCoop bundles for it"
+    elif [ -z "$R4_CHOICE" ]; then
         if [ -n "$bundled" ]; then R4_CHOICE=bundled; R4_FINAL="$bundled"; else R4_CHOICE=release; R4_FINAL="$rel_ver"; fi
         warn "no RED4ext at hand is known to support game ${GAME_VER:-?}; using $R4_FINAL"
     fi
-    if [ -n "$inst" ] && ! r4_supported "$inst"; then
+    if [ -n "$inst" ] && ! r4_supported "$inst" && ! r4_compat; then
         warn "the installed RED4ext $inst does not support game ${GAME_VER:-?} (NightCoop would not load); it will be replaced"
     fi
     case "$R4_CHOICE" in
@@ -3383,21 +3570,31 @@ step_red4ext() {
         release)
             if [ -n "$RED4EXT_ZIP" ]; then
                 src="$RED4EXT_ZIP"
-            elif [ "$NO_GITHUB" = 1 ]; then   # a copy downloaded in a browser, with the pinned SHA-256
-                src=""
-                for d in "${NEXUS_DIRS[@]}"; do
-                    if [ -f "$d/red4ext-$RED4EXT_VER.zip" ] && sha_check "$d/red4ext-$RED4EXT_VER.zip" "$RED4EXT_SHA"; then src="$d/red4ext-$RED4EXT_VER.zip"; break; fi
-                done
-                [ -n "$src" ] || fail "--no-github-downloads: download $RED4EXT_URL in a browser into $(listing "${NEXUS_DIRS[@]}") and run this again (or pass --red4ext-zip FILE)"
-                mkdir -p "$r4dir"; py unzip "$src" "$r4dir" || fail "could not unpack $src"
-                [ -n "$(red4ext_core_version "$r4dir")" ] || fail "unexpected RED4ext archive layout"
             else
-                src="$TMP/red4ext-$RED4EXT_VER.zip"
-                download "$RED4EXT_URL" "$src" || fail "download failed: $RED4EXT_URL"
+                src=""   # a copy at hand, with the pinned SHA-256: an earlier run's, or one downloaded in a browser
+                for d in "$cache" "${NEXUS_DIRS[@]}"; do
+                    if [ -f "$d/$name" ] && sha_check "$d/$name" "$RED4EXT_SHA"; then src="$d/$name"; break; fi
+                done
+                if [ -z "$src" ] && [ "$NO_GITHUB" = 1 ]; then
+                    if r4_instead "$inst" "$bundled"; then return 0; fi
+                    fail "--no-github-downloads: download $RED4EXT_URL in a browser into $(listing "${NEXUS_DIRS[@]}") and run this again (or pass --red4ext-zip FILE)"
+                elif [ -z "$src" ]; then
+                    src="$TMP/$name"
+                    if ! download "$RED4EXT_URL" "$src"; then
+                        warn "RED4ext $RED4EXT_VER could not be downloaded from GitHub"
+                        if r4_instead "$inst" "$bundled"; then return 0; fi
+                        fail "run this again later, or download $RED4EXT_URL in a browser into $(listing "${NEXUS_DIRS[@]}") first"
+                    fi
+                fi
                 mkdir -p "$r4dir"; py unzip "$src" "$r4dir" || fail "could not unpack $src"
                 [ -n "$(red4ext_core_version "$r4dir")" ] || fail "unexpected RED4ext archive layout"
             fi
-            if sha_check "$src" "$RED4EXT_SHA"; then ok "RED4ext $rel_ver archive verified (SHA-256)"
+            if sha_check "$src" "$RED4EXT_SHA"; then
+                ok "RED4ext $rel_ver archive verified (SHA-256)"
+                if [ "$DRY_RUN" != 1 ] && [ "$(dirname "$src")" != "$cache" ] && mkdir -p "$cache"; then   # kept for the next run, in
+                    find "$cache" -mindepth 1 -maxdepth 1 -type f ! -name "$name" -delete 2>/dev/null || true   # place of an older one
+                    cp "$src" "$cache/$name.part" && mv -f "$cache/$name.part" "$cache/$name" || true
+                fi
             elif [ -n "$RED4EXT_ZIP" ] && [ "$(py vge "$rel_ver" "$RED4EXT_VER" && py vge "$RED4EXT_VER" "$rel_ver" && echo same)" != same ]; then
                 warn "RED4ext $rel_ver from $RED4EXT_ZIP cannot be verified (only $RED4EXT_VER is pinned)"
             else fail "SHA-256 mismatch for $src (expected $RED4EXT_SHA)"; fi
@@ -3443,6 +3640,35 @@ needs_pl() { [[ " $(needs_of "$1") " == *" Phantom_Liberty "* ]]; }
 recorded_roots() {   # recorded_roots <component>: what the last install put in place for it
     local e; for e in "${ROOTS_REC[@]}"; do if [ "${e%%$'\t'*}" = "$1" ]; then echo "${e#*$'\t'}"; fi; done
 }
+min_of() { local e; for e in $FRAMEWORK_MIN; do if [ "${e%%:*}" = "$1" ]; then echo "${e#*:}"; fi; done; }   # min_of <framework>: its first release for the patch
+old_parts() {   # TOO_OLD: the components the last install put in place for an older game patch: a framework before its first
+    # release for this one (FRAMEWORK_MIN), a Nexus mod before the oldest known to work with it (the table's version), or
+    # one that uploads a file per patch, at times with the same version ("+(2.51)"), put in place for another patch.
+    # old_parts any: the frameworks in the game folder that nobody recorded as well
+    local comp patch probe ver src v min e list=() other=" "
+    local -A put=() got=()
+    for e in "${ROOTS_REC[@]}"; do put["${e%%$'\t'*}"]=1; done
+    for e in "${VERS_REC[@]}"; do IFS=$'\t' read -r comp v _ <<<"$e"; got["$comp"]="$v"; done
+    while read -r comp patch _ _ _ probe ver src _; do
+        [ -n "${put["$comp"]:-}" ] || { [ "${1:-}" = any ] && [[ "$src" != nexus:* ]]; } || continue
+        if [[ "$src" == nexus:*":+($patch)"* ]] && [ "$PATCH_REC" != "$patch" ]; then other+="$comp "; continue; fi
+        if [[ "$src" == nexus:* ]]; then min="$ver" v="${got["$comp"]:-}"
+        else
+            min="$(min_of "$comp")" v=""
+            e="$(findci "$GAME_DIR" "$probe" 2>/dev/null || true)"; [ -z "$e" ] || v="$(release_of "$comp" "$e")"
+        fi
+        if [ -n "$min" ] && [ -n "$v" ]; then list+=("$comp=$v=$min"); fi
+    done < <(addon_lines)
+    TOO_OLD=" "; [ "${#list[@]}" = 0 ] || TOO_OLD+="$(py older "${list[@]}" | tr '\n' ' ')"
+    TOO_OLD+="${other# }"
+}
+ends_newer() {   # on a game patch newer than the table knows: what the add-ons in place can do, and the way out
+    echo "a framework made for an older game patch can end game ${GAME_VER:-?} while it starts: if it does, run '$0 uninstall' (it keeps a copy of your mods' settings) until a newer nightcoop-linux is out"
+}
+with_release() {   # with_release <component>: its name for people, with the release on record
+    local e c v; for e in "${VERS_REC[@]}"; do IFS=$'\t' read -r c v _ <<<"$e"; if [ "$c" = "$1" ]; then echo "$(name_of "$1") $v"; return 0; fi; done
+    name_of "$1"
+}
 present_root() {   # present_root <component>: the first of its recorded files or folders still in the game folder
     local r d; while IFS= read -r r; do d="$(findci "$GAME_DIR" "${r%/}" 2>/dev/null || true)"; if [ -n "$d" ]; then echo "$d"; return 0; fi; done < <(recorded_roots "$1")
 }
@@ -3468,9 +3694,54 @@ keep_recorded() {   # keep_recorded <component>: leave it as the last install pu
     local r e roots=()
     while IFS= read -r r; do roots+=("$r"); ADDON_ROOTS+=("$1"$'\t'"$r"); done < <(recorded_roots "$1")
     restage "${roots[@]}"
+    if [ "$1" = GEAR ]; then gear_props "$TMP/stage"; fi   # a copy from before 4.0.0 lacks the line
     for e in "${VERS_REC[@]}"; do if [ "${e%%$'\t'*}" = "$1" ]; then ADDON_VERS+=("$e"); fi; done
     for e in "${STATE_REC[@]}"; do if [ "${e%%$'\t'*}" = "$1" ]; then ADDON_STATE_NEW+=("$e"); fi; done
     ADDON_HAVE+="$1 "
+}
+leave_out() {   # leave_out <component>: it is not put in place this time. What an earlier install put in place for it goes
+    # (into the backup); what the player set in it stays for its return: its settings files (ADDON_STATE) in the game
+    # folder, and on record its release and the copies of them it shipped
+    local e known=0
+    if [ -n "$(recorded_roots "$1")" ]; then ADDON_OLD+=("$(with_release "$1")"); TAKEN+="$1 "; fi
+    for e in "${VERS_REC[@]}"; do if [ "${e%%$'\t'*}" = "$1" ]; then ADDON_VERS+=("$e"); known=1; fi; done
+    [ "$known" = 1 ] || return 0   # this script never installed it
+    for e in "${STATE_REC[@]}"; do if [ "${e%%$'\t'*}" = "$1" ]; then ADDON_STATE_NEW+=("$e"); fi; done
+    keep_settings "$1"
+}
+state_paths() {   # state_paths [component]: the settings files (ADDON_STATE) in the game folder, of one component or of all
+    local c p args=()
+    while read -r c p; do
+        if [ -n "$c" ] && [ "$c" != "*" ] && [ "$c" = "${1:-$c}" ]; then args+=(-o -ipath "./$p"); fi
+    done <<<"$ADDON_STATE"
+    [ "${#args[@]}" -gt 0 ] || return 0
+    (cd "$GAME_DIR" && find . -type f \( "${args[@]:1}" \) -printf '%P\n' 2>/dev/null || true)
+}
+keep_settings() {   # keep_settings <component>: its settings files in the game folder are not removed as stale
+    local e; while IFS= read -r e; do PROTECT+=("$e"); done < <(state_paths "$1")
+}
+kept_notes() {   # --keep-other-mods: what was installed by hand and does not go with this game patch, or with the mod set
+    local comp probe f v min old=()
+    while read -r comp _ _ _ _ probe _; do
+        min="$(min_of "$comp")"
+        if [ -z "$min" ] || [[ "$ADDON_HAVE" == *" $comp "* ]] || [ -n "$(recorded_roots "$comp")" ]; then continue; fi
+        f="$(findci "$GAME_DIR" "$probe" 2>/dev/null || true)"; [ -n "$f" ] || continue
+        v="$(pever "$f" | cut -d. -f1-3)"
+        if [ -n "$v" ] && ! ver_ge "$v" "$min"; then old+=("$(name_of "$comp") $v"); fi
+    done < <(addon_lines)
+    if [ "${#old[@]}" -gt 0 ]; then
+        warn "$(listing_and "${old[@]}"), which this script did not install, $([ "${#old[@]}" = 1 ] && echo "is" || echo "are") for an older game patch and can end game ${GAME_VER:-?} while it starts: update or delete $([ "${#old[@]}" = 1 ] && echo "it" || echo "them")"
+    fi
+    if in_sets_on mods && findci "$GAME_DIR" r6/scripts/GarageCore >/dev/null 2>&1; then
+        warn "Garage 1 (r6/scripts/GarageCore), which this script did not install, stops every script from compiling beside the set's Vehicle Core 2: update or delete it"
+    fi
+}
+gear_props() {   # gear_props <folder with its files>: GEAR's file for ArchiveXL does not say which parts of V its patches change
+    # (props), and ArchiveXL 1.29 skips such a patch, where 1.28 took it as all of them. So all are named here: without
+    # them its weapons would not show on V. A file that names them (a later release) stays as it is
+    local f; f="$(findci "$1" archive/pc/mod/GEAR.archive.xl 2>/dev/null || true)"
+    if [ -z "$f" ] || grep -q 'props:' "$f"; then return 0; fi
+    sed -i 's/^\( *\)targets:\(\r\{0,1\}\)$/\1props: [ appearances, entity, components, resolvedDependencies, visualTags ]\2\n&/' "$f"
 }
 state_files() {   # state_files <component> <its unpacked files>: the player keeps the files the mod writes to
     local c p e pats=()
@@ -3481,11 +3752,16 @@ state_files() {   # state_files <component> <its unpacked files>: the player kee
     while IFS=$'\x1f' read -r p e; do
         if [ -n "$p" ]; then ADDON_STATE_NEW+=("$1"$'\t'"$p"$'\t'"$e"); fi
     done < <(py keep-state "$2" "$GAME_DIR" "$TMP/addons/$1.state" "${pats[@]}")
+    keep_settings "$1"   # also those its new release no longer brings
 }
 nexus_file() {   # nexus_file <component>: which file to download, of a mod with several
     case "$1" in
-        A.G.I.S.) echo "the main file, PUBLICNET" ;;
+        A.G.I.S.) echo "the main file, A.G.I.S. - All Game Items Store" ;;
         No_Intro_Videos) echo "the archive file" ;;
+        Virtual_Atelier) echo "the main file Virtual Atelier, not its Translation sources" ;;
+        Virtual_Car_Dealer) echo "the main file Virtual Car Dealer, not its ClaimVehicles or Browser Extension files" ;;
+        Drive_an_Aerial_Vehicle) echo "the main file Drive an Aerial Vehicle, not the translation or sample files" ;;
+        Himiko_Buns_Hair) echo "the main file, ZXR - CCXL - Himiko Hair Buns, not the Immersive Third Person Patch" ;;
         Cyber_Drift) echo "the Light file" ;;
         Zenitex_Virtual_Atelier) ;;
         Zenitex_Core_Dependency) echo "the main file, not No Camo, Black Decals or a colour set" ;;
@@ -3497,9 +3773,8 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
         Toyota_Supra_HKS) echo "the main file, KRNLNIK Toyota Supra MK5 HKS Widebody" ;;
         Porsche_911_GT3_RS) echo "the Main File" ;;
         Material_and_Texture_Override) echo "the Legacy file, not REDmod" ;;
-        Vehicle_Customizer) echo "SVE 3dot0, among the main files" ;;
-        Vehicle_Customizer_update) echo "SVE 3dot1, among the update files" ;;
-        Immersive_Audio_Distance) echo "the main file for 2.5, Immersive Voice Distance (2.5)" ;;
+        Vehicle_Customizer) echo "the main file, SVE 4dot1" ;;
+        Immersive_Audio_Distance) echo "the main file for 2.51, Immersive Audio Distance (2.51)" ;;
         Toyota_GR_Yaris) echo "the main file Toyota Yaris GR All Purpose Drive Spec, not the Drift Handling Spec" ;;
         Toyota_GR_Yaris_Rocket_Bunny) echo "GR YARIS Rocket Bunny Kit, among the main files" ;;
         Nissan_Silvia_S14) echo "the main file, S14 Nomad Main files and Livery 1" ;;
@@ -3528,18 +3803,19 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
         Chain_Jewelry) echo "Chain Jewelry - Main" ;;
         raem_Accessory_Store) echo "Accessories - Main Store, among the optional files" ;;
         Browser_Extension) echo "the main file, BrowserExtensionFramework" ;;
-        Immersive_First_Person) echo "the main file, not ITP Compatibility" ;;
+        Immersive_First_Person) echo "the main file Immersive First Person, not its Height file" ;;
+        Immersive_First_Person_Height) echo "Immersive First Person - Height, among the optional files" ;;
         Katana_Pack_2) echo "Katana Pack 2, the main file with every blade" ;;
         The_Empathy_Club_Unlocked) echo "the main file for 2.5, The_Empathy_Club_Unlocked_1.2_2.5, not Remastered or No Bouncers" ;;
-        Dicky_Twister_Club_Unlocked) echo "the main file Dicky Twister Club Unlocked 1.1, for 2.5" ;;
-        Heavy_Hearts_Club_Unlocked) echo "the main file for 2.5, Heavy Hearts Club Unlocked _1.3_2.5" ;;
+        Dicky_Twister_Club_Unlocked) echo "the main file Dicky Twister Club Unlocked 1.1, not the one for game 2.31" ;;
+        Heavy_Hearts_Club_Unlocked) echo "the newest main file, for 2.5: Heavy Hearts Club Unlocked _1.3_2.5" ;;
         Afterlife_Unlocked_and_Remastered) echo "the main file Afterlife Unlocked and Remastered 1.3, for 2.5, not the Doors file" ;;
-        Night_City_Traffic_Overhaul) echo "the v2.51 main file, NightCityTrafficOverhaul v2.51 (2.31 and 2.5), not the 3.x line" ;;
+        Night_City_Traffic_Overhaul) echo "the main file for 2.51, NightCityTrafficOverhaul (2.51), not the files for 2.31 and 2.5" ;;
         Bike_Overhaul) echo "the main file, Handling Only, not the ArchV4 compatibility patch" ;;
         Polestar_1_Hero) echo "the main file, not the spoiler delete patch" ;;
         Loot_Icons_Extension) echo "the main file Loot Icons Extension, one file since 1.63, not LIExt - Over 600 Shuriken" ;;
-        Dual_Wielding_Fix) echo "Dual Wielding Fix (2.5), among the optional files, not the main file, which is for patch 2.51" ;;
-        Crowd_Voice_Unlocked) echo "the main file Crowd Voice Unlocked, with lip sync, not Crowd Voice Unlocked - No Lip Sync" ;;
+        Dual_Wielding_Fix) echo "the main file, Dual Wielding Fix (2.51), not the (2.5) file among the optional files" ;;
+        Crowd_Voice_Unlocked) echo "the main file Crowd Voice Unlocked, with lip sync, not Crowd Voice Unlocked - No Lip Sync or a file for an older patch (2.31)" ;;
         Fluff_Vendor_Fixes) echo "the main file, not Street Vendors - Only Drinks" ;;
         Beautiful_Exotics_Eyes) echo "the main file, Beautiful Exotics Eyes CCXL by protossvoid, not the NO EYE HIGHLIGHTS version" ;;
         Updo_Hair_Collection) echo "Updo Hair Collection - ALL-IN-ONE, not the single styles" ;;
@@ -3555,7 +3831,7 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
         Eyelashes_CCXL_Male) echo "SEDTH_ccxl eyelashes(MALE), among the update files" ;;
         Preem_Mirrors) echo "Preem Mirrors (Lite), among the main files, not the Full file or the Player Reflection INI" ;;
         Playable_Roulette) echo "the main file Gambling System - Roulette, not the Roulette Props or example addon files" ;;
-        Ferrari_458_Spider_WBK) echo "the main file 458spiderWBK MainFile, not the SDH0's Vehicle Audio Ver file, which needs AudioXL" ;;
+        Ferrari_458_Spider_WBK) echo "the main file 458spiderWBK MainFile, not the Livery Template" ;;
         VW_Super_Beetle) echo "the main file VW Super Beetle, not the Livery Template" ;;
         Nissan_GTR_Lone_Wanderer) echo "the main file 1. R35 nomad main, not the livery, neon, rims or exhaust options" ;;
         Nissan_GTR_Lone_Wanderer_Sound) echo "2. R35 nomad shion nomad engine sounds, among the optional files: the game's engine sound in place of SDH0's Vehicle Audio, which needs AudioXL" ;;
@@ -3569,7 +3845,6 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
         Countach_KS_Edition) echo "the main file Countach (without Neon), not the With Neon, No Spoiler, wheel or neon colour files" ;;
         Countach_KS_Edition_update) echo "Countach tweaks 2.1 update, among the update files" ;;
         Audi_R8_Liberty_Walk) echo "the main file KRNLNIK Audi R8 LBW, not its SPOILERS STICKERS AND AERODISC file" ;;
-        Militech_WDG3) echo "the main file CORNMILF X RadekStepan WDG3, not WDG3 Alt Front RIms" ;;
         Harley-Davidson_Thundergod) echo "the main file Harley-Davidson Thundergod, not the PROP or the pose template" ;;
         Lamborghini_Huracan_EVO) echo "the main file Lamborghini Huracan EVO, not Disable Mirrors or Custom Audio, which needs AudioXL" ;;
         Comfy_Boots_Texture_Fix) echo "Patch for Comfy Boots, among the main files of the Zenitex clothing patch, not The patch file" ;;
@@ -3598,8 +3873,8 @@ nexus_file() {   # nexus_file <component>: which file to download, of a mod with
 }
 nexus_avoided() {   # nexus_avoided <component>: what a file of it that is never installed is
     case "$1" in
-        A.G.I.S.) echo "another edition of A.G.I.S. than its main file, PUBLICNET" ;;
-        No_Intro_Videos) echo "the redscript file of No Intro Videos, which hooks the game's start-up, where NightCoop skips the intro itself (take the archive file)" ;;
+        A.G.I.S.) echo "an extension example or a template for A.G.I.S., not its main file (take A.G.I.S. - All Game Items Store)" ;;
+        No_Intro_Videos) echo "the redscript file of No Intro Videos, which hooks the game's start-up, where NightCoop skips the intro itself, or Autoload Latest Save, which loads a save there (take the archive file)" ;;
         Modded_Save_Loading_Screen_Fix) echo "No Load Popups, which replaces the game's Continue step in a menu NightCoop wraps and skips its modded-save checks (take the main file)" ;;
         Bike_Overhaul) echo "the ArchV4 compatibility patch of Bike Overhaul, which overwrites Bikes of the Dark Future's files (take the Handling Only file)" ;;
         Aerial_Takedowns_Fix_Mantis_Blades) echo "Mantis Blades Aerial Takedown Fix - Non Lethal, which replaces the Lethal file's script (take Mantis Blades Aerial Takedown Fix - Lethal)" ;;
@@ -3607,7 +3882,6 @@ nexus_avoided() {   # nexus_avoided <component>: what a file of it that is never
         Apartment_Cats_Custom_Cats) echo "the 4k replacer of Apartment Cats - Custom Cats, which replaces its base archive and can crash the game, its author says (take the Base files file)" ;;
         Countach_KS_Edition) echo "Countach (without Neon) (No Spoiler), another build of the main file's archive (take Countach (without Neon))" ;;
         Audi_R8_Liberty_Walk) echo "the R8's Spoilers, Stickers and Aerodisc file: loose archives to pick by hand, which change the car only on your screen (take KRNLNIK Audi R8 LBW)" ;;
-        Militech_WDG3) echo "WDG3 Alt Front RIms, which changes the WDG3's wheels only on your screen (take the main file)" ;;
         Harley-Davidson_Thundergod) echo "the Thundergod's PROP and pose-template files, for Appearance Menu Mod, World Builder and pose making, which the set does not have (take the main file)" ;;
         Ferrari_458_Spider_WBK) echo "the Ferrari 458 Spider WBK's SDH0's Vehicle Audio Ver file, which needs AudioXL, left out of the set (take 458spiderWBK MainFile)" ;;
         Lamborghini_Huracan_EVO) echo "the Huracan EVO's Disable Mirrors file, a personal choice, or its Custom Audio file, which needs AudioXL, left out of the set (take Lamborghini Huracan EVO)" ;;
@@ -3623,7 +3897,10 @@ nexus_avoided() {   # nexus_avoided <component>: what a file of it that is never
 cache_it() {   # cache_it <archive>: kept for later runs (not by a dry run); this run's Nexus downloads move there
     if [ "$DRY_RUN" != 1 ] && [ "$(dirname "$1")" != "$CACHE_DIR/mods" ] && mkdir -p "$CACHE_DIR/mods"; then
         if [ "$(dirname "$1")" = "$NEXUS_DL" ]; then mv -f "$1" "$CACHE_DIR/mods/" 2>/dev/null || true
-        else cp "$1" "$CACHE_DIR/mods/$(basename "$1")" 2>/dev/null || true; fi
+        else
+            local to; to="$CACHE_DIR/mods/$(basename "$1")"
+            if cp "$1" "$to.part" 2>/dev/null; then mv -f "$to.part" "$to"; else rm -f "$to.part"; fi   # whole, or not at all
+        fi
     fi
 }
 
@@ -3684,7 +3961,7 @@ nexus_api_start() {   # nexus_api_start <table lines>: check the key, and bring 
         *) warn "Nexus Mods API: ${msg:-no answer}; the Nexus mods are taken from your downloads only"; return 0 ;;
     esac
     # the file lists are kept, to ask Nexus Mods only about mods that changed since; the downloads go
-    # to disk (the whole set is over 2 GB), and a dry run only lists them
+    # to disk (the whole set is over 5 GB), and a dry run only lists them
     if [ "$DRY_RUN" = 1 ]; then NEXUS_WORK="$TMP/nexus-api"
     else NEXUS_WORK="$CACHE_DIR/nexus-api" NEXUS_DL="$CACHE_DIR/incoming"
          mkdir -p "$NEXUS_DL" && find "$NEXUS_DL" -maxdepth 1 -type f -delete   # what an interrupted run left
@@ -3782,6 +4059,24 @@ unpack_any() {   # unpack_any <archive> <dir>: zip with the helper, 7z and rar w
     chmod -R u+rwX -- "$2" 2>/dev/null || true
 }
 drop_tree() { chmod -R u+rwX -- "$1" 2>/dev/null || true; rm -rf -- "$1"; }   # drop_tree <dir>: read-only folders too
+free_on() {   # free_on <folder>: the bytes free on its drive; nothing when that cannot be told
+    local n; n="$(df -B1 --output=avail -- "$1" 2>/dev/null | tail -n1 | tr -d ' ')" || true
+    case "$n" in *[!0-9]*) ;; *) echo "$n" ;; esac
+}
+room_in_place() {   # the game folder's drive has room for the new files, and the backups' for what they replace, or the run stops
+    # here, before anything has changed. ROOM_HOME: what this takes on the backups' drive
+    local b="$BACKUP_ROOT" g=$((PLAN_GROW + 64 * 1024 * 1024)) avail
+    while [ ! -d "$b" ]; do b="$(dirname "$b")"; done
+    ROOM_HOME=$((PLAN_KEEP + 64 * 1024 * 1024))
+    if [ "$(df --output=source -- "$b" 2>/dev/null | tail -n1)" = "$(df --output=source -- "$GAME_DIR" 2>/dev/null | tail -n1)" ]; then
+        g=$((g + PLAN_KEEP)); ROOM_HOME=$g
+    else
+        avail="$(free_on "$b")"
+        [ -z "$avail" ] || [ "$ROOM_HOME" -le "$avail" ] || fail "not enough space for the backup of what this install replaces: it needs $(human "$ROOM_HOME") in $BACKUP_ROOT, which has $(human "$avail") free. Nothing was changed; free some space there and run this again"
+    fi
+    avail="$(free_on "$GAME_DIR")"
+    [ -z "$avail" ] || [ "$g" -le "$avail" ] || fail "not enough space for the new files: they need $(human "$g") on the drive of the game folder, which has $(human "$avail") free. Nothing was changed; free some space there and run this again"
+}
 room_for() {   # room_for <archive>: the working folder has room to unpack it, or the run stops here, before
     local need avail   # anything in the game folder has changed
     case "${1,,}" in
@@ -3789,9 +4084,8 @@ room_for() {   # room_for <archive>: the working folder has room to unpack it, o
         *) need="$(bsdtar -tvf "$1" 2>/dev/null | awk '{ s += $5 } END { printf "%d", s }')" || need=0 ;;
     esac
     need=$(( ${need:-0} + 64 * 1024 * 1024 ))
-    avail="$(df -B1 --output=avail -- "$TMP" 2>/dev/null | tail -n1 | tr -d ' ')"
-    case "$avail" in ''|*[!0-9]*) return 0 ;; esac
-    [ "$need" -le "$avail" ] || fail "not enough space to unpack $(basename "$1"): it needs $(human "$need") in $WORK_ROOT, which has $(human "$avail") free (all the mods together need about 5 GB there while the script runs). Free some space on that drive, or run again with NIGHTCOOP_TMPDIR set to a folder on a drive with more room"
+    avail="$(free_on "$TMP")"
+    [ -z "$avail" ] || [ "$need" -le "$avail" ] || fail "not enough space to unpack $(basename "$1"): it needs $(human "$need") in $WORK_ROOT, which has $(human "$avail") free (all the mods together need about 6 GB there while the script runs). Free some space on that drive, or run again with NIGHTCOOP_TMPDIR set to a folder on a drive with more room"
 }
 newer_same_line() {   # newer_same_line <installed DLL> <our DLL> <rule>: the installed copy is newer and for this patch
     local a b
@@ -3804,47 +4098,57 @@ newer_same_line() {   # newer_same_line <installed DLL> <our DLL> <rule>: the in
     esac
 }
 step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the game patch
-    local s w r on="" lines comp patch sets kind rule probe ver src sha id prefer avoid cutoff path which dir root files t inst ours e why n h v
-    local -a cands found
+    local s w r on="" lines comp patch sets kind rule probe ver src sha id prefer avoid cutoff path which dir root files t inst ours e why n h v old half
+    local -a cands found stop=() refit=() retired=() again=()
     for s in flight mods eqex; do   # which sets are on this time: as recorded, unless an option says otherwise
         w=""
         for r in "${SET_WANT[@]}"; do if [ "${r:1}" = "$s" ]; then w="${r:0:1}"; fi; done
         if [ "$w" = + ] || { [ -z "$w" ] && [[ " $SETS_RECORDED " == *" $s "* ]]; }; then on+=" $s"; fi
-        if [ "$w" = - ]; then
-            if [[ " $SETS_RECORDED " == *" $s "* ]]; then SETS_DROPPED+=" $s"
-            elif [ "$s" != flight ] || [[ " $SETS_RECORDED " != *" mods "* ]] || [[ " ${SET_WANT[*]} " == *" -mods "* ]]; then
-                info "--without-${s/eqex/equipment-ex}: this script has not installed $(set_label "$s"); nothing to remove"
-            fi
+        if [ "$w" = - ] && [[ " $SETS_RECORDED $CUT_SETS " != *" $s "* ]] && { [ "$s" != flight ] || [ -z "$(recorded_roots Let_There_Be_Flight)" ]; }; then
+            info "--without-${s/eqex/equipment-ex}: this script has not installed $(set_label "$s"); nothing to remove"
         fi
     done
     SETS_ON="${on# }"
-    if [[ " ${SET_WANT[*]} " == *" -flight "* ]] && [[ " $SETS_ON " == *" mods "* ]]; then
-        info "Let There Be Flight stays: the mod set includes it (--without-mods takes it out with the rest)"
-    fi
     # with no set on, the frameworks an earlier install left are still kept as it left them
-    [ -n "$SETS_ON$SETS_RECORDED" ] || [ "${#ROOTS_REC[@]}" -gt 0 ] || return 0
+    [ -n "$SETS_ON$SETS_RECORDED${CUT_SETS// /}" ] || [ "${#ROOTS_REC[@]}" -gt 0 ] || return 0
     bold "Add-ons${SETS_ON:+: ${SETS_ON// /, }}"
     lines="$(addon_lines)"
     while read -r comp; do if [ -n "$comp" ]; then ADDON_GONE+=("$(name_of "$comp")"); fi; done < <(gone_parts)
     if [ -z "$lines" ]; then   # a game patch the table does not know: what is there stays as it is
-        warn "no add-on builds are known for game ${GAME_VER:-?}; what is installed is left as it is"
+        warn "no add-on builds are known for game ${GAME_VER:-?}; what is installed is left as it is (a newer nightcoop-linux may know them)"
+        if [ "${#ROOTS_REC[@]}" -gt 0 ]; then info "$(ends_newer)"; fi
         if [ "${#ADDON_GONE[@]}" -gt 0 ]; then ok "$(listing "${ADDON_GONE[@]}") will be removed: no longer part of the set"; fi
-        while read -r comp _; do keep_recorded "$comp"; done < <(addon_parts)
-        SETS_ON="$SETS_RECORDED"
+        while read -r comp _; do
+            if [ -n "$(present_root "$comp")" ]; then keep_recorded "$comp"
+            elif [ -z "$(recorded_roots "$comp")" ]; then leave_out "$comp"; fi   # its settings, if it was taken out before
+        done < <(addon_parts)
+        SETS_ON="$SETS_RECORDED" ADDON_PATCH="$PATCH_REC"
         return 0
     fi
+    read -r _ ADDON_PATCH _ <<<"$lines"   # for the record: the patch the add-ons are chosen for
     mkdir -p "$TMP/addons"
+    old_parts
     nexus_api_start "$lines"   # with a Nexus Mods API key
     while read -r comp patch sets kind rule probe ver src sha; do
+        if [ "${#stop[@]}" -gt 0 ] && [[ "$src" == nexus:* ]]; then break; fi   # the run ends below
+        old=0   # 1: what is there does not stay: made for an older patch, or its scripts would not compile without what goes
+        [[ "$TOO_OLD" != *" $comp "* ]] || old=1
+        if [ "$TAKEN" != " " ]; then for r in $(needs_of "$comp"); do [[ "$TAKEN" != *" $r "* ]] || old=1; done; fi
+        half=0   # 1: a framework that an install which was cut off was putting in place
+        if [ "$kind" = lib ] && SETS_ON="$CUT_SETS" in_sets_on "$sets,$comp"; then half=1; fi
         if ! in_sets_on "$sets"; then   # its sets are off: a lib stays as it is (no longer managed), a mod goes
-            if [ -n "$(recorded_roots "$comp")" ]; then
-                # a framework stays as the last install put it, still recorded as this script's, so that
-                # clearing other mods leaves it (redscript replaces the game's script compiler: only
-                # uninstall puts that back)
-                if [ "$kind" = lib ]; then keep_recorded "$comp"
-                else ADDON_DROP+=("$(name_of "$comp")"); fi
-            fi
-            continue
+            [ -n "$(recorded_roots "$comp")" ] || [ "$half" = 1 ] || continue
+            # a framework stays as the last install put it, still recorded as this script's, so that
+            # clearing other mods leaves it (redscript replaces the game's script compiler: only
+            # uninstall puts that back). One made for an older patch would end the game: it gets this patch's release,
+            # or goes when that is a download of Nexus Mods, which only its set asks for (they are scripts, not DLLs: with
+            # --keep-other-mods it stays, as one installed by hand may import it, and no script compiles when that fails)
+            if [ "$kind" != lib ]; then ADDON_DROP+=("$(name_of "$comp")"); continue; fi
+            if [ "$old" = 1 ] && [[ "$src" == nexus:* ]]; then
+                if [ "$KEEP_OTHERS" = 1 ]; then keep_recorded "$comp"; continue; fi
+                ADDON_DROP+=("$(name_of "$comp")"); retired+=("$(with_release "$comp")"); TAKEN+="$comp "; continue
+            elif [ "$old" = 1 ]; then refit+=("$(name_of "$comp")")
+            elif [ "$half" = 0 ]; then keep_recorded "$comp"; continue; fi
         fi
         if needs_pl "$comp" && ! has_pl; then ADDON_NOPL+=("$(name_of "$comp")"); continue; fi   # needs the expansion
         cands=()   # the archives to try, best first: path, version, and whether it is the preferred file
@@ -3863,9 +4167,14 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
                     esac
                 done
                 if [ "${#cands[@]}" = 0 ]; then   # not downloaded yet: listed below; installed before: stays as it is
-                    if [ -n "$(recorded_roots "$comp")" ]; then keep_recorded "$comp"
-                    elif [ "$NEXUS_LATER" = 1 ]; then ADDON_HAVE+="$comp "   # a dry run: a real run downloads it
-                    else ADDON_MISSING+=("$comp $id $NEXUS_FID"); fi
+                    if [ "$NEXUS_LATER" = 1 ]; then old=0; fi   # a dry run: a real run downloads it
+                    if [ "$old" = 0 ] && [ -n "$(recorded_roots "$comp")" ]; then keep_recorded "$comp"
+                    elif [ "$NEXUS_LATER" = 1 ]; then ADDON_HAVE+="$comp "
+                    elif in_sets_on "$sets"; then
+                        ADDON_MISSING+=("$comp $id $NEXUS_FID")
+                        if [ "$kind" = lib ] && [ "$KEEP_OTHERS" = 1 ] && [ -n "$(present_root "$comp")" ]; then keep_recorded "$comp"   # as above
+                        else leave_out "$comp"; fi
+                    fi
                     continue
                 fi ;;
             *)
@@ -3878,7 +4187,8 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
                     path="$TMP/addons/$(basename "${src%%\?*}")"
                     if [ "$NO_GITHUB" = 1 ] || ! download "$src" "$path"; then   # listed below, to download in a browser; installed before: stays
                         rm -f "$path"
-                        if [ -z "$(recorded_roots "$comp")" ]; then ADDON_FAILED+=("$comp $src")
+                        if [ "$old" = 1 ] && [ "$kind" = lib ]; then stop+=("$comp $src"); ADDON_HAVE+="$comp "   # see below
+                        elif [ "$old" = 1 ] || [ -z "$(recorded_roots "$comp")" ]; then ADDON_FAILED+=("$comp $src"); leave_out "$comp"
                         elif [ "$NO_GITHUB" = 1 ]; then keep_recorded "$comp"
                         else keep_recorded "$comp"; warn "keeping the installed $(name_of "$comp"): its download failed"; fi
                         continue
@@ -3890,7 +4200,8 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         for r in $(needs_of "$comp"); do   # everything it needs must be here, or it is left out
             if [ "$r" != Phantom_Liberty ] && [[ "$ADDON_HAVE" != *" $r "* ]]; then
                 warn "$(name_of "$comp") needs $(name_of "$r"), which is not here; $(name_of "$comp") is left out"
-                if [ -n "$(recorded_roots "$comp")" ]; then keep_recorded "$comp"; fi
+                for e in "${cands[@]}"; do ADDON_USED+="$(basename "${e%%$'\x1f'*}") "; done   # the cache keeps it for later
+                if [ "$old" = 0 ] && [ -n "$(recorded_roots "$comp")" ]; then keep_recorded "$comp"; else leave_out "$comp"; fi
                 continue 2
             fi
         done
@@ -3906,9 +4217,13 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
             warn "$(basename "$path") has no game folders (r6, archive, bin, red4ext) or .archive files in it"; drop_tree "$dir"
         done
         if [ -z "$root" ]; then
-            if [ -n "$(recorded_roots "$comp")" ]; then
+            if [ "$old" = 0 ] && [ -n "$(recorded_roots "$comp")" ]; then
                 keep_recorded "$comp"; warn "keeping the installed $(name_of "$comp"): none of its downloads can be used"
-            else warn "$(name_of "$comp") is left out: none of its downloads can be used (download it again, or install it by hand)"; fi
+            else
+                warn "$(name_of "$comp") is left out: none of its downloads can be used (download it again, or install it by hand)"
+                [[ "$src" != nexus:* ]] || ADDON_MISSING+=("$comp $id $NEXUS_FID")
+                leave_out "$comp"
+            fi
             continue
         fi
         if [ "$which" != preferred ]; then warn "$(basename "$path") does not look like the ${prefer} file of $(name_of "$comp"); using it anyway"; fi
@@ -3921,6 +4236,7 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         while read -r e r; do   # files left out for the mod's default configuration in co-op
             if [ "$e" = "$comp" ]; then py rmci "$files" "$r" >/dev/null 2>&1 || warn "could not leave $r out of $(name_of "$comp")"; fi
         done <<<"$ADDON_SKIP"
+        if [ "$comp" = GEAR ]; then gear_props "$files"; fi
         state_files "$comp" "$files"
         while IFS= read -r r; do ADDON_ROOTS+=("$comp"$'\t'"$r"); done < <(py roots "$files")
         inst="" ours=""
@@ -3935,20 +4251,47 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         fi
         py merge "$files" "$TMP/stage"
         ADDON_PLAN+=("$(name_of "$comp") $ver"); ADDON_HAVE+="$comp "
+        if [ "$old" = 0 ] && ! in_sets_on "$sets"; then again+=("$(name_of "$comp")"); fi
         if [ -n "$ours" ]; then e="$(sha256sum "$ours" | cut -d' ' -f1)"; else e=-; fi
         ADDON_VERS+=("$comp"$'\t'"$ver"$'\t'"$e")
     done <<<"$lines"
+    if [ "${#stop[@]}" -gt 0 ]; then   # the old release would end the game, and the mods cannot do without it
+        warn "these frameworks are installed in releases for an older game patch, which end game ${GAME_VER:-?} while it starts."
+        if [ "$NO_GITHUB" = 1 ]; then warn "Their releases for ${GAME_VER:-?} are not in $(listing "${NEXUS_DIRS[@]}") (--no-github-downloads): download each in a browser there,"
+        else warn "Their releases for ${GAME_VER:-?} could not be downloaded (see above): download each in a browser into $(listing "${NEXUS_DIRS[@]}"),"; fi
+        warn "keeping its name:"
+        for e in "${stop[@]}"; do read -r comp src <<<"$e"; info "    $(name_of "$comp"): $src"; done
+        fail "nothing was changed; run this again with those files there, or once GitHub answers"
+    fi
     # a folder that several components put files in (Zenitex Core Dependency's and the outfits'
     # r6/tweaks/scorpiontank) is recorded file by file: a framework kept later keeps only its own
     if [ "${#ADDON_ROOTS[@]}" -gt 0 ]; then mapfile -t ADDON_ROOTS < <(py split-roots "$TMP/addons" "${ADDON_ROOTS[@]}"); fi
     if [ "${#ADDON_PLAN[@]}" -gt 0 ]; then ok "for game ${GAME_VER:-?}: $(listing "${ADDON_PLAN[@]}")"; fi
-    if [ "${#ADDON_DROP[@]}" -gt 0 ]; then ok "$(listing "${ADDON_DROP[@]}") will be removed; the frameworks they needed stay, since other mods use them"; fi
+    if [ "${#ADDON_DROP[@]}" -gt 0 ]; then ok "$(listing "${ADDON_DROP[@]}") will be removed; the frameworks stay, since other mods use them"; fi
+    if [ "${#retired[@]}" -gt 0 ]; then
+        info "$(listing_and "${retired[@]}"), left by an earlier mod set, $([ "${#retired[@]}" = 1 ] && echo "goes" || echo "go") too: made for an older game patch, or in need of a mod that is"
+    fi
+    if [[ " ${ADDON_DROP[*]} " == *" Let There Be Flight "* ]] && in_sets_on mods; then
+        info "Let There Be Flight is no longer in the mod set: its release 0.3 closes game 2.51 while it starts, and NightCoop's co-op"
+        info "port of it does not go with 0.4. --with-flight installs 0.4 without the port (partners do not see it well)."
+    fi
     if [ "${#ADDON_GONE[@]}" -gt 0 ]; then ok "$(listing "${ADDON_GONE[@]}") will be removed: no longer part of the set"; fi
+    if [ "${#ADDON_OLD[@]}" -gt 0 ]; then
+        warn "$(listing "${ADDON_OLD[@]}") will be taken out: made for an older game patch, or in need of a mod that is"
+        info "Your settings in them stay for their return: download their new files, as listed below, and run this again."
+    fi
+    if [ "${#refit[@]}" -gt 0 ]; then
+        info "$(listing_and "${refit[@]}"), left by an earlier mod set, $([ "${#refit[@]}" = 1 ] && echo "goes" || echo "go") to the release for game ${GAME_VER:-?}: one for an older patch ends it while it starts"
+    fi
+    if [ "${#again[@]}" -gt 0 ]; then info "$(listing_and "${again[@]}"), of a set that is off now, $([ "${#again[@]}" = 1 ] && echo "stays" || echo "stay"): put in place whole, as the install that was cut off may have left half"; fi
     if [ "${#ADDON_NOPL[@]}" -gt 0 ]; then info "Phantom Liberty is not installed: $(listing "${ADDON_NOPL[@]}"), which need it, are left out"; fi
+    if [[ "$ADDON_HAVE" == *" Let_There_Be_Flight "* ]]; then
+        info "Let There Be Flight in co-op: without NightCoop's port of it (left out, see above), partners see your car glide on its"
+        info "wheels, without thrusters or sound, and it may drop when another car touches it."
+    fi
     if [[ "$ADDON_HAVE" == *" Quick_Stash "* ]]; then
-        info "Quick Stash in co-op: NightCoop keeps a guest's stash their own (it starts empty in the host's world, and"
-        info "what you put in comes home with you), but a car there belongs to the host's world: move items into a car"
-        info "only in your own game."
+        info "Quick Stash in co-op: NightCoop brings a guest's own stash into the host's world and home again, but a car there"
+        info "belongs to the host's world: move items into a car only in your own game."
     fi
     if [[ "$ADDON_HAVE" == *" Virtual_Car_Dealer "* ]] || [[ "$ADDON_HAVE" == *" Drive_an_Aerial_Vehicle "* ]]; then
         info "Cars and AVs in co-op: partners see a car of a mod (one Virtual Car Dealer sells, an AV of Drive an"
@@ -4001,12 +4344,16 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         info "eddies and are not saved: cash out before a save or a load."
     fi
     if [[ "$ADDON_HAVE" == *" Ferrari_458_Spider_WBK "* ]]; then
-        info "Ferrari 458 Spider WBK: its roof opens with Home (Mod Settings, SDH0), moved off O, which Let There Be Flight"
-        info "uses; the roof moves on your screen only."
+        info "Ferrari 458 Spider WBK: its roof opens with Home (Mod Settings, Vehicle Core), moved off O, the flight key of Let"
+        info "There Be Flight (--with-flight); the roof moves on your screen only."
     fi
-    if [[ "$ADDON_HAVE" == *" Vehicle_Core "* ]]; then
-        info "SDH0's cars and the Quadra Turbo-Z's tuneable versions keep their default parts: the set has no tuning garage, as"
-        info "each player's game would show its own tuning on every copy of a car."
+    if [[ "$ADDON_HAVE" == *" Quadra_Turbo_Z_Tuning "* ]]; then
+        info "The Quadra Turbo-Z's tuneable versions are made for Vehicle Core 1: beside Vehicle Core 2 they show their base"
+        info "parts, and a message after each load names them until their author updates them."
+    fi
+    if [[ "$ADDON_HAVE" == *" Ferrari_458_Spider_WBK "* || "$ADDON_HAVE" == *" VW_Super_Beetle "* || "$ADDON_HAVE" == *" Quadra_Turbo_Z_Tuning "* ]]; then
+        info "Vehicle Core's cars in co-op: the set has no tuning garage, as each player's game would show its own tuning on every"
+        info "copy of a car."
     fi
     if [[ "$ADDON_HAVE" == *" Machete_Finisher_Kill_Fix "* ]]; then
         info "Machete Finisher Kill Fix in co-op: a machete finisher kills its target. The game of the V who finishes decides"
@@ -4130,7 +4477,7 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         info "Apartment cats in co-op: the apartments and what V bought are the host's. NightCoop keeps V's home scenes"
         info "personal, so petting a cat is your own, and a cat may sit elsewhere on a partner's screen; a partner without the"
         info "same cat mods sees no cat there. Custom Cats' looks show only where it is installed. Their files date from before"
-        info "patch 2.5: try each apartment's bed, shower, wardrobe and mirror once."
+        info "patches 2.5 and 2.51: try each apartment's bed, shower, wardrobe, mirror and stash once."
     fi
     if [[ "$ADDON_HAVE" == *" Dynamic_Wanted_Stars "* ]]; then
         info "Dynamic Wanted Stars in co-op: your stars show your own wanted level, coloured by the district your own V is in"
@@ -4145,8 +4492,8 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         info "without the same eye mod sees your V with one of the game's eye colours."
     fi
     if [[ "$ADDON_HAVE" == *" Night_City_Traffic_Overhaul "* ]]; then
-        info "Night City Traffic Overhaul in co-op: the host's traffic is everyone's. Keep the same version for every partner,"
-        info "and its Traffic Vehicles Security Level at Vanilla, the default."
+        info "Night City Traffic Overhaul in co-op: the host's traffic is everyone's, so keep the same version for every partner."
+        info "Gang members in traffic answer a gun aimed at them, perhaps only yours when your game leads their car."
     fi
     if [[ "$ADDON_HAVE" == *" Fluff_Vendor_Fixes "* ]]; then
         info "Fluff Vendor Fixes changes the street vendors' records: every partner needs it too."
@@ -4159,8 +4506,8 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         info "Reset Attributes always available: a reset changes only your own character, in the host's world too."
     fi
     if [[ "$ADDON_HAVE" == *" FPP_Speedometer "* ]]; then
-        info "FPP Speedometer shows the speedometer in first person; its toggle key is left out, as Let There Be Flight"
-        info "uses the same key (O)."
+        info "FPP Speedometer shows the speedometer in first person; its toggle key is left out, as it is the flight key of Let"
+        info "There Be Flight (O, --with-flight)."
     fi
     local console=()
     for o in MaxTac_Suit Prestige_Glasses Himiko_Buns_Hair; do if [[ "$ADDON_HAVE" == *" $o "* ]]; then console+=("$(name_of "$o")"); fi; done
@@ -4235,7 +4582,8 @@ release_of() {   # release_of <component> <file>: the release this script record
     return 0
 }
 addon_rows() {   # check: each add-on set
-    local set comp sets kind rule probe d v mods libs missing alt q ok
+    local set comp sets kind rule probe d v mods libs missing alt q ok old=()
+    old_parts
     for set in flight mods eqex; do
         mods=() libs=() missing=()
         while read -r comp sets kind rule probe; do
@@ -4257,10 +4605,15 @@ addon_rows() {   # check: each add-on set
             v="${mods[0]:-}"; v="${v#Let There Be Flight}"; v="${v# }"
             if [[ " $SETS_RECORDED " == *" flight "* ]]; then
                 row "Let There Be Flight" "${v:-missing}, with $(listing "${libs[@]:-nothing}") (kept up to date by this script)"
-            elif [[ " $SETS_RECORDED " == *" mods "* ]]; then
-                row "Let There Be Flight" "${v:-missing}, with the mod set (kept up to date by this script)"
+            elif [ -n "$v" ] && [ -n "$(recorded_roots Let_There_Be_Flight)" ]; then row "Let There Be Flight" "$v, of an earlier mod set"
             elif [ -n "$v" ]; then row "Let There Be Flight" "$v (installed by hand; --with-flight keeps it and what it needs up to date)"
-            else row "Let There Be Flight" "not installed; NightCoop supports it in co-op (add --with-flight)"; fi
+            else row "Let There Be Flight" "not installed (--with-flight adds its flying cars, which partners do not see well)"; fi
+            if [ -n "$v" ] && ! game_too_old && ! ver_ge "$v" "$(min_of Let_There_Be_Flight)" \
+                    && { [ -n "$(addon_lines)" ] || [ -z "$(recorded_roots Let_There_Be_Flight)" ]; }; then   # update leaves a recorded one on a patch it does not know
+                warn "Let There Be Flight $v closes game ${GAME_VER:-?} while it starts: run '$0 update'"
+            elif [ -n "$v" ] && ver_ge "$v" 0.4 && findci "$GAME_DIR" "$NC_PORT" >/dev/null 2>&1; then
+                warn "NightCoop's port of Let There Be Flight ($NC_PORT) does not compile beside $v, which stops every script mod: run '$0 update', which leaves it out"
+            fi
         elif [ "$set" = eqex ]; then
             if [[ " $SETS_RECORDED " == *" eqex "* ]]; then row "Equipment-EX" "$(listing "${mods[@]:-missing}"), with $(listing "${libs[@]:-nothing}") (kept up to date by this script)"
             else row "Equipment-EX" "not installed by this script (add --with-equipment-ex to wear layered outfits)"; missing=(); fi
@@ -4273,10 +4626,19 @@ addon_rows() {   # check: each add-on set
             warn "missing: $(listing "${missing[@]}"); run '$0 update' to install them (it lists what to download)"
         fi
     done
+    if [ "${#ROOTS_REC[@]}" -gt 0 ] && ! game_too_old && [ -z "$(addon_lines)" ]; then warn "$(ends_newer)"; fi
+    while read -r comp _ sets kind _ _ _ q _; do
+        if [[ "$TOO_OLD" != *" $comp "* ]] || [ "$comp" = Let_There_Be_Flight ]; then continue; fi
+        if [ "$kind" = lib ] && [[ "$q" == nexus:* ]] && ! SETS_ON="$SETS_RECORDED" in_sets_on "$sets"; then continue; fi   # no run replaces it
+        old+=("$(name_of "$comp")")
+    done < <(addon_lines)
+    if [ "${#old[@]}" -gt 0 ]; then
+        warn "made for an older game patch: $(listing "${old[@]}"); run '$0 update' before you start the game, which some of them would end"
+    fi
 }
 
 pick_vcredist() {   # sets VCREDIST and VCREDIST_VER to the newest installer at hand
-    local c v best="" bestv="" lib cache="$CACHE_DIR/vc_redist.x64.exe" url
+    local c v best="" bestv="" lib cache="$CACHE_DIR/vc_redist.x64.exe" url recent=0
     vc_ok() { [[ "$(py pestr "$1" FileDescription)$(py pestr "$1" ProductName)" == *"Visual C++"* ]] && ver_ge "$(pever "$1")" 14.0; }
     consider() { v="$(pever "$1")"; if [ -n "$v" ] && { [ -z "$bestv" ] || ! ver_ge "$bestv" "$v"; }; then best="$1"; bestv="$v"; fi; }
     if [ -n "$VCREDIST" ]; then
@@ -4288,14 +4650,16 @@ pick_vcredist() {   # sets VCREDIST and VCREDIST_VER to the newest installer at 
                 if [ -f "$c" ] && vc_ok "$c"; then consider "$c"; fi
             done
         done
-        if [ -f "$cache" ] && vc_ok "$cache"; then consider "$cache"; fi
-        if { [ -z "$bestv" ] || ! ver_ge "$bestv" "$RT_WANT"; } && ! { [ -f "$cache" ] && [ -n "$(find "$cache" -mtime -7 2>/dev/null)" ]; }; then
+        if [ -f "$cache" ] && vc_ok "$cache"; then
+            consider "$cache"; if [ -n "$(find "$cache" -mtime -7 2>/dev/null)" ]; then recent=1; fi
+        fi
+        if { [ -z "$bestv" ] || ! ver_ge "$bestv" "$RT_WANT"; } && [ "$recent" = 0 ]; then
             if [ "$DRY_RUN" = 1 ]; then
                 VCREDIST="${VCREDIST_URLS[0]}"; VCREDIST_VER="newest from Microsoft"; return 0
             else
                 mkdir -p "$CACHE_DIR"
                 for url in "${VCREDIST_URLS[@]}"; do
-                    if download "$url" "$cache.part" && vc_ok "$cache.part"; then mv -f "$cache.part" "$cache"; consider "$cache"; break; fi
+                    if download "$url" "$cache.part" && vc_ok "$cache.part"; then flush "$cache.part"; mv -f "$cache.part" "$cache"; consider "$cache"; break; fi
                     rm -f "$cache.part"; warn "no usable installer from $url"
                 done
             fi
@@ -4402,15 +4766,22 @@ OTHER_MODS=(archive/pc/mod/ mods/ r6/scripts/ r6/tweaks/ r6/audioware/ r6/input/
             r6/config/cybercmd/ r6/cache/modded/ red4ext/ bin/x64/plugins/ 'bin/x64/*.asi' bin/x64/version.dll
             bin/x64/global.ini bin/x64/dinput8.dll bin/x64/powrprof.dll bin/x64/d3d11.dll bin/x64/dxgi.dll)
 CLEAN=()
-clean_args() {   # CLEAN: the planner's clean: and keep: entries (see tree_stale), unless --keep-other-mods
-    local e
-    CLEAN=()
-    [ "$KEEP_OTHERS" = 1 ] && return 0
+clean_args() {   # CLEAN: the planner's drop:, clean: and keep: entries (see tree_stale); with --keep-other-mods only the first
+    local c e
+    CLEAN=("drop:$NC_PORT")   # NightCoop's port of Let There Be Flight, which step_stage leaves out
+    if [ "$KEEP_OTHERS" = 1 ]; then   # and what Vehicle Core 1, installed by hand, left in the folder of the set's 2: their
+        # scripts define the same classes, which stops every script from compiling
+        if [[ "$ADDON_HAVE" == *" Vehicle_Core "* ]]; then CLEAN+=("drop:r6/scripts/VehicleCore"); fi
+        return 0
+    fi
     for e in "${OTHER_MODS[@]}"; do   # with --redmod, the REDmod mods you install yourself stay
         if [ "${RM_OPT:-$(setting redmod)}" = on ] && { [ "$e" = mods/ ] || [ "$e" = r6/cache/modded/ ]; }; then continue; fi
         CLEAN+=("clean:$e")
     done
-    for e in "${ADDON_ROOTS[@]}"; do CLEAN+=("keep:${e#*$'\t'}"); done   # this install's mods keep what they write while playing
+    for e in "${ADDON_ROOTS[@]}"; do   # this install's mods keep what they write while playing; not in their folders of
+        # scripts and tweaks, which they only read: there, a file an older release left could stop every script from compiling
+        e="${e#*$'\t'}"; case "${e,,}" in r6/scripts/*|r6/tweaks/*) ;; *) CLEAN+=("keep:$e") ;; esac
+    done
     while read -r c e; do   # and what ADDON_STATE names, also in a folder that two components share (recorded file by
         # file): "x/*" keeps the files a mod creates right in x
         if [ -n "$c" ] && [ "$c" != "*" ] && [[ "$ADDON_HAVE" == *" $c "* ]] && [[ "${e%/\*}" != *"*"* ]]; then CLEAN+=("keep:$e"); fi
@@ -4427,9 +4798,9 @@ other_summary() {   # the folders the other mods' files are in, with how many ea
 plan_files() {   # PLAN_*: what copying the staged files would change in the game folder
     local plan line kind
     clean_args
-    plan="$(py tree-plan "$TMP/stage" "$GAME_DIR" "${PREV_BACKUP:+$PREV_BACKUP/manifest.tsv}" "$NC_PLUGIN_DIR" "$FORCE" "${PROTECT[@]}" "${CLEAN[@]}")" \
+    plan="$(py tree-plan "$TMP/stage" "$GAME_DIR" "$PREV_MANIFESTS" "$NC_PLUGIN_DIR" "$FORCE" "${PROTECT[@]}" "${CLEAN[@]}")" \
         || fail "the game folder cannot take the new files (see above)"
-    IFS=$'\x1f' read -r PLAN_ADDED PLAN_REPLACED PLAN_REMOVED PLAN_SAME <<<"${plan%%$'\n'*}"
+    IFS=$'\x1f' read -r PLAN_ADDED PLAN_REPLACED PLAN_REMOVED PLAN_SAME PLAN_GROW PLAN_KEEP <<<"${plan%%$'\n'*}"
     PLAN_STALE=() PLAN_OTHER=()
     while IFS=$'\x1f' read -r kind line; do
         if [ -z "$line" ]; then continue; elif [ "$kind" = other ]; then PLAN_OTHER+=("$line"); else PLAN_STALE+=("$line"); fi
@@ -4463,7 +4834,7 @@ print_plan() {
         fi
         [ "$PLAN_SAME" = 0 ] || same=", $PLAN_SAME already up to date"
         info "install         NightCoop ${NC_VER:-?}${ADDON_PLAN:+ and the add-ons}: $PLAN_ADDED new, $PLAN_REPLACED replaced file(s) in the game folder$same"
-        [ "${#PLAN_STALE[@]}" = 0 ] || info "remove          ${#PLAN_STALE[@]} file(s) of the previous build: ${PLAN_STALE[*]}"
+        [ "${#PLAN_STALE[@]}" = 0 ] || info "remove          ${#PLAN_STALE[@]} file(s) of an earlier build: ${PLAN_STALE[*]}"
         if [ "${#PLAN_OTHER[@]}" -gt 0 ]; then
             info "remove          ${#PLAN_OTHER[@]} file(s) of mods this script did not install, into the backup (restore brings"
             info "                them back; --keep-other-mods leaves them): $(other_summary)"
@@ -4471,8 +4842,9 @@ print_plan() {
         info "RED4ext         $R4_FINAL ($R4_CHOICE)"
         if [ "${#ADDON_PLAN[@]}" -gt 0 ]; then info "add-ons         $(listing "${ADDON_PLAN[@]}") (for game ${GAME_VER:-?})"; fi
         if [ "${#ADDON_KEEP[@]}" -gt 0 ]; then info "keep            $(listing "${ADDON_KEEP[@]}") (installed, newer)"; fi
-        if [ "${#ADDON_DROP[@]}" -gt 0 ]; then info "remove          $(listing "${ADDON_DROP[@]}"); the frameworks they needed stay"; fi
+        if [ "${#ADDON_DROP[@]}" -gt 0 ]; then info "remove          $(listing "${ADDON_DROP[@]}"); the frameworks stay"; fi
         if [ "${#ADDON_GONE[@]}" -gt 0 ]; then info "remove          $(listing "${ADDON_GONE[@]}") (no longer part of the set)"; fi
+        if [ "${#ADDON_OLD[@]}" -gt 0 ]; then info "take out        $(listing "${ADDON_OLD[@]}") until the files listed above are here"; fi
     fi
     [ "$NEED_RT" = 1 ] && info "run             VC_redist.x64.exe ${VCREDIST_VER} quietly in the game's Proton prefix"
     [ "$REG_STATE" = missing ] && info "registry        $DLLS = native,builtin for Cyberpunk2077.exe"
@@ -4570,7 +4942,7 @@ apply_steam_settings() {
     if [ "$TOOL_STATE" = pending ]; then
         bold "Choosing the Proton build"
         mkdir -p "$BACKUP"   # the earlier choice, for reference (restore leaves Steam's settings alone)
-        py ct-get "$STEAM_ROOT" "$APPID" | cut -d$'\x1f' -f1 > "$BACKUP/compat-tool.txt"
+        py ct-get "$STEAM_ROOT" "$APPID" | cut -d$'\x1f' -f1 > "$BACKUP/compat-tool.txt"; flush "$BACKUP"
         if py ct-set "$STEAM_ROOT" "$APPID" "$TOOL_NAME" >/dev/null && [ "$(py ct-get "$STEAM_ROOT" "$APPID" | cut -d$'\x1f' -f1)" = "$TOOL_NAME" ]; then
             TOOL_STATE=ok; ok "Cyberpunk 2077 > Properties > Compatibility: $TOOL_LABEL"
         else warn "could not write the compatibility tool to Steam's config.vdf"; fi
@@ -4578,7 +4950,7 @@ apply_steam_settings() {
     case "$LO_STATE" in missing|broken) ;; *) return 0 ;; esac
     bold "Writing Steam launch options"
     if [ -n "$LO_VALUE" ]; then   # the script writes the whole line: the earlier one, for reference
-        mkdir -p "$BACKUP" && printf '%s\n' "$LO_VALUE" > "$BACKUP/launch-options.txt"
+        mkdir -p "$BACKUP" && printf '%s\n' "$LO_VALUE" > "$BACKUP/launch-options.txt"; flush "$BACKUP"
         info "the launch options are replaced as a whole; the earlier ones are kept in $BACKUP/launch-options.txt"
     fi
     while IFS=$'\x1f' read -r f res; do info "user $(basename "$(dirname "$(dirname "$f")")"): $res"; done \
@@ -4607,6 +4979,30 @@ print_followups() {   # what is left to set in Steam by hand
 }
 
 game_too_old() { [ -n "$GAME_FILEVER" ] && ! ver_ge "$GAME_FILEVER" "$MIN_GAME_FILEVER"; }
+cut_off() {   # the last install was cut off: SET_WANT gets the add-on sets it was asked for, but for those an option names now;
+    # CUT_SETS: those sets, and the frameworks it was putting in place, of which half can be of one release and half of another
+    local s comp sets kind probe asked note=1 new=" " runs=() pats
+    info "the last install was cut off before its end; this run finishes it"
+    while IFS= read -r s; do ended "$(dirname "$s")" || runs+=("$s"); done <<<"$PREV_MANIFESTS"
+    if grep -qs '^asked' "$PREV_BACKUP/info.tsv"; then asked=" $(sed -n 's/^asked\t//p' "$PREV_BACKUP/info.tsv") "
+    else note=0 asked=" $SETS_RECORDED "; fi   # releases before 4.0.0 left no note of them
+    while read -r comp _ sets kind _ probe _; do
+        [ "$kind" = lib ] && [ "$probe" != - ] || continue
+        pats=(-e $'added\t'"$probe" -e $'replaced\t'"$probe")
+        s="$(recorded_roots "$comp")"; if [ -z "$s" ]; then pats+=(-e $'same\t'"$probe"); fi   # the player's own, the same as the set's
+        grep -qsixF "${pats[@]}" /dev/null "${runs[@]}" || continue
+        CUT_SETS+=" $comp"; if [ -z "$s" ]; then new+="$sets "; fi
+    done < <(addon_lines)
+    if [ "$note" = 0 ] && [[ "$new" == *" mods "* ]]; then asked+="mods "   # a framework that only the mod set has
+    elif [ "$note" = 0 ] && [ "$new" != " " ] && [ "${#SET_WANT[@]}" = 0 ]; then
+        info "it was to add a set of add-ons, but left no note of which: name it (--with-flight or --with-equipment-ex), or what it put in place of it goes"
+    fi
+    CUT_SETS="$asked$CUT_SETS"
+    for s in flight mods eqex; do
+        if [[ " ${SET_WANT[*]} " == *[+-]"$s "* ]]; then continue; fi
+        if [[ "$asked" == *" $s "* ]]; then SET_WANT+=("+$s"); elif [[ " $SETS_RECORDED " == *" $s "* ]]; then SET_WANT+=("-$s"); fi
+    done
+}
 do_install() {
     game_running && fail "Cyberpunk 2077 is running. Quit it and run this again."
     if game_too_old; then
@@ -4621,6 +5017,8 @@ do_install() {
         SAVE_AUTO=1; if [ -n "$PREV_BACKUP" ]; then SAVE_BACKUP=0; else SAVE_BACKUP=1; fi
     fi
     [ -n "$PREV_BACKUP" ] && [ ! -f "$PREV_BACKUP/manifest.tsv" ] && PREV_BACKUP=""
+    PREV_MANIFESTS="$(prev_manifests)"
+    if [ -n "$PREV_BACKUP" ] && ! ended "$PREV_BACKUP"; then cut_off; fi
     NC_PRESENT="$(nc_dll)"
     PROTECT=("${RED4EXT_CORE[@]}")
 
@@ -4628,22 +5026,26 @@ do_install() {
     step_stage
     step_red4ext
     step_addons
+    if [ "$KEEP_OTHERS" = 1 ]; then kept_notes; fi
     step_configs
     step_runtime
     step_override
     step_proton_tool
     plan_files
     if [ "$FILES_CHANGE" = 0 ] && [ "$PREFIX_CHANGE" = 0 ]; then   # an update with nothing new
+        local cut=""; if [ -n "$PREV_BACKUP" ] && ! ended "$PREV_BACKUP"; then cut="$PREV_BACKUP"; fi   # cut off after its last file
         echo
         ok "all $PLAN_SAME files of NightCoop ${NC_VER:-?} (with RED4ext $R4_FINAL${ADDON_PLAN:+ and the add-ons}) are already in place; nothing to replace (--force reinstalls them)"
-        if [ "$DRY_RUN" != 1 ] && { [ "${NC_INSTALLED:-}" != "${NC_VER:-}" ] || ! grep -q '^dll_sha256' "$DATA_DIR/installed.tsv" 2>/dev/null \
+        if [ "$DRY_RUN" != 1 ] && { [ -n "$cut" ] || [ "${NC_INSTALLED:-}" != "${NC_VER:-}" ] || ! grep -q '^dll_sha256' "$DATA_DIR/installed.tsv" 2>/dev/null \
                 || [ "$(addon_record_lines)" != "$(addon_record_lines recorded)" ]; }; then
-            record_install "${NC_VER:-}" "${NC_PROTO:-}" "${NC_GAMES:-}" "$R4_FINAL" ""
+            if [ -n "$cut" ]; then py tree-sweep "$GAME_DIR" "$PREV_MANIFESTS"; flush "$GAME_DIR"; fi
+            record_install "${NC_VER:-}" "${NC_PROTO:-}" "${NC_GAMES:-}" "$R4_FINAL" "$cut"
             info "recorded as the installed build, for later update checks"
         fi
         if [ "$STEAM_CHANGE" = 0 ]; then save_settings; ok "everything is up to date; nothing to do"; return 0; fi
         if steam_running && ! will_close_steam; then save_settings; echo; print_followups; return 0; fi
     fi
+    if [ "$FILES_CHANGE" = 1 ]; then room_in_place; fi
     print_plan
     if [ "$DRY_RUN" = 1 ]; then echo; ok "dry run finished; nothing was changed"; return 0; fi
     echo
@@ -4653,12 +5055,12 @@ do_install() {
     if [ "$FILES_CHANGE" = 1 ] || [ "$PREFIX_CHANGE" = 1 ]; then
         bold "Backing up"
         mkdir -p "$BACKUP/game"
-        printf 'created\t%s\nscript\t%s\ngame_dir\t%s\nprefix\t%s\nnightcoop\t%s\nred4ext\t%s\n' \
-            "$(date -Is)" "$SCRIPT_VERSION" "$GAME_DIR" "$COMPAT" "${NC_VER:-unknown}" "$R4_FINAL" > "$BACKUP/info.tsv"
+        printf 'created\t%s\nscript\t%s\ngame_dir\t%s\nprefix\t%s\nnightcoop\t%s\nred4ext\t%s\nasked\t%s\n' \
+            "$(date -Is)" "$SCRIPT_VERSION" "$GAME_DIR" "$COMPAT" "${NC_VER:-unknown}" "$R4_FINAL" "$SETS_ON" > "$BACKUP/info.tsv"
         if [ "$SAVE_BACKUP" = 1 ] && [ -d "$SAVES" ]; then
             local need avail
-            need="$(du -sb "$SAVES" | cut -f1)"; avail="$(df -B1 --output=avail "$BACKUP" | tail -n1 | tr -d ' ')"
-            if [ "$need" -lt $((avail - 1073741824)) ]; then
+            need="$(du -sb "$SAVES" | cut -f1)"; avail="$(free_on "$BACKUP")"
+            if [ -z "$avail" ] || [ "$need" -lt $((avail - 1073741824 - ROOM_HOME)) ]; then
                 cp -a --reflink=auto "$SAVES" "$BACKUP/Saved Games"
                 ok "saves copied ($(human "$need"), $(find "$BACKUP/Saved Games" -mindepth 1 -maxdepth 1 | wc -l) entries)"
             else
@@ -4676,8 +5078,13 @@ do_install() {
         if [ "$FILES_CHANGE" = 1 ]; then bold "Installing NightCoop and RED4ext"; else bold "Game folder (no file changes)"; fi
         local added replaced removed same
         IFS=$'\x1f' read -r added replaced removed same < <(py tree-apply "$TMP/stage" "$GAME_DIR" "$BACKUP/game" \
-            "$BACKUP/manifest.tsv" "${PREV_BACKUP:+$PREV_BACKUP/manifest.tsv}" "$NC_PLUGIN_DIR" "$FORCE" "${PROTECT[@]}" "${CLEAN[@]}") \
-            || fail "copying into the game folder failed; undo with: $0 restore \"$BACKUP\""
+            "$BACKUP/manifest.tsv" "$PREV_MANIFESTS" "$NC_PLUGIN_DIR" "$FORCE" "${PROTECT[@]}" "${CLEAN[@]}") || {
+            if [ -f "$BACKUP/manifest.tsv" ]; then
+                fail "copying into the game folder failed (see above). Run this again once that is solved: it goes on from there. To undo it instead: $0 restore \"$BACKUP\""
+            fi
+            drop_tree "$BACKUP"
+            fail "the backup of what this install replaces could not be made (see above); nothing was changed"
+        }
         ok "$added added, $replaced replaced, $removed stale removed, $same unchanged; backup: $BACKUP"
         local r4; r4="$(red4ext_core_version "$GAME_DIR")"
         if [ -n "$r4" ] && ver_ge "$r4" "$R4_FINAL"; then ok "RED4ext $r4 in place"; else fail "RED4ext reports '${r4:-nothing}' after the install"; fi
@@ -4690,8 +5097,9 @@ do_install() {
             for d in $(tr ',' ' ' <<<"$DLLS"); do
                 had=0; if prev="$(py reg-get "$USERREG" "$REG_KEY" "$d")"; then had=1; else prev=""; fi
                 printf '%s\t%s\t%s\t%s\n' "$had" "$REG_KEY" "$d" "$prev" >> "$BACKUP/registry.tsv"
-                py reg-set "$USERREG" "$REG_KEY" "$d" native,builtin
             done
+            flush "$BACKUP"
+            for d in $(tr ',' ' ' <<<"$DLLS"); do py reg-set "$USERREG" "$REG_KEY" "$d" native,builtin; done
             ok "HKCU\\$REG_KEY: $DLLS = native,builtin"
         fi
         apply_runtime
@@ -4699,6 +5107,8 @@ do_install() {
     apply_steam_settings
     REG_STATE="$(reg_state "$DLLS")"
 
+    if [ "$PLAN_GROW" -gt 268435456 ]; then info "writing it all out to the drive, which can take minutes on a slow one"; fi
+    flush "$GAME_DIR" "$COMPAT"   # before the record says that it is there
     record_install "${NC_VER:-}" "${NC_PROTO:-}" "${NC_GAMES:-}" "$R4_FINAL" "$BACKUP"
     [ "$RESTART_STEAM" = 1 ] && { info "reopening Steam"; start_steam; }
 
@@ -4707,10 +5117,6 @@ do_install() {
     do_check
     echo
     print_followups
-    if [[ " $SETS_ON " != *" flight "* ]] && [[ " $SETS_ON " != *" mods "* ]] && [[ " $SETS_DROPPED " != *" flight "* ]]; then
-        info "Optional: NightCoop supports flying cars in co-op with Let There Be Flight. Add --with-flight"
-        info "(or --with-mods, which includes it) to install it with what it needs; every player in a session should have it."
-    fi
     echo
     if [ "$OS_FAMILY" = steamos ]; then
         info "Return to Game Mode (or stay in Desktop Mode) and launch Cyberpunk 2077 from Steam."
@@ -4727,6 +5133,7 @@ EOF
 }
 
 # ------------------------------------------------------------------- main ----
+# shellcheck disable=SC2317,SC2329   # called by the trap in main
 cleanup() {   # a read-only folder copied in (from an archive or the game folder) must not keep it from going;
     local i     # the folders made for it go too when empty, so that a run that changes nothing leaves nothing
     if [ -n "${TMP:-}" ]; then drop_tree "$TMP"; fi
@@ -4770,5 +5177,5 @@ main() {
         install)   do_install ;;
     esac
 }
-NC_INSTALLED="" NC_RECORDED="" LATEST_STATUS="" LATEST_VER="" LATEST_FITS=1 SETS_RECORDED="" ROOTS_REC=() VERS_REC=() STATE_REC=()
-main
+NC_INSTALLED="" NC_RECORDED="" LATEST_STATUS="" LATEST_VER="" LATEST_FITS=1 SETS_RECORDED="" PATCH_REC="" ROOTS_REC=() VERS_REC=() STATE_REC=()
+main; exit   # on one line: bash reads a script as it goes, and "git pull" may replace this file during a run

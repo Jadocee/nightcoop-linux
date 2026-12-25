@@ -26,6 +26,7 @@ NIGHTCOOP_SITE="${NIGHTCOOP_SITE:-https://nightcoop.net}"
 VC2019_URL="https://aka.ms/vs/16/release/vc_redist.x64.exe"   # what Steam's first launch installs
 VC2022_URL="https://aka.ms/vs/17/release/vc_redist.x64.exe"
 VC14_URL="https://aka.ms/vc14/vc_redist.x64.exe"              # what the installer prefers
+eval "$(grep -E '^RED4EXT_(VER|URL|SHA)=' "$NI")"             # the RED4ext release the installer pins
 EXTRA_ENV=()                                           # extra environment for Proton
 DIALOG="" RESULT="" DETAIL="" RC=0
 
@@ -138,5 +139,5 @@ nightcoop_for() {   # nightcoop_for <patch> : the archive nightcoop.net lists fo
 }
 
 build_stubs() {   # build_stubs <dir> : the stand-in executables, one per game patch
-    [ -f "$1/cp77-2.5.exe" ] || bash "$SRC/sandbox/e2e/stub/build.sh" "$1" >/dev/null
+    [ -f "$1/cp77-2.51.exe" ] || bash "$SRC/sandbox/e2e/stub/build.sh" "$1" >/dev/null
 }
