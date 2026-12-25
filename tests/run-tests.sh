@@ -1358,6 +1358,8 @@ run update --yes --without-mods --keep-other-mods; KEPT="$OUT"; run check
 expect "so it does without the mod set, whose other frameworks go to their releases for 2.51; none is called a mod installed by hand, and check names nothing old" '[ $RC = 0 ] && [[ "$KEPT" != *"which this script did not install"* ]] && [ "$(fver "$P/ArchiveXL/ArchiveXL.dll")" = 1.29.4 ] && [ -f "$CETM/nativeSettings/init.lua" ] && [ -f "$R6S/VehicleCore/VehicleBase.reds" ] && [ ! -e "$R6S/A.G.I.S. - All Game Items Store" ] && [[ "$OUT" != *"older game patch"* ]] && [[ "$OUT" != *"closes game"* ]]' "$KEPT$OUT"
 run update --yes; KEPT="$OUT"; run check
 expect "a run that clears other mods takes it out as well, saying why" '[ $RC = 0 ] && [ ! -e "$R6S/VehicleCore" ] && [ ! -e "$CETM/VehicleCore/init.lua" ] && [ -f "$CETM/nativeSettings/init.lua" ] && [[ "$KEPT" == *"Vehicle Core 1.0.0, left by an earlier mod set, goes too: made for an older game patch"* ]] && [[ "$OUT" != *"older game patch"* ]]' "$KEPT$OUT"
+for _ in 1 2 3; do run restore --yes; done; AXL25="$(fver "$P/ArchiveXL/ArchiveXL.dll")"; run update --yes --without-mods
+expect "straight from the 2.5 set, without the mod set: its frameworks go to their releases for 2.51, saying so" '[ $RC = 0 ] && [ "$AXL25" != 1.29.4 ] && [ "$(fver "$P/ArchiveXL/ArchiveXL.dll")" = 1.29.4 ] && [[ "$OUT" == *"ArchiveXL, "*", left by an earlier mod set, go to the release for game 2.51"* ]] && [[ "$OUT" != *"which this script did not install"* ]]' "$AXL25 $OUT"
 run uninstall --yes
 rm -r -- "$DAV" "$VC" "$SQF" 2>/dev/null; rm -f -- "$R6S/VehicleCore/Leftover.reds"; find "$G" -mindepth 1 -type d -empty -delete; mkdir -p "$G/mods"
 cp "$FIX/pe/Cyberpunk2077-2.5.exe" "$G/bin/x64/Cyberpunk2077.exe"
