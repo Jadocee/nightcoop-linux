@@ -534,7 +534,7 @@ names it:
   - Multicolored Hair CCXL's core: no hairstyle of the set uses it.
   - The Zenitex clothing patch's main file (The patch file) moves nine older Zenitex packs to Zenitex Core 5's gear
     classes. Its README calls it an untested beta that does not fix wardrobe crashes, the packs already find every
-    stat record they name in Zenitex Core 5.1.8 and 6.0.1, and 1,407 of its 1,638 edits are for rarities (Common to
+    stat record they name in Zenitex Core 5.1.8 and 6.0.2, and 1,407 of its 1,638 edits are for rarities (Common to
     Legendary) that the set's packs do not define, which TweakXL would report at every start. The set takes its Comfy
     Boots file.
   - Enhanced Vehicle System, No Crash Reporter and RedData, listed by SDH0's cars, which do not use them.
@@ -562,11 +562,11 @@ Input Loader 0.2.7 (the keys of Always First Equip and Mark To Sell), Codeware 1
 TweakXL 1.13.2, ArchiveXL 1.29.4 and redscript 0.5.32 (the script mods, NightCoop's
 included). redscript stays on 0.5.32: Codeware, ArchiveXL and TweakXL ask for 0.5.32 or
 newer on game 2.51, and it compiles every script of the sets (checked against the
-declarations of 2.51's scripts). Its 1.0 is a new, stricter compiler: 1.0.5 rejects scripts
-of Codeware, Mod Settings, Let There Be Flight and 14 mods, and one script it rejects would
+declarations of 2.51's scripts). Its 1.0 is a new, stricter compiler: 1.0.6 rejects scripts
+of Codeware, Mod Settings, Let There Be Flight and 15 mods, and one script it rejects would
 stop all of them. From Nexus Mods: VendorsXL 2.2.0 and Deceptious Quest Core 3.3.3, which
 The RVC00N Dumpster 3's shop in the world needs; Zenitex Core Dependency 5.1.8 or newer ([16356](https://www.nexusmods.com/cyberpunk2077/mods/16356?tab=files), its
-main file, not No Camo, Black Decals or a colour set; about 500 MB since 6.0, which adds the
+main file, not No Camo, Black Decals or a colour set; about 350 MB, as since 6.0 it also holds
 files of its author's location mods), whose stats and class bonuses every
 Zenitex outfit refers to; and Browser Extension 0.9.7 ([10038](https://www.nexusmods.com/cyberpunk2077/mods/10038?tab=files), its
 BrowserExtensionFramework file), which lists every site, Virtual Atelier's among them, on
@@ -1125,7 +1125,10 @@ Vehicle Core 2, which stops every script mod.
   [Other mods](#other-mods)).
 - **An install that was cut off** (a full drive, a power cut): run the script again. It goes on
   from there and finishes what was left to do; `check` says when that is needed. To undo what
-  it had done instead, run `restore`.
+  it had done instead, run `restore`, once for each run that was cut off (it says when there is
+  another). The script has your drive write out the backup before it changes the game folder, so
+  that a power cut leaves the backup whole; at the end of a large install this can take some
+  minutes on a slow card.
 - **Undo the last update:** run `restore`. When this or `uninstall` brings back copies made
   for an older game patch, which can end the game while it starts, the script names them and
   says what to do before you play.
@@ -1394,8 +1397,13 @@ without the installs, in a few seconds. The suite covers:
 - a hand-copied old NightCoop build;
 - installs that are cut off:
   - a drive that is full while the backup is made (nothing changes, no half a backup stays), or
-    while the files are copied; a file left half copied by a power cut;
+    while the files are copied or a download goes into the cache; a file left half copied by a
+    power cut;
+  - the backup, its manifest, the game folder and the record written out to the drives in that
+    order;
   - the next run going on from there, also with `--keep-other-mods`, and `check` naming it;
+  - a set that was cut off and is then removed: its frameworks left whole, those installed by
+    hand before it included; an earlier release's install, which left no note of its sets;
   - `restore` and `uninstall` after one, and a backup without its manifest refused;
   - too little room on the drive of the game folder or of the backups found before anything
     changes;
