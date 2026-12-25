@@ -173,8 +173,8 @@ NEXUS_UNTIL=""
 # file also identifies, by SHA-256, the release this script installed. redscript stays on 0.5.32,
 # which the READMEs of Codeware, ArchiveXL and TweakXL name for 2.51 ("0.5.32+"): 1.0 is a stricter
 # compiler, and one script it rejects leaves the game without any. Compiled against the declarations
-# of 2.51's scripts, 0.5.32 takes every script of the sets; 1.0.5 rejects Codeware 1.22.5's own, Mod
-# Settings', Let There Be Flight's and those of 14 mods.
+# of 2.51's scripts, 0.5.32 takes every script of the sets; 1.0.6 rejects Codeware 1.22.5's own, Mod
+# Settings', Let There Be Flight's and those of 15 mods.
 #   component                   patch sets        kind rule  version file  version  source  SHA-256
 # >>> add-on sets
 ADDON_SETS="
@@ -1467,12 +1467,19 @@ def read_text(path):
         return fh.read()
 
 
-def write_text(path, text):
+def put(path, data):
+    """Replace a file of Steam's or of the prefix: with a power cut it is the old one or the new one, never empty or half."""
     tmp = path + '.nightcoop-tmp'
-    with open(tmp, 'w', encoding='utf-8', errors='surrogateescape') as fh:
-        fh.write(text)
+    with open(tmp, 'wb') as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
     shutil.copymode(path, tmp)
     os.replace(tmp, path)
+
+
+def write_text(path, text):
+    put(path, text.encode('utf-8', 'surrogateescape'))
 
 
 def cmd_lo_status(root, appid, dlls='winmm', args='', wrap=''):
@@ -1583,11 +1590,7 @@ def reg_load(path):
 
 
 def reg_save(path, lines):
-    tmp = path + '.nightcoop-tmp'
-    with open(tmp, 'wb') as fh:
-        fh.write('\n'.join(lines).encode('latin-1'))
-    shutil.copymode(path, tmp)
-    os.replace(tmp, path)
+    put(path, '\n'.join(lines).encode('latin-1'))
 
 
 def reg_find(lines, key, name):
@@ -1854,7 +1857,8 @@ def tree_stale(mapping, game, prev, protect, refresh=''):
     drops = [p[5:] for p in protect if p.startswith('drop:')]
     protect = [p for p in protect if not p.startswith(('clean:', 'keep:', 'drop:'))]
     current = {rel.lower() for _, rel in mapping} | {p.lower() for p in protect if not p.endswith('/')}
-    current |= {rel.lower() + HALF for _, rel in mapping}   # cmd_tree_apply removes these
+    entries = [e for path in prev.split('\n') for e in read_manifest(path)]
+    current |= {rel.lower() + HALF for _, rel in mapping + entries}   # cmd_tree_sweep removes these
     folders = tuple(p.lower() for p in protect if p.endswith('/'))
     stale = []
 
@@ -1864,7 +1868,7 @@ def tree_stale(mapping, game, prev, protect, refresh=''):
                 and not r.lower().startswith(folders) and r not in stale:
             stale.append(r)
 
-    for st, rel in [e for path in prev.split('\n') for e in read_manifest(path)]:
+    for st, rel in entries:
         if st in ('added', 'replaced', 'same'):
             p = ci_resolve(game, rel)
             if p:
@@ -1950,16 +1954,34 @@ def cmd_tree_plan(stage, game, prev, refresh, force, *protect):
             out('other' if rel in OTHERS else 'stale', rel)
 
 
-def cmd_tree_apply(stage, game, bgame, manifest, prev, refresh, force, *protect):
-    for _, rel in tree_map(stage, game):      # what an install that was cut off left half copied
+def flush(path):
+    """What was written to the drive of this path is on it before the next step. Without that, a power cut can leave what came
+    later whole and what came earlier empty."""
+    import subprocess
+    try:
+        done = subprocess.run(['sync', '-f', path], stderr=subprocess.DEVNULL).returncode == 0
+    except OSError:
+        done = False
+    if not done:
+        os.sync()
+
+
+def cmd_tree_sweep(game, prev, *more):
+    """Remove what installs that were cut off (prev: their manifests, one a line) left half copied."""
+    for rel in {rel for path in prev.split('\n') for st, rel in read_manifest(path) if st != 'mkdir'} | set(more):
         if os.path.isfile(os.path.join(game, rel) + HALF):
             os.remove(os.path.join(game, rel) + HALF)
+
+
+def cmd_tree_apply(stage, game, bgame, manifest, prev, refresh, force, *protect):
+    cmd_tree_sweep(game, prev, *[rel for _, rel in tree_map(stage, game)])
     mapping, mk, ents = plan(stage, game, prev, protect, refresh, force == '1')
     for st, rel in ents:                      # 1. back up everything that will change
         if st in ('replaced', 'removed'):
             b = os.path.join(bgame, rel)
             os.makedirs(os.path.dirname(b), exist_ok=True)
             shutil.copy2(os.path.join(game, rel), b, follow_symlinks=False)
+    flush(os.path.dirname(manifest))          # the copies first: restore goes by the manifest, and would put empty ones back
     with open(manifest + HALF, 'w', encoding='utf-8', errors='surrogateescape') as fh:   # 2. record it
         # v2 adds "same": a file that already matched, left alone and not backed up
         fh.write('# nightcoop-install manifest v2; paths are relative to the game folder\n')
@@ -1968,6 +1990,7 @@ def cmd_tree_apply(stage, game, bgame, manifest, prev, refresh, force, *protect)
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(manifest + HALF, manifest)
+    flush(manifest)                           # then that: the game can be on another drive, which writes sooner
     same = {rel for st, rel in ents if st == 'same'}
     for src, rel in mapping:                  # 3. change it
         if rel in same:
@@ -2162,10 +2185,11 @@ def nexus_rank(entries, mod_id, prefer, avoid, minver, until=('', 0)):
     comma-separated <avoid> words in its name, or older than <minver>, is never listed: when there
     is nothing else, the newest such is, as (path, version, "avoided" or "old", None); "~word" is
     never named (another component takes it). In the words "_" stands for a space. Each upload is
-    listed once. "-" means no word or version. "+@<upload time>" keeps only that upload, for a mod
-    whose files share one name. until: (patch, time) for a game patch a newer one replaced, and when that
-    one came out; a file uploaded after it is left out, as a build for the newer patch, unless the rule
-    takes only files named for the patch ("+(2.51)", for a mod that uploads a file per patch)."""
+    listed once, or once per size here, as one copy may have been cut off. "-" means no word or
+    version. "+@<upload time>" keeps only that upload, for a mod whose files share one name.
+    until: (patch, time) for a game patch a newer one replaced, and when that one came out; a file
+    uploaded after it is left out, as a build for the newer patch, unless the rule takes only files
+    named for the patch ("+(2.51)", for a mod that uploads a file per patch)."""
     pin = prefer.lstrip('+')[1:] if prefer.lstrip('+').startswith('@') else ''
     if pin:
         prefer = '+'
@@ -2197,9 +2221,10 @@ def nexus_rank(entries, mod_id, prefer, avoid, minver, until=('', 0)):
         else:
             found.append((1 if prefer and prefer in low else 0,) + key)
     ranked, seen = [], set()
-    for fav, t, _, p, ver, low in sorted(found, reverse=True):
-        if (t, ver, low) not in seen:
-            seen.add((t, ver, low))
+    for fav, t, mtime, p, ver, low in sorted(found, reverse=True):
+        upload = (t, ver, low, os.path.getsize(p) if mtime else 0)   # no time: a file on Nexus Mods, not here
+        if upload not in seen:
+            seen.add(upload)
             ranked.append((p, ver, 'preferred' if fav or not prefer else 'other', (fav, t)))
     if not found:
         for kind, keys in (('avoided', shunned), ('old', old)):
@@ -2406,12 +2431,14 @@ def cmd_nexus_pick(cache, work, mod_id, prefer, avoid, minver, until, *dirs):
         out('none', ranked[0][2] if ranked else 'gone' if lst.get('gone') else 'nothing', ranked[0][1] if ranked else '')
         return
     fid, ver, which, rank = ranked[0]
-    here = [e for e in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver, cut) if e[3]]
+    size = int(files[fid].get('size_in_bytes') or 0)
+    here = [e for e in nexus_rank(nexus_local(mod_id, dirs), mod_id, prefer, avoid, minver, cut)
+            if e[3] and (e[3] != rank or os.path.getsize(e[0]) == (size or os.path.getsize(e[0])))]   # not a copy that was cut off
     if here and here[0][3] >= rank:
         out('have', here[0][0])
         return
     scan = re.search(r'/file/([0-9a-f]{64})', str(files[fid].get('external_virus_scan_url') or ''))
-    out('get', fid, files[fid]['file_name'], int(files[fid].get('size_in_bytes') or 0), ver, which, scan.group(1) if scan else '')
+    out('get', fid, files[fid]['file_name'], size, ver, which, scan.group(1) if scan else '')
 
 
 def cmd_nexus_link(base, appver, mod_id, file_id):
@@ -2603,7 +2630,7 @@ CMDS = {
     'lo-status': cmd_lo_status, 'lo-set': cmd_lo_set, 'lo-merge': cmd_lo_merge, 'lo-uses': cmd_lo_uses,
     'pick': cmd_pick, 'reg-get': cmd_reg_get, 'reg-set': cmd_reg_set, 'reg-del': cmd_reg_del, 'wsrv': cmd_wsrv,
     'unzip': cmd_unzip, 'zipsize': cmd_zipsize, 'ncroot': cmd_ncroot, 'findci': cmd_findci, 'rmci': cmd_rmci, 'merge': cmd_merge,
-    'tree-plan': cmd_tree_plan, 'tree-apply': cmd_tree_apply, 'tree-restore': cmd_tree_restore,
+    'tree-plan': cmd_tree_plan, 'tree-apply': cmd_tree_apply, 'tree-restore': cmd_tree_restore, 'tree-sweep': cmd_tree_sweep,
 }
 if len(sys.argv) < 2 or sys.argv[1] not in CMDS:
     die('nightcoop helper: unknown command %r' % sys.argv[1:2])
@@ -3117,6 +3144,7 @@ runtime_verdict() {   # runtime_verdict <version> <wanted> [kind]
 }
 
 # --------------------------------------------------------- install record ----
+flush() { sync -f "$@" 2>/dev/null || sync || true; }   # flush <path>...: what was written to their drives is on them before the next step (a power cut)
 # What the last install put in place, in $DATA_DIR/installed.tsv. The SHA-256 of
 # NightCoop.dll tells whether the plugin is still that build, not one copied in since.
 nc_dll() {   # the NightCoop.dll in the game folder, if any
@@ -3163,11 +3191,12 @@ addon_record_lines() {   # addon_record_lines [recorded]: the add-ons as this ru
     if [ "${#ADDON_STATE_NEW[@]}" -gt 0 ]; then printf 'state\t%s\n' "${ADDON_STATE_NEW[@]}"; fi
 }
 write_record() {   # write_record <version> <protocol> <games> <red4ext> <backup> <dll sha256> <add-on lines>
-    mkdir -p "$DATA_DIR"
+    local f="$DATA_DIR/installed.tsv"; mkdir -p "$DATA_DIR"
     { printf 'version\t%s\nprotocol\t%s\ngame\t%s\nred4ext\t%s\ninstalled\t%s\nbackup\t%s\ngame_dir\t%s\ndll_sha256\t%s\n' \
           "${1:-unknown}" "$2" "$3" "$4" "$(date -Is)" "$5" "$GAME_DIR" "$6"
       if [ -n "$7" ]; then printf '%s\n' "$7"; fi
-    } > "$DATA_DIR/installed.tsv"
+    } > "$f.part"
+    flush "$f.part"; mv -f -- "$f.part" "$f"; flush "$f"
 }
 record_install() {   # record_install <version> <protocol> <games> <red4ext> <backup or "">: what is in place now
     local dll sha="" fl
@@ -3176,7 +3205,7 @@ record_install() {   # record_install <version> <protocol> <games> <red4ext> <ba
     write_record "$1" "$2" "$3" "$4" "$5" "$sha" "$fl"
     # the backup keeps it too, for the record to go back to when a later install is undone
     if [ -n "$5" ] && [ -f "$5/info.tsv" ]; then
-        { printf 'dll_sha256\t%s\n' "$sha"; if [ -n "$fl" ]; then printf '%s\n' "$fl"; fi; } >> "$5/info.tsv"
+        { printf 'dll_sha256\t%s\n' "$sha"; if [ -n "$fl" ]; then printf '%s\n' "$fl"; fi; } >> "$5/info.tsv"; flush "$5/info.tsv"
     fi
     NC_RECORDED="${1:-unknown}" NC_INSTALLED="${1:-unknown}" SETS_RECORDED="$SETS_ON" PATCH_REC="$ADDON_PATCH"
     ROOTS_REC=("${ADDON_ROOTS[@]}") VERS_REC=("${ADDON_VERS[@]}") STATE_REC=("${ADDON_STATE_NEW[@]}")
@@ -3307,6 +3336,7 @@ settings_aside() {   # settings_aside <backup>: copy the files in which the mods
             fail "your mods' settings could not be copied into $ASIDE (see above), so nothing was undone. Make room there, then run this again"
         fi
     done < <(state_paths)
+    if [ -d "$ASIDE" ]; then flush "$ASIDE"; fi
 }
 settings_note() {   # after that: those the game folder still has as they were need no copy; the others are named
     local e n=0
@@ -3353,7 +3383,7 @@ restore_one() {   # restore_one <backup dir>
         done < "$b/registry.tsv"
         ok "prefix registry override restored"
     fi
-    date -Is > "$b/RESTORED"
+    flush "$GAME_DIR" ${COMPAT:+"$COMPAT"}; date -Is > "$b/RESTORED"; flush "$b/RESTORED"
 }
 
 old_note() {   # old_note <what to do>: after a restore, what is back in the game folder may be for an older game patch
@@ -3379,6 +3409,10 @@ do_restore() {
     # the game folder is back to the install before this one; an older backup restored
     # out of turn leaves it in no recorded state
     if [ "$b" = "$latest" ]; then rerecord; else rm -f "$DATA_DIR/installed.tsv"; read_installed; fi
+    b="$(latest_backup)"
+    if [ -n "$b" ] && [ -f "$b/manifest.tsv" ] && ! ended "$b"; then
+        warn "the install before this one was cut off, and its part of the files is in place again: run '$0 restore' once more to undo that too, or '$0 update' to finish it"
+    fi
     old_note "run '$0' before you play."
     settings_note
     info "Steam's launch options and Proton choice were not changed; adjust them under Properties if you wish."
@@ -3401,7 +3435,7 @@ do_uninstall() {
 # ---------------------------------------------------------------- install ----
 NC_STATUS="" NC_VER="" NC_URL="" NC_SHA="" NC_GAMES="" NC_PROTO="" NC_R4="" NC_MATCHED="" NC_YANKED="" NC_PRESENT=""
 PLAN_ADDED=0 PLAN_REPLACED=0 PLAN_REMOVED=0 PLAN_SAME=0 PLAN_GROW=0 PLAN_KEEP=0 ROOM_HOME=0 PREV_MANIFESTS="" PLAN_STALE=() PLAN_OTHER=() FILES_CHANGE=0 PREFIX_CHANGE=0 STEAM_CHANGE=0 SAVE_AUTO=""
-SETS_ON="" ADDON_PATCH="" ADDON_ROOTS=() ADDON_VERS=() ADDON_STATE_NEW=() ADDON_PLAN=() ADDON_KEEP=() ADDON_DROP=() ADDON_GONE=() ADDON_NOPL=() ADDON_MISSING=() ADDON_FAILED=() ADDON_OLD=() ADDON_HAVE=" " ADDON_USED=" " TOO_OLD=" " TAKEN=" " PROTECT=()
+CUT_SETS="" SETS_ON="" ADDON_PATCH="" ADDON_ROOTS=() ADDON_VERS=() ADDON_STATE_NEW=() ADDON_PLAN=() ADDON_KEEP=() ADDON_DROP=() ADDON_GONE=() ADDON_NOPL=() ADDON_MISSING=() ADDON_FAILED=() ADDON_OLD=() ADDON_HAVE=" " ADDON_USED=" " TOO_OLD=" " TAKEN=" " PROTECT=()
 NC_ROOT="" NC_DLL_REL="" NC_PLUGIN_DIR="" NC_PORT="r6/scripts/NightCoopFlight" R4_CHOICE="" R4_FINAL="" RT_WANT="" RT_TARGET="" RV="" RK="" NEED_RT=0
 VCREDIST_VER="" REG_STATE="" LO_STATE="" LO_VALUE="" LO_WINMM="" RESTART_STEAM=0 DLLS="winmm"
 WRAP="" GP_WANT="" GP_WHY="" GP_USED=0 MH_WHY="" MH_MISSING="" MH_USED=0 MH_WRAPPER=0 RM_USED=0 RM_WANT="" RM_MODS=0
@@ -3859,7 +3893,10 @@ nexus_avoided() {   # nexus_avoided <component>: what a file of it that is never
 cache_it() {   # cache_it <archive>: kept for later runs (not by a dry run); this run's Nexus downloads move there
     if [ "$DRY_RUN" != 1 ] && [ "$(dirname "$1")" != "$CACHE_DIR/mods" ] && mkdir -p "$CACHE_DIR/mods"; then
         if [ "$(dirname "$1")" = "$NEXUS_DL" ]; then mv -f "$1" "$CACHE_DIR/mods/" 2>/dev/null || true
-        else cp "$1" "$CACHE_DIR/mods/$(basename "$1")" 2>/dev/null || true; fi
+        else
+            local to; to="$CACHE_DIR/mods/$(basename "$1")"
+            if cp "$1" "$to.part" 2>/dev/null; then mv -f "$to.part" "$to"; else rm -f "$to.part"; fi   # whole, or not at all
+        fi
     fi
 }
 
@@ -4057,19 +4094,19 @@ newer_same_line() {   # newer_same_line <installed DLL> <our DLL> <rule>: the in
     esac
 }
 step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the game patch
-    local s w r on="" lines comp patch sets kind rule probe ver src sha id prefer avoid cutoff path which dir root files t inst ours e why n h v old
-    local -a cands found stop=() refit=() retired=()
+    local s w r on="" lines comp patch sets kind rule probe ver src sha id prefer avoid cutoff path which dir root files t inst ours e why n h v old half
+    local -a cands found stop=() refit=() retired=() again=()
     for s in flight mods eqex; do   # which sets are on this time: as recorded, unless an option says otherwise
         w=""
         for r in "${SET_WANT[@]}"; do if [ "${r:1}" = "$s" ]; then w="${r:0:1}"; fi; done
         if [ "$w" = + ] || { [ -z "$w" ] && [[ " $SETS_RECORDED " == *" $s "* ]]; }; then on+=" $s"; fi
-        if [ "$w" = - ] && [[ " $SETS_RECORDED " != *" $s "* ]] && { [ "$s" != flight ] || [ -z "$(recorded_roots Let_There_Be_Flight)" ]; }; then
+        if [ "$w" = - ] && [[ " $SETS_RECORDED $CUT_SETS " != *" $s "* ]] && { [ "$s" != flight ] || [ -z "$(recorded_roots Let_There_Be_Flight)" ]; }; then
             info "--without-${s/eqex/equipment-ex}: this script has not installed $(set_label "$s"); nothing to remove"
         fi
     done
     SETS_ON="${on# }"
     # with no set on, the frameworks an earlier install left are still kept as it left them
-    [ -n "$SETS_ON$SETS_RECORDED" ] || [ "${#ROOTS_REC[@]}" -gt 0 ] || return 0
+    [ -n "$SETS_ON$SETS_RECORDED${CUT_SETS// /}" ] || [ "${#ROOTS_REC[@]}" -gt 0 ] || return 0
     bold "Add-ons${SETS_ON:+: ${SETS_ON// /, }}"
     lines="$(addon_lines)"
     while read -r comp; do if [ -n "$comp" ]; then ADDON_GONE+=("$(name_of "$comp")"); fi; done < <(gone_parts)
@@ -4093,17 +4130,21 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         old=0   # 1: what is there does not stay: made for an older patch, or its scripts would not compile without what goes
         [[ "$TOO_OLD" != *" $comp "* ]] || old=1
         if [ "$TAKEN" != " " ]; then for r in $(needs_of "$comp"); do [[ "$TAKEN" != *" $r "* ]] || old=1; done; fi
+        half=0   # 1: a framework that an install which was cut off was putting in place
+        if [ "$kind" = lib ] && SETS_ON="$CUT_SETS" in_sets_on "$sets,$comp"; then half=1; fi
         if ! in_sets_on "$sets"; then   # its sets are off: a lib stays as it is (no longer managed), a mod goes
-            [ -n "$(recorded_roots "$comp")" ] || continue
+            [ -n "$(recorded_roots "$comp")" ] || [ "$half" = 1 ] || continue
             # a framework stays as the last install put it, still recorded as this script's, so that
             # clearing other mods leaves it (redscript replaces the game's script compiler: only
             # uninstall puts that back). One made for an older patch would end the game: it gets this patch's release,
             # or goes when that is a download of Nexus Mods, which only its set asks for (they are scripts, not DLLs: with
             # --keep-other-mods it stays, as one installed by hand may import it, and no script compiles when that fails)
             if [ "$kind" != lib ]; then ADDON_DROP+=("$(name_of "$comp")"); continue; fi
-            if [ "$old" = 0 ] || { [ "$KEEP_OTHERS" = 1 ] && [[ "$src" == nexus:* ]]; }; then keep_recorded "$comp"; continue; fi
-            if [[ "$src" == nexus:* ]]; then ADDON_DROP+=("$(name_of "$comp")"); retired+=("$(with_release "$comp")"); TAKEN+="$comp "; continue; fi
-            refit+=("$(name_of "$comp")")
+            if [ "$old" = 1 ] && [[ "$src" == nexus:* ]]; then
+                if [ "$KEEP_OTHERS" = 1 ]; then keep_recorded "$comp"; continue; fi
+                ADDON_DROP+=("$(name_of "$comp")"); retired+=("$(with_release "$comp")"); TAKEN+="$comp "; continue
+            elif [ "$old" = 1 ]; then refit+=("$(name_of "$comp")")
+            elif [ "$half" = 0 ]; then keep_recorded "$comp"; continue; fi
         fi
         if needs_pl "$comp" && ! has_pl; then ADDON_NOPL+=("$(name_of "$comp")"); continue; fi   # needs the expansion
         cands=()   # the archives to try, best first: path, version, and whether it is the preferred file
@@ -4125,7 +4166,7 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
                     if [ "$NEXUS_LATER" = 1 ]; then old=0; fi   # a dry run: a real run downloads it
                     if [ "$old" = 0 ] && [ -n "$(recorded_roots "$comp")" ]; then keep_recorded "$comp"
                     elif [ "$NEXUS_LATER" = 1 ]; then ADDON_HAVE+="$comp "
-                    else
+                    elif in_sets_on "$sets"; then
                         ADDON_MISSING+=("$comp $id $NEXUS_FID")
                         if [ "$kind" = lib ] && [ "$KEEP_OTHERS" = 1 ] && [ -n "$(present_root "$comp")" ]; then keep_recorded "$comp"   # as above
                         else leave_out "$comp"; fi
@@ -4206,6 +4247,7 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         fi
         py merge "$files" "$TMP/stage"
         ADDON_PLAN+=("$(name_of "$comp") $ver"); ADDON_HAVE+="$comp "
+        if [ "$old" = 0 ] && ! in_sets_on "$sets"; then again+=("$(name_of "$comp")"); fi
         if [ -n "$ours" ]; then e="$(sha256sum "$ours" | cut -d' ' -f1)"; else e=-; fi
         ADDON_VERS+=("$comp"$'\t'"$ver"$'\t'"$e")
     done <<<"$lines"
@@ -4237,6 +4279,7 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
     if [ "${#refit[@]}" -gt 0 ]; then
         info "$(listing_and "${refit[@]}"), left by an earlier mod set, $([ "${#refit[@]}" = 1 ] && echo "goes" || echo "go") to the release for game ${GAME_VER:-?}: one for an older patch ends it while it starts"
     fi
+    if [ "${#again[@]}" -gt 0 ]; then info "$(listing_and "${again[@]}"), of a set that is off now, $([ "${#again[@]}" = 1 ] && echo "stays" || echo "stay"): put in place whole, as the install that was cut off may have left half"; fi
     if [ "${#ADDON_NOPL[@]}" -gt 0 ]; then info "Phantom Liberty is not installed: $(listing "${ADDON_NOPL[@]}"), which need it, are left out"; fi
     if [[ "$ADDON_HAVE" == *" Let_There_Be_Flight "* ]]; then
         info "Let There Be Flight in co-op: without NightCoop's port of it (left out, see above), partners see your car glide on its"
@@ -4561,7 +4604,8 @@ addon_rows() {   # check: each add-on set
             elif [ -n "$v" ] && [ -n "$(recorded_roots Let_There_Be_Flight)" ]; then row "Let There Be Flight" "$v, of an earlier mod set"
             elif [ -n "$v" ]; then row "Let There Be Flight" "$v (installed by hand; --with-flight keeps it and what it needs up to date)"
             else row "Let There Be Flight" "not installed (--with-flight adds its flying cars, which partners do not see well)"; fi
-            if [ -n "$v" ] && [ -n "$(addon_lines)" ] && ! ver_ge "$v" "$(min_of Let_There_Be_Flight)"; then
+            if [ -n "$v" ] && ! game_too_old && ! ver_ge "$v" "$(min_of Let_There_Be_Flight)" \
+                    && { [ -n "$(addon_lines)" ] || [ -z "$(recorded_roots Let_There_Be_Flight)" ]; }; then   # update leaves a recorded one on a patch it does not know
                 warn "Let There Be Flight $v closes game ${GAME_VER:-?} while it starts: run '$0 update'"
             elif [ -n "$v" ] && ver_ge "$v" 0.4 && findci "$GAME_DIR" "$NC_PORT" >/dev/null 2>&1; then
                 warn "NightCoop's port of Let There Be Flight ($NC_PORT) does not compile beside $v, which stops every script mod: run '$0 update', which leaves it out"
@@ -4590,7 +4634,7 @@ addon_rows() {   # check: each add-on set
 }
 
 pick_vcredist() {   # sets VCREDIST and VCREDIST_VER to the newest installer at hand
-    local c v best="" bestv="" lib cache="$CACHE_DIR/vc_redist.x64.exe" url
+    local c v best="" bestv="" lib cache="$CACHE_DIR/vc_redist.x64.exe" url recent=0
     vc_ok() { [[ "$(py pestr "$1" FileDescription)$(py pestr "$1" ProductName)" == *"Visual C++"* ]] && ver_ge "$(pever "$1")" 14.0; }
     consider() { v="$(pever "$1")"; if [ -n "$v" ] && { [ -z "$bestv" ] || ! ver_ge "$bestv" "$v"; }; then best="$1"; bestv="$v"; fi; }
     if [ -n "$VCREDIST" ]; then
@@ -4602,14 +4646,16 @@ pick_vcredist() {   # sets VCREDIST and VCREDIST_VER to the newest installer at 
                 if [ -f "$c" ] && vc_ok "$c"; then consider "$c"; fi
             done
         done
-        if [ -f "$cache" ] && vc_ok "$cache"; then consider "$cache"; fi
-        if { [ -z "$bestv" ] || ! ver_ge "$bestv" "$RT_WANT"; } && ! { [ -f "$cache" ] && [ -n "$(find "$cache" -mtime -7 2>/dev/null)" ]; }; then
+        if [ -f "$cache" ] && vc_ok "$cache"; then
+            consider "$cache"; if [ -n "$(find "$cache" -mtime -7 2>/dev/null)" ]; then recent=1; fi
+        fi
+        if { [ -z "$bestv" ] || ! ver_ge "$bestv" "$RT_WANT"; } && [ "$recent" = 0 ]; then
             if [ "$DRY_RUN" = 1 ]; then
                 VCREDIST="${VCREDIST_URLS[0]}"; VCREDIST_VER="newest from Microsoft"; return 0
             else
                 mkdir -p "$CACHE_DIR"
                 for url in "${VCREDIST_URLS[@]}"; do
-                    if download "$url" "$cache.part" && vc_ok "$cache.part"; then mv -f "$cache.part" "$cache"; consider "$cache"; break; fi
+                    if download "$url" "$cache.part" && vc_ok "$cache.part"; then flush "$cache.part"; mv -f "$cache.part" "$cache"; consider "$cache"; break; fi
                     rm -f "$cache.part"; warn "no usable installer from $url"
                 done
             fi
@@ -4929,6 +4975,30 @@ print_followups() {   # what is left to set in Steam by hand
 }
 
 game_too_old() { [ -n "$GAME_FILEVER" ] && ! ver_ge "$GAME_FILEVER" "$MIN_GAME_FILEVER"; }
+cut_off() {   # the last install was cut off: SET_WANT gets the add-on sets it was asked for, but for those an option names now;
+    # CUT_SETS: those sets, and the frameworks it was putting in place, of which half can be of one release and half of another
+    local s comp sets kind probe asked note=1 new=" " runs=() pats
+    info "the last install was cut off before its end; this run finishes it"
+    while IFS= read -r s; do ended "$(dirname "$s")" || runs+=("$s"); done <<<"$PREV_MANIFESTS"
+    if grep -qs '^asked' "$PREV_BACKUP/info.tsv"; then asked=" $(sed -n 's/^asked\t//p' "$PREV_BACKUP/info.tsv") "
+    else note=0 asked=" $SETS_RECORDED "; fi   # releases before 4.0.0 left no note of them
+    while read -r comp _ sets kind _ probe _; do
+        [ "$kind" = lib ] && [ "$probe" != - ] || continue
+        pats=(-e $'added\t'"$probe" -e $'replaced\t'"$probe")
+        s="$(recorded_roots "$comp")"; if [ -z "$s" ]; then pats+=(-e $'same\t'"$probe"); fi   # the player's own, the same as the set's
+        grep -qsixF "${pats[@]}" /dev/null "${runs[@]}" || continue
+        CUT_SETS+=" $comp"; if [ -z "$s" ]; then new+="$sets "; fi
+    done < <(addon_lines)
+    if [ "$note" = 0 ] && [[ "$new" == *" mods "* ]]; then asked+="mods "   # a framework that only the mod set has
+    elif [ "$note" = 0 ] && [ "$new" != " " ] && [ "${#SET_WANT[@]}" = 0 ]; then
+        info "it was to add a set of add-ons, but left no note of which: name it (--with-flight or --with-equipment-ex), or what it put in place of it goes"
+    fi
+    CUT_SETS="$asked$CUT_SETS"
+    for s in flight mods eqex; do
+        if [[ " ${SET_WANT[*]} " == *[+-]"$s "* ]]; then continue; fi
+        if [[ "$asked" == *" $s "* ]]; then SET_WANT+=("+$s"); elif [[ " $SETS_RECORDED " == *" $s "* ]]; then SET_WANT+=("-$s"); fi
+    done
+}
 do_install() {
     game_running && fail "Cyberpunk 2077 is running. Quit it and run this again."
     if game_too_old; then
@@ -4944,16 +5014,7 @@ do_install() {
     fi
     [ -n "$PREV_BACKUP" ] && [ ! -f "$PREV_BACKUP/manifest.tsv" ] && PREV_BACKUP=""
     PREV_MANIFESTS="$(prev_manifests)"
-    if [ -n "$PREV_BACKUP" ] && ! ended "$PREV_BACKUP"; then
-        info "the last install was cut off before its end; this run finishes it"
-        if grep -qs '^asked' "$PREV_BACKUP/info.tsv"; then   # with the add-on sets it was asked for, but for those an option names now
-            local s asked; asked=" $(sed -n 's/^asked\t//p' "$PREV_BACKUP/info.tsv") "
-            for s in flight mods eqex; do
-                if [[ " ${SET_WANT[*]} " == *[+-]"$s "* ]]; then continue; fi
-                if [[ "$asked" == *" $s "* ]]; then SET_WANT+=("+$s"); elif [[ " $SETS_RECORDED " == *" $s "* ]]; then SET_WANT+=("-$s"); fi
-            done
-        fi
-    fi
+    if [ -n "$PREV_BACKUP" ] && ! ended "$PREV_BACKUP"; then cut_off; fi
     NC_PRESENT="$(nc_dll)"
     PROTECT=("${RED4EXT_CORE[@]}")
 
@@ -4973,6 +5034,7 @@ do_install() {
         ok "all $PLAN_SAME files of NightCoop ${NC_VER:-?} (with RED4ext $R4_FINAL${ADDON_PLAN:+ and the add-ons}) are already in place; nothing to replace (--force reinstalls them)"
         if [ "$DRY_RUN" != 1 ] && { [ -n "$cut" ] || [ "${NC_INSTALLED:-}" != "${NC_VER:-}" ] || ! grep -q '^dll_sha256' "$DATA_DIR/installed.tsv" 2>/dev/null \
                 || [ "$(addon_record_lines)" != "$(addon_record_lines recorded)" ]; }; then
+            if [ -n "$cut" ]; then py tree-sweep "$GAME_DIR" "$PREV_MANIFESTS"; flush "$GAME_DIR"; fi
             record_install "${NC_VER:-}" "${NC_PROTO:-}" "${NC_GAMES:-}" "$R4_FINAL" "$cut"
             info "recorded as the installed build, for later update checks"
         fi
@@ -4993,8 +5055,8 @@ do_install() {
             "$(date -Is)" "$SCRIPT_VERSION" "$GAME_DIR" "$COMPAT" "${NC_VER:-unknown}" "$R4_FINAL" "$SETS_ON" > "$BACKUP/info.tsv"
         if [ "$SAVE_BACKUP" = 1 ] && [ -d "$SAVES" ]; then
             local need avail
-            need="$(du -sb "$SAVES" | cut -f1)"; avail="$(df -B1 --output=avail "$BACKUP" | tail -n1 | tr -d ' ')"
-            if [ "$need" -lt $((avail - 1073741824 - ROOM_HOME)) ]; then
+            need="$(du -sb "$SAVES" | cut -f1)"; avail="$(free_on "$BACKUP")"
+            if [ -z "$avail" ] || [ "$need" -lt $((avail - 1073741824 - ROOM_HOME)) ]; then
                 cp -a --reflink=auto "$SAVES" "$BACKUP/Saved Games"
                 ok "saves copied ($(human "$need"), $(find "$BACKUP/Saved Games" -mindepth 1 -maxdepth 1 | wc -l) entries)"
             else
@@ -5040,6 +5102,8 @@ do_install() {
     apply_steam_settings
     REG_STATE="$(reg_state "$DLLS")"
 
+    if [ "$PLAN_GROW" -gt 268435456 ]; then info "writing it all out to the drive, which can take minutes on a slow one"; fi
+    flush "$GAME_DIR" "$COMPAT"   # before the record says that it is there
     record_install "${NC_VER:-}" "${NC_PROTO:-}" "${NC_GAMES:-}" "$R4_FINAL" "$BACKUP"
     [ "$RESTART_STEAM" = 1 ] && { info "reopening Steam"; start_steam; }
 
