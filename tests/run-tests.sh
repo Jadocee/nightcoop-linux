@@ -77,6 +77,10 @@ EOF
 tools "$T/tools-fp" game-performance powerprofilesctl; fpstub "$T/tools-fp" 26.08
 tools "$T/tools-fp-nomh"; fpstub "$T/tools-fp-nomh" 25.08
 
+# The script has the drives write everything out at each step; here that would wait for whatever else this machine still has to
+# write. The tests of cut-off installs look at the order of those steps, and run once with the real program.
+tools "$T/no-sync" sync; SYNC="$(command -v sync)"; PATH="$T/no-sync:$PATH"
+
 H="" OSR="$T/os-steamos" OUT="" TOOLS="$T/tools-none" RUNENV=() RUNAS=()
 run() {   # run <args...> : output in $OUT, status in $RC (RUNENV: more variables for it, NAME=value each;
           # RUNAS: a command to run it under)
@@ -211,6 +215,8 @@ np() { hp nexus-pick "$NW" "$NW" 36738 - - "$1" "$2" | cut -d$'\x1f' -f1-2 | tr 
 expect "for 2.5, a build the author moved to the old files when the 2.51 build came is still taken" '[ "$(np 1.0.0 "$NU")" = "get|2" ]'
 expect "with nothing from before 2.51 new enough, nothing is taken" '[ "$(np 1.1 "$NU" | cut -d"|" -f1)" = none ]'
 expect "without a cut-off, the current file is taken and old files never are" '[ "$(np 1.0.0 -)" = "get|3" ] && [ "$(np 2.1 - | cut -d"|" -f1)" = none ]'
+npl() { printf '%s' "$1" > "$ND/Duo Fix 36738 2.0.0 2026-12-10T09-00Z bbbbbbbb2.zip"; hp nexus-pick "$NW" "$NW" 36738 - - 1.0.0 - "$ND" | cut -d$'\x1f' -f1; }   # npl <what is in the Downloads folder's copy>
+expect "a copy of it in the Downloads folder saves the download, but not half a copy" '[ "$(npl whole)" = have ] && [ "$(npl half)" = get ]'
 
 if [ "$QUICK" = 1 ]; then   # --quick: the helpers alone; the installs into stand-in Steam folders take most of an hour
     printf '\n%d passed, %d failed (--quick: the installs are left out)\n' "$PASS" "$FAILED"
@@ -231,6 +237,7 @@ run install --dry-run
 expect "dry run succeeds"             '[ $RC = 0 ] && [[ "$OUT" == *"dry run finished"* ]]' "$OUT"
 expect "dry run changes nothing"      '[ "$BEFORE" = "$(snapshot "$H")" ]'
 
+mkdir -p "$H/.cache/nightcoop-linux"; : > "$H/.cache/nightcoop-linux/vc_redist.x64.exe"   # an empty copy, as a power cut can leave it
 run install --yes
 expect "install succeeds"             '[ $RC = 0 ]' "$OUT"
 expect "the 2.51 archive was chosen"  '[[ "$OUT" == *"NightCoop 0.2.0-beta (for game 2.51, protocol 164)"* ]]' "$OUT"
@@ -242,7 +249,7 @@ expect "old build's leftover removed, as NightCoop's guide says" '[ ! -e "$G/red
 expect "servers.txt and logs kept"    '[ -f "$G/red4ext/Plugins/NightCoop/servers.txt" ] && [ -f "$G/red4ext/Plugins/NightCoop/logs/nightcoop-last-crash.log" ]'
 expect "runtime upgraded to 14.52"    '[ "$(hp pever "$PFX/drive_c/windows/system32/msvcp140.dll")" = 14.52.37025.0 ]'
 expect "installer run with runinprefix" 'grep -q "^runinprefix .*vc_redist.x64.exe /install /quiet /norestart" "$PFX/../fake-proton.log"'
-expect "newest installer chosen over Steamworks 14.44" '[[ "$OUT" == *"installer: $H/.cache/nightcoop-linux/vc_redist.x64.exe (14.52.37025.0)"* ]]' "$OUT"
+expect "newest installer chosen over Steamworks 14.44, and downloaded in place of the empty copy in the cache" '[[ "$OUT" == *"installer: $H/.cache/nightcoop-linux/vc_redist.x64.exe (14.52.37025.0)"* ]]' "$OUT"
 expect "registry override written"    '[ "$(hp reg-get "$PFX/user.reg" "$REG_KEY" winmm)" = native,builtin ]'
 expect "launch options written whole, the earlier line kept in the backup" '[ "$(launch_opts)" = "WINEDLLOVERRIDES=\\\"winmm=n,b\\\" %command% --launcher-skip" ] && [ "$(cat "$H"/.local/share/nightcoop-linux/backups/*/launch-options.txt)" = "gamemoderun %command% --launcher-skip" ] && [[ "$OUT" == *"the launch options are replaced as a whole; the earlier ones are kept in"* ]]' "$(launch_opts)"
 expect "Proton Experimental chosen for the game" '[ "$(tool)" = proton_experimental ] && [[ "$OUT" == *"Proton for the game:"*"proton_experimental (chosen in Steam)"* ]]' "$OUT"
@@ -430,8 +437,8 @@ cut_run "s/^            os.replace(dst + HALF, dst)\$/            if rel.endswit
 expect "one that fills up while the files are copied: the run says what to do, and leaves no half a file" '[ $RC != 0 ] && [[ "$OUT" == *"  No space left on device: red4ext/RED4ext.dll"*"copying into the game folder failed (see above). Run this again once that is solved: it goes on from there. To undo it instead: "*" restore "* ]] && [[ "$OUT" != *Traceback* ]] && [ -f "$(newest_backup)manifest.tsv" ] && [ -z "$(find "$G" -name "*.nightcoop-tmp")" ]' "$OUT"
 run check
 expect "check says that the install was cut off" '[[ "$OUT" == *"the last install was cut off before its end: run "*" update"*", which finishes it"* ]]' "$OUT"
-run update --yes --without-flight --dry-run
-expect "an option given now goes before what that run was asked for" '[ $RC = 0 ] && [[ "$OUT" == *"the last install was cut off before its end"* ]] && [[ "$OUT" != *"Let There Be Flight 0.4"* ]]' "$OUT"
+mkdir -p "$(dirname "$LTBF")"; printf 'half' > "$LTBF.nightcoop-tmp"; run update --yes --without-flight --dry-run
+expect "an option given now goes before what that run was asked for; half a file of it is not taken for another mod's" '[ $RC = 0 ] && [[ "$OUT" == *"the last install was cut off before its end"* ]] && [[ "$OUT" != *"Let There Be Flight 0.4"* ]] && [[ "$OUT" != *nightcoop-tmp* ]]' "$OUT"
 for f in red4ext/RED4ext.dll bin/x64/winmm.dll; do printf 'half' > "$G/$f.nightcoop-tmp"; done   # what power cuts leave, also beside a file in place since
 run update --yes
 expect "the next run goes on from there, with the set that one was asked for, also over the half a file that a power cut leaves" '[ $RC = 0 ] && [[ "$OUT" == *"the last install was cut off before its end; this run finishes it"* ]] && [ -f "$LTBF" ] && [ -f "$G/red4ext/RED4ext.dll" ] && [ -z "$(find "$G" -name "*.nightcoop-tmp")" ] && grep -q "^set.flight$" "$REC"' "$OUT"
@@ -445,14 +452,79 @@ run update --yes --keep-other-mods
 expect "the next one removes it, with --keep-other-mods too, and need not be told again" '[ $RC = 0 ] && [ ! -e "$(dirname "$LTBF")" ]' "$OUT"
 run restore --yes
 expect "undone, the record is that of the last install that came to its end, not of the one cut off" '[ $RC = 0 ] && [ -f "$LTBF" ] && grep -q "^set.flight$" "$REC" && grep -qx "patch.2.51" "$REC"' "$OUT"
+expect "...whose half of the files is in place again: restore says so, and what to do" '[[ "$OUT" == *"the install before this one was cut off, and its part of the files is in place again: run "*" restore"*" once more to undo that too, or "*" update"*" to finish it"* ]]' "$OUT"
 mkdir -p "$BK/2099-01-01-000000/game"; cp "$REC" "$T/rec-before"; run restore "$BK/2099-01-01-000000" --yes
 expect "a backup that was cut off, given by name, is refused; the record stays" '[ $RC != 0 ] && [[ "$OUT" == *"2099-01-01-000000 is not complete: its install stopped before it changed anything, so there is nothing to undo"* ]] && cmp -s "$REC" "$T/rec-before"' "$OUT"
 rmdir "$BK/2099-01-01-000000/game" "$BK/2099-01-01-000000"
 printf 'half' > "$G/red4ext/RED4ext.dll.nightcoop-tmp"
 run uninstall --yes
 expect "uninstall undoes them all, the ones cut off included, and what they left half copied" '[ $RC = 0 ] && [ "$PRISTINE_CUT" = "$(snapshot "$G")" ]' "$(diff <(echo "$PRISTINE_CUT") <(snapshot "$G"))"
+# killed while it copies a file, with nothing else to do for the next run
+run install --yes --with-flight; KILLED='            os.kill(os.getpid(), 9)'
+cut_run "s/^            os.replace(dst + HALF, dst)\$/$KILLED\n&/" update --yes --force; HALVES="$(find "$G" -name "*.nightcoop-tmp" | wc -l)"
+run update --yes --dry-run; HALVES+=" $(find "$G" -name "*.nightcoop-tmp" | wc -l)"
+run update --yes; HALVES+=" $(find "$G" -name "*.nightcoop-tmp" | wc -l)"
+expect "half a file that a killed --force run left goes with the next run, also when that finds every file in place; not with a dry run" '[ $RC = 0 ] && [ "$HALVES" = "1 1 0" ] && [[ "$OUT" == *"are already in place; nothing to replace"* ]]' "$HALVES: $OUT"
+run restore --yes; run restore --yes
+expect "undoing an install that nothing was cut off before says nothing of one" '[ $RC = 0 ] && [[ "$OUT" != *"cut off"* ]] && [ "$PRISTINE_CUT" = "$(snapshot "$G")" ]' "$OUT"
+# what the drives are sure to have: a stand-in sync that notes, each time it is called, what is there
+sync_spy() {   # sync_spy <a file the install adds> <a file it replaces or removes, in the backup>
+    mkdir -p "$T/sync-spy"; rm -f "$T/synced"
+    { printf '#!/bin/sh\nb="$(ls -d "%s"/*/ | tail -n1)"; s="$1:"\n' "$BK"
+      printf 'there() { [ ! -s "$2" ] || s="$s $1"; }\n'
+      printf 'there copies "${b}game/%s"; there manifest "${b}manifest.tsv"; there files "%s"; there record.part "%s.part"; there record "%s"; there RESTORED "${b}RESTORED"\n' "$2" "$1" "$REC" "$REC"
+      printf '[ ! -d "${b}settings" ] || s="$s settings"\necho "$s" >> "%s"\n' "$T/synced"
+    } > "$T/sync-spy/sync"; chmod +x "$T/sync-spy/sync"
+}
+sync_spy "$LTBF" engine/tools/scc.exe
+PATH="$T/sync-spy:$PATH" run install --yes --with-flight; SYNCED="$(cat "$T/synced")"
+expect "each step is on the drives before the next one begins: the backup, its manifest, the game folder, the record" '[ $RC = 0 ] && [ "$SYNCED" = "-f: copies
+-f: copies manifest
+-f: copies manifest files
+-f: copies manifest files record.part
+-f: copies manifest files record
+-f: copies manifest files record" ]' "$SYNCED"
+rm "$T/synced"; PATH="$T/sync-spy:$PATH" run restore --yes; SYNCED="$(cat "$T/synced")"
+expect "...and with restore the game folder before the backup counts as used" '[ $RC = 0 ] && [ "$SYNCED" = "-f: copies manifest record
+-f: copies manifest record RESTORED" ]' "$SYNCED"
+mkdir -p "$T/sync-real"; printf '#!/bin/sh\n"%s" "$@"; r=$?; echo "$r $*" >> "%s"; exit $r\n' "$SYNC" "$T/synced-real" > "$T/sync-real/sync"; chmod +x "$T/sync-real/sync"
+PATH="$T/sync-real:$PATH" run install --yes --with-flight
+expect "the real sync takes these calls, one drive at a time and both at once" '[ $RC = 0 ] && [ -f "$LTBF" ] && [ "$(cut -d" " -f1,2 "$T/synced-real" | sort -u)" = "0 -f" ] && [ "$(wc -l < "$T/synced-real")" = 6 ]' "$(cat "$T/synced-real")"
+run uninstall --yes; [ "$PRISTINE_CUT" = "$(snapshot "$G")" ] || flunk "uninstall after that"
+# frameworks after a cut-off install: the player's own Codeware and Cyber Engine Tweaks, which it replaced, and a mod that needs them
+newworld cutfw native; OSR="$T/os-arch"; REC="$H/.local/share/nightcoop-linux/installed.tsv" BK="$H/.local/share/nightcoop-linux/backups"
+CW="$G/red4ext/Plugins/Codeware/Codeware.dll" CETA="$G/bin/x64/plugins/cyber_engine_tweaks.asi" AXLS="$G/red4ext/Plugins/ArchiveXL/Scripts/ArchiveXL.reds"
+mkdir -p "$(dirname "$CW")" "$(dirname "$CETA")" "$G/r6/scripts/Mine"
+printf 'MZ my Codeware' > "$CW"; printf 'MZ my CET' > "$CETA"; printf '// mine\n' > "$G/r6/scripts/Mine/mine.reds"; MY_FW="$(snapshot "$G")"
+LAST="/^def cmd_tree_apply/,/^def cmd_tree_restore/s/^    for st, rel in ents:\$/    rel = game; $FULL\n&/"   # after the last file is copied, before anything is removed
+cut_run "$LAST" install --yes --with-mods --keep-other-mods; RC0=$RC; run update --yes --without-mods --keep-other-mods
+expect "a set that was cut off and is not wanted any more: the frameworks it had replaced stay, in this patch's release, and so do the mods that need them" '[ $RC0 != 0 ] && [ $RC = 0 ] && [[ "$OUT" != *"nothing to remove"* ]] && [[ "$OUT" == *"Codeware, Cyber Engine Tweaks, Mod Settings and Audioware, of a set that is off now, stay: put in place whole, as the install that was cut off may have left half"* ]] && [ "$(hp pever "$CW" | cut -d. -f1-3)" = 1.22.5 ] && [ "$(hp pever "$CETA" | cut -d. -f1-3)" = 1.39.2 ] && [ -f "$G/r6/scripts/Mine/mine.reds" ] && grep -q "^root.Codeware" "$REC" && ! grep -q "^set.mods" "$REC"' "$RC0 $OUT"
+run uninstall --yes
+expect "uninstall gives the player's own back" '[ $RC = 0 ] && [ "$MY_FW" = "$(snapshot "$G")" ]' "$(diff <(echo "$MY_FW") <(snapshot "$G"))"
+cut_run "$LAST" install --yes --with-mods --keep-other-mods; sed -i '/^asked\t/d' "$(newest_backup)info.tsv"; run update --yes --keep-other-mods   # as releases before 4.0.0 left it
+expect "one of a release that left no note of its sets: the next run finds in its list of files that the mods were among them, and finishes them" '[ $RC = 0 ] && [[ "$OUT" == *"was cut off before its end; this run finishes it"* ]] && [[ "$OUT" != *"left no note"* ]] && grep -q "^set.mods$" "$REC" && [ "$(hp pever "$CW" | cut -d. -f1-3)" = 1.22.5 ]' "$OUT"
+printf '// half\n' > "$AXLS"; cut_run "s/^    same = {rel for st, rel in ents if st == 'same'}\$/&; rel = game; $FULL/" update --yes --keep-other-mods   # an update cut off with that file of the old release in place
+RC0=$RC; run update --yes --without-mods --keep-other-mods
+expect "an update that was cut off, then --without-mods: no framework stays half of one release and half of another" '[ $RC0 != 0 ] && [ $RC = 0 ] && [ -f "$AXLS" ] && ! grep -q half "$AXLS" && [ -f "$CETA" ] && [[ "$OUT" == *"redscript, ArchiveXL, "*", of a set that is off now, stay: put in place whole"* ]]' "$RC0 $OUT"
+run update --yes --keep-other-mods
+expect "the run after that has nothing to do" '[ $RC = 0 ] && [[ "$OUT" == *"everything is up to date; nothing to do"* ]]' "$OUT"
+sync_spy "$CETA" red4ext/Plugins/ArchiveXL/Scripts/ArchiveXL.reds; PATH="$T/sync-spy:$PATH" run uninstall --yes; SYNCED="$(sed -n 1p "$T/synced")"
+expect "the copy of the mods' settings is on the drive before anything is undone" '[ $RC = 0 ] && [ -f "$(newest_backup)settings/bin/x64/plugins/cyber_engine_tweaks/bindings.json" ] && [ "$SYNCED" = "-f: copies manifest files record settings" ]' "$(cat "$T/synced"; ls -R "$(newest_backup)settings"; echo "$OUT")"
+mkdir -p "$G/red4ext/Plugins/ArchiveXL"; cp "$FIX/pe/2.51/axl/ArchiveXL.dll" "$G/red4ext/Plugins/ArchiveXL/"   # by hand, the same as the set's
+cut_run "$LAST" install --yes --with-flight --keep-other-mods; sed -i '/^asked\t/d' "$(newest_backup)info.tsv"; run update --yes --keep-other-mods --dry-run; NAMED="$OUT"
+run update --yes --keep-other-mods --with-flight --dry-run
+expect "when that list does not tell which set it was, the run asks for its name; the frameworks stay either way" '[ $RC = 0 ] && [[ "$NAMED" == *"it was to add a set of add-ons, but left no note of which: name it (--with-flight or --with-equipment-ex), or what it put in place of it goes"*"redscript, ArchiveXL, TweakXL and Input Loader, of a set that is off now, stay"* ]] && [[ "$OUT" != *"left no note"* ]] && [[ "$OUT" == *"Input Loader 0.2.7, Let There Be Flight 0.4.19"* ]] && [[ "$OUT" != *"will be removed"* ]]' "$NAMED
+$OUT"
+run uninstall --yes
+# a download copied into the cache: whole, or not there
+NIV="No Intro Videos-533-0-5-1721546294.zip" CACHE="$H/.cache/nightcoop-linux/mods"; mkdir -p "$H/Downloads" "$T/cp-full"; cp "$FIX/nexus/$NIV" "$H/Downloads/"
+printf '#!/bin/sh\ncase "$*" in *"/.cache/nightcoop-linux/mods/"*"No Intro"*) head -c 60 "$1" > "$2"; exit 1 ;; esac\nexec "%s" "$@"\n' "$(command -v cp)" > "$T/cp-full/cp"; chmod +x "$T/cp-full/cp"
+PATH="$T/cp-full:$PATH" run install --yes --with-mods
+expect "a full drive while a download is copied into the cache: the mod is installed, and no half a copy stays" '[ $RC = 0 ] && [ -f "$G/archive/pc/mod/NoIntroVideos.archive" ] && [ -d "$CACHE" ] && [ -z "$(find "$CACHE" -name "No Intro*")" ]' "$(ls "$CACHE") $OUT"
+head -c 60 "$FIX/nexus/$NIV" > "$CACHE/$NIV"; rm "$G/archive/pc/mod/NoIntroVideos.archive"; run update --yes   # cut off by an earlier release, and newer than the download
+expect "half a copy in the cache does not hide the whole one in the Downloads folder" '[ $RC = 0 ] && [ -f "$G/archive/pc/mod/NoIntroVideos.archive" ] && [[ "$OUT" == *"could not unpack $NIV"* ]] && cmp -s "$FIX/nexus/$NIV" "$CACHE/$NIV"' "$OUT"
 # a stand-in df: the drive named in $T/df-full (the game's or the player's) has 1000 bytes left, the other has room
-newworld room native; OSR="$T/os-arch"; BK="$H/.local/share/nightcoop-linux/backups"; PRISTINE_ROOM="$(snapshot "$G")"; mkdir -p "$T/df-drive"
+newworld room native; OSR="$T/os-arch"; BK="$H/.local/share/nightcoop-linux/backups" REC_ROOM="$H/.local/share/nightcoop-linux/installed.tsv"; PRISTINE_ROOM="$(snapshot "$G")"; mkdir -p "$T/df-drive"
 { printf '#!/bin/sh\nfor a; do last="$a"; done\ncase "$last" in "%s"*) drive=game ;; *) drive=home ;; esac\n' "$G"
   printf 'case "$*" in *source*) echo Filesystem; echo $drive ;; *) echo Avail; if [ $drive = "$(cat "%s")" ]; then echo 1000; else echo 999999999999; fi ;; esac\n' "$T/df-full"
 } > "$T/df-drive/df"; chmod +x "$T/df-drive/df"
@@ -465,6 +537,9 @@ expect "...or on the drive of the backups" '[ $RC != 0 ] && [[ "$OUT" == *"not e
 } > "$T/df-drive/df"   # 1 GiB and 32 MiB free on the drive of the backups
 PATH="$T/df-drive:$PATH" run install --yes
 expect "the saves are not copied where that would take the room the install needs, beside the GiB kept free" '[ $RC = 0 ] && [[ "$OUT" == *"not enough free space to copy the saves"* ]] && [ ! -e "$(newest_backup)Saved Games" ]' "$OUT"
+run uninstall --yes; printf '#!/bin/sh\necho "df: cannot tell" >&2; exit 1\n' > "$T/df-drive/df"; printf '#!/bin/sh\nexit 1\n' > "$T/df-drive/sync"; chmod +x "$T/df-drive/sync"
+PATH="$T/df-drive:$PATH" run install --yes --backup-saves
+expect "a df that cannot tell the room, and a sync that fails, stop nothing: the saves are copied" '[ $RC = 0 ] && [ -d "$(newest_backup)Saved Games" ] && [ -f "$REC_ROOM" ]' "$OUT"
 A="$T/amount"; mkdir -p "$A/stage/a" "$A/game/a"; printf 'added\ta/gone\n' > "$A/manifest"   # a plan: one new file, one that grows, one that shrinks, one that goes
 head -c 5000 /dev/zero > "$A/stage/a/new"; head -c 700 /dev/zero > "$A/stage/a/grown"; head -c 100 /dev/zero > "$A/stage/a/smaller"
 head -c 300 /dev/zero > "$A/game/a/grown"; head -c 900 /dev/zero > "$A/game/a/smaller"; head -c 40 /dev/zero > "$A/game/a/gone"
@@ -538,6 +613,9 @@ run update --yes
 expect "and stay on the next run too, still this script's: clearing other mods leaves them" '[ $RC = 0 ] && [ -f "$P/ArchiveXL/ArchiveXL.dll" ] && [ -f "$P/input_loader/input_loader.dll" ] && [ -f "$G/engine/tools/scc_lib.dll" ] && [[ "$OUT" != *"mods this script did not install"* ]]' "$OUT"
 run check
 expect "check shows Let There Be Flight off again" '[[ "$OUT" == *"Let There Be Flight:"*"not installed (--with-flight adds its flying cars"* ]]' "$OUT"
+mkdir -p "$P/let_there_be_flight"; cp "$FIX/pe/2.5/ltbf/let_there_be_flight.dll" "$P/let_there_be_flight/"; cp "$FIX/pe/Cyberpunk2077-2.6.exe" "$G/bin/x64/Cyberpunk2077.exe"; run check
+expect "one for 2.5 put in by hand: check sends to update on a patch the script does not know too, as that clears it" '[[ "$OUT" == *"Let There Be Flight 0.3.20 closes game 2.6 while it starts: run "*" update"* ]]' "$OUT"
+rm -r -- "$P/let_there_be_flight"; cp "$FIX/pe/Cyberpunk2077-2.51.exe" "$G/bin/x64/Cyberpunk2077.exe"
 run uninstall --yes
 rm -r -- "$G/r6/scripts/NightCoopFlight"; rmdir "$G/r6/scripts"   # the port that was put there by hand is back too
 expect "uninstall puts the game folder back exactly, the game's own files included" '[ $RC = 0 ] && [ "$PRISTINE_FLY" = "$(snapshot "$G")" ]' "$(diff <(echo "$PRISTINE_FLY") <(snapshot "$G"))"
