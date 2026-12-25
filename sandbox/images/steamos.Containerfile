@@ -8,7 +8,7 @@
 # build rather than leave the repository out.
 ARG HOLO_BASE=ghcr.io/steamdeckhomebrew/holo-base:latest
 FROM ${HOLO_BASE}
-ARG STEAMOS_BRANCH=3.8
+ARG STEAMOS_BRANCH=3.9
 RUN --mount=type=secret,id=extra_ca \
     if [ -s /run/secrets/extra_ca ]; then \
         cp /run/secrets/extra_ca /etc/ca-certificates/trust-source/anchors/extra-ca.crt && update-ca-trust; \

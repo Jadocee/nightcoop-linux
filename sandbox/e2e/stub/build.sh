@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # build.sh OUTDIR : cross-compile the stand-in Cyberpunk2077.exe once per game patch.
-# Each patch is "name:file version:fixed product version", as the real executables have them
-# (RED4ext.SDK's RED4EXT_V1_RUNTIME_VERSION_* constants). Add a line here for a new patch.
+# Each patch is "name:file version:fixed product version": the real executable's file version
+# (RED4ext.SDK's RED4EXT_V1_RUNTIME_VERSION_* constants), and the product version by the pattern
+# of the earlier patches (2.3.1.0 for 2.31). Add a line here for a new patch.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:?usage: build.sh OUTDIR}"
 PATCHES=(
-    "2.5:3.0.88.46235:2.5.0.0"
+    "2.51:3.0.88.65183:2.5.1.0"
 )
 mkdir -p "$out"
 for p in "${PATCHES[@]}"; do

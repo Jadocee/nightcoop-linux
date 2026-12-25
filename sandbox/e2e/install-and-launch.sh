@@ -6,7 +6,8 @@
 # holding Steam's VS 2019 runtime, no overrides, no Proton build chosen. Then it:
 #   1. runs the repository's nightcoop-install.sh with --with-flight (live nightcoop.net,
 #      GitHub, Microsoft);
-#   2. checks what `nightcoop-install.sh check` reports;
+#   2. checks what `nightcoop-install.sh check` reports, and that NightCoop's port of Let
+#      There Be Flight, made for its 0.3, was left out of the game folder;
 #   3. runs it again as `update`, which must find everything current and change nothing;
 #   4. starts the stand-in game through Proton with the registry override alone (Steam open)
 #      and with the launch options as Steam applies them (Steam closed);
@@ -15,11 +16,11 @@
 # Exits 1 if any step fails.
 #
 #   docker compose -f sandbox/compose.yaml run --rm install-and-launch
-#   PATCHES="2.5 …" docker compose -f sandbox/compose.yaml run --rm install-and-launch   (once there is a newer patch)
+#   PATCHES="2.51 …" docker compose -f sandbox/compose.yaml run --rm install-and-launch   (once there is a newer patch)
 set -uo pipefail
 . "$(dirname "$0")/lib.sh"
 
-PATCHES="${PATCHES:-2.5}"
+PATCHES="${PATCHES:-2.51}"
 [ -x "$PROTON/proton" ] || die "no Proton at $PROTON (set PROTON_TOOL or PROTON)"
 mkdir -p "$WORK"; WORK="$(mktemp -d "$WORK/journey.XXXXXX")"
 start_display
@@ -72,7 +73,8 @@ for patch in $PATCHES; do
     fi
     HOME="$home" bash "$NI" check > "$WORK/check-$patch.log" 2>&1
     sed -n '/Current state/,$p' "$WORK/check-$patch.log" | sed 's/^/      /' | head -n 12
-    check_line "$WORK/check-$patch.log" "RED4ext supports game $patch" "^  RED4ext: +[0-9.]+ \(supports game $patch\)"
+    check_line "$WORK/check-$patch.log" "RED4ext $RED4EXT_VER in place, which supports game $patch" \
+        "^  RED4ext: +${RED4EXT_VER//./\\.} \(supports game $patch\)"
     check_line "$WORK/check-$patch.log" "Microsoft's runtime is current" "^  C\+\+ runtime \(prefix\): +[0-9.]+ \(ok\)"
     check_line "$WORK/check-$patch.log" "winmm override in the prefix registry" "^  DLL override: +winmm.* = native,builtin in the prefix registry"
     check_line "$WORK/check-$patch.log" "a Proton build chosen for the game" "^  Proton for the game: .*\(chosen in Steam\)"
@@ -82,6 +84,13 @@ for patch in $PATCHES; do
     want="$(addon_want "$patch" flight mod)"; want="${want#Let There Be Flight }, with $(addon_want "$patch" flight lib)"
     check_line "$WORK/check-$patch.log" "Let There Be Flight and what it needs: $want" \
         "^  Let There Be Flight: +${want//./\\.} \(kept up to date"
+    # NightCoop's archive holds a port of Let There Be Flight 0.3, whose scripts do not compile beside 0.4
+    if [ -e "$game/r6/scripts/NightCoopFlight" ]; then
+        say "    FAIL: NightCoop's port of Let There Be Flight is in the game folder (r6/scripts/NightCoopFlight)"; fails=$((fails + 1))
+    else
+        check_line "$WORK/install-$patch.log" "NightCoop's port of Let There Be Flight 0.3 left out of the game folder" \
+            "left out: NightCoop's port of Let There Be Flight 0\.3 \(r6/scripts/NightCoopFlight\)"
+    fi
     if HOME="$home" bash "$NI" update --yes > "$WORK/update-$patch.log" 2>&1; then
         check_line "$WORK/update-$patch.log" "a second run changes nothing" "everything is up to date; nothing to do"
     else
@@ -104,7 +113,7 @@ for patch in $PATCHES; do
         check_line "$WORK/mods-$patch.log" "the mod set's frameworks: $want" "^  Mods: +.*with ${want//./\\.} \\(kept up to date"
         check_line "$WORK/mods-$patch.log" "Cyber Engine Tweaks' loader gets the override too" "^  DLL override: +winmm,version = native,builtin"
         check_line "$WORK/mods-$patch.log" "the Nexus-only mods listed with their pages" \
-            "Virtual Atelier: https://www\\.nexusmods\\.com/cyberpunk2077/mods/2987"
+            "Virtual Atelier( \\(.*\\))?: https://www\\.nexusmods\\.com/cyberpunk2077/mods/2987"
         if HOME="$home" bash "$NI" update --yes > "$WORK/mods-again-$patch.log" 2>&1; then
             check_line "$WORK/mods-again-$patch.log" "with the frameworks in place, a rerun changes nothing" "everything is up to date; nothing to do"
         else
