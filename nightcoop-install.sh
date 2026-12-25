@@ -3326,17 +3326,21 @@ do_check() {
 ASIDE=""   # where the player's settings files are copied to before an install is undone
 settings_aside() {   # settings_aside <backup>: copy the files in which the mods of the sets keep settings (ADDON_STATE) into
     # <backup>/settings, but for those still as the mod shipped them. The first copy counts, should this have to run twice
-    local e c p h; local -A shipped=()
+    local e c p h fresh=(); local -A shipped=()
     ASIDE="$1/settings"
     for e in "${STATE_REC[@]}"; do IFS=$'\t' read -r c p h <<<"$e"; shipped["${p,,}"]="$h"; done
     while IFS= read -r e; do
         if [ -e "$ASIDE/$e" ] || [ "$(sha256sum < "$GAME_DIR/$e" | cut -d' ' -f1)" = "${shipped["${e,,}"]:-}" ]; then continue; fi
-        if ! { mkdir -p "$ASIDE/$(dirname "$e")" && cp -p -- "$GAME_DIR/$e" "$ASIDE/$e.part" && mv -- "$ASIDE/$e.part" "$ASIDE/$e"; }; then
-            rm -f -- "$ASIDE/$e.part"
+        if ! { mkdir -p "$ASIDE/$(dirname "$e")" && cp -p -- "$GAME_DIR/$e" "$ASIDE/$e.part"; }; then
+            for e in "$e" "${fresh[@]}"; do rm -f -- "$ASIDE/$e.part"; done
             fail "your mods' settings could not be copied into $ASIDE (see above), so nothing was undone. Make room there, then run this again"
         fi
+        fresh+=("$e")
     done < <(state_paths)
-    if [ -d "$ASIDE" ]; then flush "$ASIDE"; fi
+    if [ "${#fresh[@]}" = 0 ]; then return 0; fi
+    flush "$ASIDE"   # whole before they get their names, as the first copy counts
+    for e in "${fresh[@]}"; do mv -f -- "$ASIDE/$e.part" "$ASIDE/$e"; done
+    flush "$ASIDE"
 }
 settings_note() {   # after that: those the game folder still has as they were need no copy; the others are named
     local e n=0
@@ -4938,7 +4942,7 @@ apply_steam_settings() {
     if [ "$TOOL_STATE" = pending ]; then
         bold "Choosing the Proton build"
         mkdir -p "$BACKUP"   # the earlier choice, for reference (restore leaves Steam's settings alone)
-        py ct-get "$STEAM_ROOT" "$APPID" | cut -d$'\x1f' -f1 > "$BACKUP/compat-tool.txt"
+        py ct-get "$STEAM_ROOT" "$APPID" | cut -d$'\x1f' -f1 > "$BACKUP/compat-tool.txt"; flush "$BACKUP"
         if py ct-set "$STEAM_ROOT" "$APPID" "$TOOL_NAME" >/dev/null && [ "$(py ct-get "$STEAM_ROOT" "$APPID" | cut -d$'\x1f' -f1)" = "$TOOL_NAME" ]; then
             TOOL_STATE=ok; ok "Cyberpunk 2077 > Properties > Compatibility: $TOOL_LABEL"
         else warn "could not write the compatibility tool to Steam's config.vdf"; fi
@@ -4946,7 +4950,7 @@ apply_steam_settings() {
     case "$LO_STATE" in missing|broken) ;; *) return 0 ;; esac
     bold "Writing Steam launch options"
     if [ -n "$LO_VALUE" ]; then   # the script writes the whole line: the earlier one, for reference
-        mkdir -p "$BACKUP" && printf '%s\n' "$LO_VALUE" > "$BACKUP/launch-options.txt"
+        mkdir -p "$BACKUP" && printf '%s\n' "$LO_VALUE" > "$BACKUP/launch-options.txt"; flush "$BACKUP"
         info "the launch options are replaced as a whole; the earlier ones are kept in $BACKUP/launch-options.txt"
     fi
     while IFS=$'\x1f' read -r f res; do info "user $(basename "$(dirname "$(dirname "$f")")"): $res"; done \
@@ -5093,8 +5097,9 @@ do_install() {
             for d in $(tr ',' ' ' <<<"$DLLS"); do
                 had=0; if prev="$(py reg-get "$USERREG" "$REG_KEY" "$d")"; then had=1; else prev=""; fi
                 printf '%s\t%s\t%s\t%s\n' "$had" "$REG_KEY" "$d" "$prev" >> "$BACKUP/registry.tsv"
-                py reg-set "$USERREG" "$REG_KEY" "$d" native,builtin
             done
+            flush "$BACKUP"
+            for d in $(tr ',' ' ' <<<"$DLLS"); do py reg-set "$USERREG" "$REG_KEY" "$d" native,builtin; done
             ok "HKCU\\$REG_KEY: $DLLS = native,builtin"
         fi
         apply_runtime
