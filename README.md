@@ -646,12 +646,16 @@ return. With a Premium account's API key the same run downloads the new files, s
 nothing is taken out. A framework made for an older patch can end the game while it starts:
 its release for your patch replaces it, even when its set is off, and when that cannot be
 downloaded, the run stops before it changes anything. (Vehicle Core 1, from Nexus Mods, is
-taken out instead when the mod set is off.)
+taken out instead when the mod set is off. With `--keep-other-mods` it stays until the set
+brings Vehicle Core 2: a car you installed by hand may need it, and without it no script would
+compile.)
 
 **What the mods write while you play stays yours.** Drive an Aerial Vehicle keeps its
-settings, the AVs you own and the map it learns as you fly in `Data/`; Cyber Drift keeps
-its car lists and drift models in `custom/`; Vehicle Customizer keeps the appearances you
-chose; Sit Anywhere, Immersive First Person and Story Quest Fixes keep their settings; Mod
+settings, the AVs you own and the map it learns as you fly in `Data/`, and the models you add
+in `Import/`; Cyber Drift keeps its car lists and drift models in `custom/`; Vehicle Customizer
+keeps the appearances you chose; Unified Mod Settings keeps its favourites, layouts and the
+profiles you make; Sit Anywhere, Immersive First Person, Story Quest Fixes, Minor Activities
+Quest Fixes, Canyon Fixes, Filter Saves and Silent Silencers keep their settings; Mod
 Settings keeps those of all its mods in one file, `user.ini`; every Cyber Engine Tweaks mod
 may keep a `db.sqlite3`. Reruns and updates leave these as they are.
 A file is replaced only when a new release of the mod changes the file it ships, and your
@@ -730,9 +734,10 @@ the game folder for its return, all but its `db.sqlite3`, which goes into the ba
   follow a partner instead of you. AudioXL 0.9.4 (November 2026) still does. SDH0's Ferrari
   458 Spider WBK and VW Super Beetle use the game's engine sounds and are in the set, as is the
   GT-R Lone Wanderer with its game-sound file; the Mazda RX7 FD has no such file.
-- **The cars of round 12** are data but for the scripts in which SDH0's cars describe their
-  parts to Vehicle Core, and the Bugatti's radio toggle, which wraps a game function and calls
-  the original (not one in NightCoop's tables). All use the game's seats. The key for the
+- **The cars of round 12** are data but for the scripts in which SDH0's cars and the Quadra
+  Turbo-Z's tuneable versions describe their parts to Vehicle Core, the Diablo's pop-up
+  headlights, and the Bugatti's radio toggle, which wraps a game function and calls the
+  original (not one in NightCoop's tables). All use the game's seats. The key for the
   Ferrari's roof, one of Vehicle Core's, moves from O, the flight key of Let There Be Flight
   (`--with-flight`), to Home. Vehicle Core keeps each car model's tuning in your save and
   applies it to every copy of that model, partners' cars included, so the set has no tuning
@@ -1124,6 +1129,10 @@ Vehicle Core 2, which stops every script mod.
 - **Undo the last update:** run `restore`. When this or `uninstall` brings back copies made
   for an older game patch, which can end the game while it starts, the script names them and
   says what to do before you play.
+- **Your mods' settings go back with an install that is undone.** `restore` and `uninstall`
+  first copy them, as they are, into the `settings` folder of the newest backup, and name that
+  folder when they changed or removed any. To have them back, copy what is in it into the game
+  folder once the mods are installed again.
 - **Remove NightCoop completely:** run `uninstall`. This restores the game folder
   exactly, the other mods an install cleared included, and puts back the prefix runtime
   and registry. Files that the game and the mods created since (logs, or a file a mod
@@ -1160,7 +1169,8 @@ Start with `check`.
   an older patch that the script installed; run the script again, which replaces them or takes
   them out. With `--keep-other-mods`, a copy you installed by hand stays: update or delete it.
   After a patch newer than the script knows, `check` says so and a rerun leaves them in place:
-  run `uninstall` until a newer release of the script is out.
+  run `uninstall` until a newer release of the script is out. It keeps a copy of your mods'
+  settings (see [Updating and undoing](#updating-and-undoing)).
 - **No script mod works, NightCoop's scripts included**, and a window titled "Compilation
   error" says "The game will start but no scripts will take effect." One script that does not
   compile stops all of them; the window and `r6/logs/redscript_rCURRENT.log` name the mod. If
@@ -1365,10 +1375,12 @@ without the installs, in a few seconds. The suite covers:
     then back with the player's settings, those in Mod Settings' file included; also one whose
     files for both patches have the same version;
   - all of them moved over in one run, with the new files downloaded before it or by a Premium
-    account's key;
+    account's key, and what the other mods write kept, also after the script for 2.5 was run
+    once more on 2.51; a new file that was cut off named, its page in the list;
   - GEAR kept without its download, with the line ArchiveXL 1.29 needs;
   - `restore` warning that the backup does not go with 2.51;
-  - `--without-mods` on the way: the frameworks' releases for 2.51, Vehicle Core 1 taken out;
+  - `--without-mods` on the way: the frameworks' releases for 2.51, Vehicle Core 1 taken out,
+    or kept with `--keep-other-mods`;
 - Cyber Engine Tweaks;
 - the launch options' wrappers, with stand-ins for their programs:
   - `game-performance` added on CachyOS, and taken out where it cannot run (SteamOS,
@@ -1493,7 +1505,8 @@ without the installs, in a few seconds. The suite covers:
   little room; staging that links the mods' files instead of copying them;
 - the settings for co-op: written into the player's Mod Settings and Cyber Engine Tweaks
   files with their other values kept, put back on the next run, an overlay key the player
-  chose kept, a rerun with nothing to do, and uninstall restoring the player's own files;
+  chose kept, a rerun with nothing to do, and uninstall restoring the player's own files, with
+  a copy of the settings as they were until then;
 - the mods of round 9 by their real file names and entries, over the files their rules pass
   over (Updo's single styles, Makeup Enhancer's 64x64 file, Beautiful Makeup's newer file of
   the same name, the EKT makeup, No Load Popups, Purify's vanilla-aberration file, Apex
