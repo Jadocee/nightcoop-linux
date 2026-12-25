@@ -622,6 +622,7 @@ Cyber_Drift             bin/x64/plugins/cyber_engine_tweaks/mods/CyberDrift*/cus
 Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/user_setting*.json
 Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/last_route.json
 Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Data/map*
+Drive_an_Aerial_Vehicle bin/x64/plugins/cyber_engine_tweaks/mods/DriveAerialVehicle/Import/*
 Vehicle_Customizer      bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCustomizerSVE/replacements.json
 Vehicle_Customizer      bin/x64/plugins/cyber_engine_tweaks/mods/VehicleCustomizerSVE/modstatus.json
 Immersive_First_Person  bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveFirstPerson/config.json
@@ -630,6 +631,12 @@ Night_City_Traffic_Overhaul r6/scripts/NightCityTrafficOverhaul/NCTOmoddedVehicl
 Night_City_Traffic_Overhaul r6/tweaks/NightCityTrafficOverhaul/YourCustomVehicles.yaml
 Sit_Anywhere            bin/x64/plugins/cyber_engine_tweaks/mods/sitAnywhere/config/config.json
 Mark_To_Sell            r6/input/MarkToSell.xml
+Canyon_Fixes            bin/x64/plugins/cyber_engine_tweaks/mods/CanyonFixes/config.json
+Minor_Activities_Quest_Fixes bin/x64/plugins/cyber_engine_tweaks/mods/minor_activities_quest_fixes/mod_user_settings.json
+Filter_Saves            bin/x64/plugins/cyber_engine_tweaks/mods/FilterSaves/settings.json
+Silent_Silencers        bin/x64/plugins/cyber_engine_tweaks/mods/SilentSilencersAndKnives/settings.json
+Unified_Mod_Settings    bin/x64/plugins/cyber_engine_tweaks/mods/UnifiedModSettings/*.json
+Cyber_Engine_Tweaks     bin/x64/plugins/cyber_engine_tweaks/bindings.json
 Mod_Settings            red4ext/plugins/mod_settings/user.ini
 "
 # Settings the script writes for co-op on every install and update (the player's other settings
@@ -3287,6 +3294,32 @@ do_check() {
 }
 
 # ------------------------------------------------------- restore/uninstall ----
+ASIDE=""   # where the player's settings files are copied to before an install is undone
+settings_aside() {   # settings_aside <backup>: copy the files in which the mods of the sets keep settings (ADDON_STATE) into
+    # <backup>/settings, but for those still as the mod shipped them. The first copy counts, should this have to run twice
+    local e c p h; local -A shipped=()
+    ASIDE="$1/settings"
+    for e in "${STATE_REC[@]}"; do IFS=$'\t' read -r c p h <<<"$e"; shipped["${p,,}"]="$h"; done
+    while IFS= read -r e; do
+        if [ -e "$ASIDE/$e" ] || [ "$(sha256sum < "$GAME_DIR/$e" | cut -d' ' -f1)" = "${shipped["${e,,}"]:-}" ]; then continue; fi
+        if ! { mkdir -p "$ASIDE/$(dirname "$e")" && cp -p -- "$GAME_DIR/$e" "$ASIDE/$e.part" && mv -- "$ASIDE/$e.part" "$ASIDE/$e"; }; then
+            rm -f -- "$ASIDE/$e.part"
+            fail "your mods' settings could not be copied into $ASIDE (see above), so nothing was undone. Make room there, then run this again"
+        fi
+    done < <(state_paths)
+}
+settings_note() {   # after that: those the game folder still has as they were need no copy; the others are named
+    local e n=0
+    if [ -z "$ASIDE" ] || [ ! -d "$ASIDE" ]; then return 0; fi
+    while IFS= read -r e; do
+        if cmp -s "$ASIDE/$e" "$GAME_DIR/$e"; then rm -f -- "$ASIDE/$e"; else n=$((n + 1)); fi
+    done < <(cd "$ASIDE" && find . -type f -printf '%P\n')
+    find "$ASIDE" -depth -type d -empty -delete
+    if [ "$n" -gt 0 ]; then
+        info "Your mods' settings, as they were ($n files), are kept in $ASIDE:"
+        info "to have them back, copy what is in that folder into the game folder once the mods are installed again."
+    fi
+}
 restore_one() {   # restore_one <backup dir>
     local b="$1" missing left had key name prev
     bold "Restoring from $b"
@@ -3295,12 +3328,14 @@ restore_one() {   # restore_one <backup dir>
         [ -z "$recorded" ] || [ "$recorded" = "$GAME_DIR" ] || warn "this backup was made for $recorded; restoring into $GAME_DIR"
     fi
     if [ -f "$b/manifest.tsv" ]; then
+        [ -n "$ASIDE" ] || settings_aside "$b"
         IFS=$'\x1f' read -r missing left < <(py tree-restore "$b/manifest.tsv" "$b/game" "$GAME_DIR") \
             || fail "restoring the game folder from $b failed (see above). Run this again once that is solved: it starts over"
         ok "game folder restored"
         [ "${missing:-0}" = 0 ] || warn "$missing backed-up file(s) were missing from the backup"
         [ -z "$left" ] || info "left in place because they now hold other files (logs, other mods): $left"
     elif [ -d "$b/game" ] && [[ "$(basename "$b")" == nightcoop-backup-* ]]; then   # backup made by the 1.x (Bazzite) script
+        settings_aside "$b"
         if [ -f "$b/game/bin/x64/winmm.dll" ]; then cp -a "$b/game/bin/x64/winmm.dll" "$GAME_DIR/bin/x64/winmm.dll"; else rm -f "$GAME_DIR/bin/x64/winmm.dll"; fi
         rm -rf "$GAME_DIR/red4ext"
         if [ -d "$b/game/red4ext" ]; then cp -a "$b/game/red4ext" "$GAME_DIR/red4ext"; fi
@@ -3345,6 +3380,7 @@ do_restore() {
     # out of turn leaves it in no recorded state
     if [ "$b" = "$latest" ]; then rerecord; else rm -f "$DATA_DIR/installed.tsv"; read_installed; fi
     old_note "run '$0' before you play."
+    settings_note
     info "Steam's launch options and Proton choice were not changed; adjust them under Properties if you wish."
 }
 
@@ -3358,6 +3394,7 @@ do_uninstall() {
     echo
     ok "$n install(s) undone; backups (and any save copies) remain in $BACKUP_ROOT"
     old_note "update or delete them before you play."
+    settings_note
     info "Steam's launch options and Proton choice were not changed; adjust them under Properties if you wish."
 }
 
@@ -3588,7 +3625,7 @@ old_parts() {   # TOO_OLD: the components the last install put in place for an o
     TOO_OLD+="${other# }"
 }
 ends_newer() {   # on a game patch newer than the table knows: what the add-ons in place can do, and the way out
-    echo "a framework made for an older game patch can end game ${GAME_VER:-?} while it starts: if it does, run '$0 uninstall' until a newer nightcoop-linux is out"
+    echo "a framework made for an older game patch can end game ${GAME_VER:-?} while it starts: if it does, run '$0 uninstall' (it keeps a copy of your mods' settings) until a newer nightcoop-linux is out"
 }
 with_release() {   # with_release <component>: its name for people, with the release on record
     local e c v; for e in "${VERS_REC[@]}"; do IFS=$'\t' read -r c v _ <<<"$e"; if [ "$c" = "$1" ]; then echo "$(name_of "$1") $v"; return 0; fi; done
@@ -3634,19 +3671,22 @@ leave_out() {   # leave_out <component>: it is not put in place this time. What 
     for e in "${STATE_REC[@]}"; do if [ "${e%%$'\t'*}" = "$1" ]; then ADDON_STATE_NEW+=("$e"); fi; done
     keep_settings "$1"
 }
-keep_settings() {   # keep_settings <component>: its settings files (ADDON_STATE) in the game folder are not removed as stale
-    local c p e
+state_paths() {   # state_paths [component]: the settings files (ADDON_STATE) in the game folder, of one component or of all
+    local c p args=()
     while read -r c p; do
-        [ "$c" = "$1" ] || continue
-        while IFS= read -r e; do PROTECT+=("$e"); done \
-            < <(cd "$GAME_DIR" && find . -type f -ipath "./$p" -printf '%P\n' 2>/dev/null)
+        if [ -n "$c" ] && [ "$c" != "*" ] && [ "$c" = "${1:-$c}" ]; then args+=(-o -ipath "./$p"); fi
     done <<<"$ADDON_STATE"
+    [ "${#args[@]}" -gt 0 ] || return 0
+    (cd "$GAME_DIR" && find . -type f \( "${args[@]:1}" \) -printf '%P\n' 2>/dev/null || true)
+}
+keep_settings() {   # keep_settings <component>: its settings files in the game folder are not removed as stale
+    local e; while IFS= read -r e; do PROTECT+=("$e"); done < <(state_paths "$1")
 }
 kept_notes() {   # --keep-other-mods: what was installed by hand and does not go with this game patch, or with the mod set
-    local comp sets probe f v min old=()
-    while read -r comp _ sets _ _ probe _; do
+    local comp probe f v min old=()
+    while read -r comp _ _ _ _ probe _; do
         min="$(min_of "$comp")"
-        if [ -z "$min" ] || in_sets_on "$sets" || [ -n "$(recorded_roots "$comp")" ]; then continue; fi
+        if [ -z "$min" ] || [[ "$ADDON_HAVE" == *" $comp "* ]] || [ -n "$(recorded_roots "$comp")" ]; then continue; fi
         f="$(findci "$GAME_DIR" "$probe" 2>/dev/null || true)"; [ -n "$f" ] || continue
         v="$(pever "$f" | cut -d. -f1-3)"
         if [ -n "$v" ] && ! ver_ge "$v" "$min"; then old+=("$(name_of "$comp") $v"); fi
@@ -4028,7 +4068,6 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         fi
     done
     SETS_ON="${on# }"
-    if [ "$KEEP_OTHERS" = 1 ]; then kept_notes; fi
     # with no set on, the frameworks an earlier install left are still kept as it left them
     [ -n "$SETS_ON$SETS_RECORDED" ] || [ "${#ROOTS_REC[@]}" -gt 0 ] || return 0
     bold "Add-ons${SETS_ON:+: ${SETS_ON// /, }}"
@@ -4059,9 +4098,10 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
             # a framework stays as the last install put it, still recorded as this script's, so that
             # clearing other mods leaves it (redscript replaces the game's script compiler: only
             # uninstall puts that back). One made for an older patch would end the game: it gets this patch's release,
-            # or goes when that is a download of Nexus Mods, which only its set asks for
+            # or goes when that is a download of Nexus Mods, which only its set asks for (they are scripts, not DLLs: with
+            # --keep-other-mods it stays, as one installed by hand may import it, and no script compiles when that fails)
             if [ "$kind" != lib ]; then ADDON_DROP+=("$(name_of "$comp")"); continue; fi
-            if [ "$old" = 0 ]; then keep_recorded "$comp"; continue; fi
+            if [ "$old" = 0 ] || { [ "$KEEP_OTHERS" = 1 ] && [[ "$src" == nexus:* ]]; }; then keep_recorded "$comp"; continue; fi
             if [[ "$src" == nexus:* ]]; then ADDON_DROP+=("$(name_of "$comp")"); retired+=("$(with_release "$comp")"); TAKEN+="$comp "; continue; fi
             refit+=("$(name_of "$comp")")
         fi
@@ -4085,7 +4125,11 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
                     if [ "$NEXUS_LATER" = 1 ]; then old=0; fi   # a dry run: a real run downloads it
                     if [ "$old" = 0 ] && [ -n "$(recorded_roots "$comp")" ]; then keep_recorded "$comp"
                     elif [ "$NEXUS_LATER" = 1 ]; then ADDON_HAVE+="$comp "
-                    else ADDON_MISSING+=("$comp $id $NEXUS_FID"); leave_out "$comp"; fi
+                    else
+                        ADDON_MISSING+=("$comp $id $NEXUS_FID")
+                        if [ "$kind" = lib ] && [ "$KEEP_OTHERS" = 1 ] && [ -n "$(present_root "$comp")" ]; then keep_recorded "$comp"   # as above
+                        else leave_out "$comp"; fi
+                    fi
                     continue
                 fi ;;
             *)
@@ -4130,7 +4174,11 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         if [ -z "$root" ]; then
             if [ "$old" = 0 ] && [ -n "$(recorded_roots "$comp")" ]; then
                 keep_recorded "$comp"; warn "keeping the installed $(name_of "$comp"): none of its downloads can be used"
-            else warn "$(name_of "$comp") is left out: none of its downloads can be used (download it again, or install it by hand)"; leave_out "$comp"; fi
+            else
+                warn "$(name_of "$comp") is left out: none of its downloads can be used (download it again, or install it by hand)"
+                [[ "$src" != nexus:* ]] || ADDON_MISSING+=("$comp $id $NEXUS_FID")
+                leave_out "$comp"
+            fi
             continue
         fi
         if [ "$which" != preferred ]; then warn "$(basename "$path") does not look like the ${prefer} file of $(name_of "$comp"); using it anyway"; fi
@@ -4252,11 +4300,11 @@ step_addons() {   # the add-on sets (--with-flight, --with-mods), matched to the
         info "Ferrari 458 Spider WBK: its roof opens with Home (Mod Settings, Vehicle Core), moved off O, the flight key of Let"
         info "There Be Flight (--with-flight); the roof moves on your screen only."
     fi
-    if [[ "$ADDON_HAVE" == *" Vehicle_Core "* ]]; then
-        if [[ "$ADDON_HAVE" == *" Quadra_Turbo_Z_Tuning "* ]]; then
-            info "The Quadra Turbo-Z's tuneable versions are made for Vehicle Core 1: beside Vehicle Core 2 they show their base"
-            info "parts, and a message after each load names them until their author updates them."
-        fi
+    if [[ "$ADDON_HAVE" == *" Quadra_Turbo_Z_Tuning "* ]]; then
+        info "The Quadra Turbo-Z's tuneable versions are made for Vehicle Core 1: beside Vehicle Core 2 they show their base"
+        info "parts, and a message after each load names them until their author updates them."
+    fi
+    if [[ "$ADDON_HAVE" == *" Ferrari_458_Spider_WBK "* || "$ADDON_HAVE" == *" VW_Super_Beetle "* || "$ADDON_HAVE" == *" Quadra_Turbo_Z_Tuning "* ]]; then
         info "Vehicle Core's cars in co-op: the set has no tuning garage, as each player's game would show its own tuning on every"
         info "copy of a car."
     fi
@@ -4513,7 +4561,7 @@ addon_rows() {   # check: each add-on set
             elif [ -n "$v" ] && [ -n "$(recorded_roots Let_There_Be_Flight)" ]; then row "Let There Be Flight" "$v, of an earlier mod set"
             elif [ -n "$v" ]; then row "Let There Be Flight" "$v (installed by hand; --with-flight keeps it and what it needs up to date)"
             else row "Let There Be Flight" "not installed (--with-flight adds its flying cars, which partners do not see well)"; fi
-            if [ -n "$v" ] && ! game_too_old && ! ver_ge "$v" "$(min_of Let_There_Be_Flight)"; then
+            if [ -n "$v" ] && [ -n "$(addon_lines)" ] && ! ver_ge "$v" "$(min_of Let_There_Be_Flight)"; then
                 warn "Let There Be Flight $v closes game ${GAME_VER:-?} while it starts: run '$0 update'"
             elif [ -n "$v" ] && ver_ge "$v" 0.4 && findci "$GAME_DIR" "$NC_PORT" >/dev/null 2>&1; then
                 warn "NightCoop's port of Let There Be Flight ($NC_PORT) does not compile beside $v, which stops every script mod: run '$0 update', which leaves it out"
@@ -4531,7 +4579,11 @@ addon_rows() {   # check: each add-on set
         fi
     done
     if [ "${#ROOTS_REC[@]}" -gt 0 ] && ! game_too_old && [ -z "$(addon_lines)" ]; then warn "$(ends_newer)"; fi
-    for comp in $TOO_OLD; do if [ "$comp" != Let_There_Be_Flight ]; then old+=("$(name_of "$comp")"); fi; done
+    while read -r comp _ sets kind _ _ _ q _; do
+        if [[ "$TOO_OLD" != *" $comp "* ]] || [ "$comp" = Let_There_Be_Flight ]; then continue; fi
+        if [ "$kind" = lib ] && [[ "$q" == nexus:* ]] && ! SETS_ON="$SETS_RECORDED" in_sets_on "$sets"; then continue; fi   # no run replaces it
+        old+=("$(name_of "$comp")")
+    done < <(addon_lines)
     if [ "${#old[@]}" -gt 0 ]; then
         warn "made for an older game patch: $(listing "${old[@]}"); run '$0 update' before you start the game, which some of them would end"
     fi
@@ -4909,6 +4961,7 @@ do_install() {
     step_stage
     step_red4ext
     step_addons
+    if [ "$KEEP_OTHERS" = 1 ]; then kept_notes; fi
     step_configs
     step_runtime
     step_override
